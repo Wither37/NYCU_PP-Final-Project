@@ -40,8 +40,9 @@ void usage() {
   strategy tuning:
     --tile T              tile edge for s1/s2            (default 4096)
     --nbuf B              s2 device buffers/streams      (default 3)
-    --s3-variant V        s3: 0 atomic, 1 sorted, 2 sorted+128x128 (default 2)
-    --s3-split P          s3 v2: column pieces per row block, 0 auto (default 0)
+    --s3-variant V        s3: 0 atomic, 1 sorted, 2 sorted+128x128,
+                          3 = 2 + L2-aware block order    (default 2)
+    --s3-split P          s3 v2/v3: column pieces per row block, 0 auto (default 0)
   misc:
     --threads T           OpenMP threads for cpu/--check (default: all)
     --check               also run the CPU reference and compare

@@ -19,6 +19,10 @@
 //      (grid.y) when there are too few row blocks to fill the GPU; pieces
 //      write partial S buffers that a second kernel sums in fixed order, so
 //      the result stays deterministic.
+//   3  "sorted, 128x128, L2 order": variant 2's block, but a 1-D grid with
+//      the P pieces of a row block adjacent in launch order, so they run
+//      together and share the row tile in L2; P is chosen so that the
+//      co-resident working set fits the L2 (see choose_split_l2).
 #include <algorithm>
 #include <sstream>
 
@@ -390,23 +394,24 @@ __device__ __forceinline__ int big_local(int i, int t) {  // i in 0..7
   return i < 4 ? t * 4 + i : 64 + t * 4 + (i - 4);
 }
 
-// grid = (row blocks, P). Piece y handles tiles [nt*y/P, nt*(y+1)/P) and
-// writes out + y*n*k. With P == 1, out is S itself and the kernel zeroes the
-// empty clusters; with P > 1 the caller zeroed the partial buffers.
+// One block's work: row block `rb`, piece `piece` of P. The piece handles
+// tiles [nt*piece/P, nt*(piece+1)/P) and writes out + piece*n*k. With P == 1,
+// out is S itself and the block zeroes the empty clusters; with P > 1 the
+// caller zeroed the partial buffers. Shared by v2 and v3, which differ only
+// in how blocks map to (rb, piece).
 template <bool kVec>
-__global__ void __launch_bounds__(big::kThreads, 2)
-s3_big_kernel(const float* __restrict__ X, const float* __restrict__ Xp,
-              int64_t n, int d, const int* __restrict__ tile_c0,
-              const int* __restrict__ tile_len, const int* __restrict__ tile_label,
-              const int* __restrict__ ntiles_ptr, const int* __restrict__ counts,
-              float* __restrict__ out, int k) {
-  __shared__ __align__(16) SlabA As[2];
-  __shared__ __align__(16) SlabB Bs[2];
-
+__device__ __forceinline__ void big_block(const float* __restrict__ X,
+                                          const float* __restrict__ Xp, int64_t n, int d,
+                                          const int* __restrict__ tile_c0,
+                                          const int* __restrict__ tile_len,
+                                          const int* __restrict__ tile_label,
+                                          const int* __restrict__ ntiles_ptr,
+                                          const int* __restrict__ counts,
+                                          float* __restrict__ out, int k, int64_t rb,
+                                          int piece, int P, SlabA* As, SlabB* Bs) {
   const int tx = threadIdx.x % big::kTx, ty = threadIdx.x / big::kTx;
-  const int64_t row0 = static_cast<int64_t>(blockIdx.x) * big::BM;
+  const int64_t row0 = rb * big::BM;
   const int R = static_cast<int>(min(static_cast<int64_t>(big::BM), n - row0));
-  const int P = gridDim.y, piece = blockIdx.y;
   const int nt = *ntiles_ptr;
   const int t0 = static_cast<int>(static_cast<int64_t>(nt) * piece / P);
   const int t1 = static_cast<int>(static_cast<int64_t>(nt) * (piece + 1) / P);
@@ -455,6 +460,38 @@ s3_big_kernel(const float* __restrict__ X, const float* __restrict__ Xp,
   }
 }
 
+// v2: grid = (row blocks, P). Blocks launch with blockIdx.x fastest, so the
+// co-resident blocks are all different row blocks.
+template <bool kVec>
+__global__ void __launch_bounds__(big::kThreads, 2)
+s3_big_kernel(const float* __restrict__ X, const float* __restrict__ Xp,
+              int64_t n, int d, const int* __restrict__ tile_c0,
+              const int* __restrict__ tile_len, const int* __restrict__ tile_label,
+              const int* __restrict__ ntiles_ptr, const int* __restrict__ counts,
+              float* __restrict__ out, int k) {
+  __shared__ __align__(16) SlabA As[2];
+  __shared__ __align__(16) SlabB Bs[2];
+  big_block<kVec>(X, Xp, n, d, tile_c0, tile_len, tile_label, ntiles_ptr, counts, out, k,
+                  blockIdx.x, blockIdx.y, gridDim.y, As, Bs);
+}
+
+// v3: 1-D grid of rows * P blocks, piece fastest. The P pieces of one row
+// block are adjacent in launch order, so they run together and share that
+// row tile in L2: co-resident blocks touch ~slots/P row tiles (+ ~P column
+// tiles) instead of `slots` row tiles.
+template <bool kVec>
+__global__ void __launch_bounds__(big::kThreads, 2)
+s3_big_l2_kernel(const float* __restrict__ X, const float* __restrict__ Xp,
+                 int64_t n, int d, const int* __restrict__ tile_c0,
+                 const int* __restrict__ tile_len, const int* __restrict__ tile_label,
+                 const int* __restrict__ ntiles_ptr, const int* __restrict__ counts,
+                 float* __restrict__ out, int k, int P) {
+  __shared__ __align__(16) SlabA As[2];
+  __shared__ __align__(16) SlabB Bs[2];
+  big_block<kVec>(X, Xp, n, d, tile_c0, tile_len, tile_label, ntiles_ptr, counts, out, k,
+                  blockIdx.x / P, blockIdx.x % P, P, As, Bs);
+}
+
 // S[e] = sum_p part[p][e], in fixed order p = 0..P-1.
 __global__ void reduce_parts_kernel(const float* __restrict__ part, int P,
                                     int64_t nk, float* __restrict__ S) {
@@ -468,7 +505,9 @@ __global__ void reduce_parts_kernel(const float* __restrict__ part, int P,
 
 // ---------------------------------------------------------- strategy ---
 
-constexpr int kMaxSplit = 16;
+constexpr int kMaxSplit = 16;       // v2's wave-filling search
+constexpr int kMaxSplitL2 = 64;     // v3's L2 search (= the CLI's limit)
+constexpr double kL2Fraction = 0.7; // v3: share of L2 the working set may use
 constexpr size_t kMaxPartBytes = size_t(512) << 20;
 
 class S3Strategy : public SStrategy {
@@ -498,12 +537,13 @@ class S3Strategy : public SStrategy {
     if (variant_ == 0) return;
 
     bn_ = variant_ == 1 ? BN : big::BN;
-    vec_ = variant_ == 2 && d_ % 4 == 0;
-    if (variant_ == 2) split_ = choose_split();
-
+    vec_ = variant_ >= 2 && d_ % 4 == 0;
     const size_t n = static_cast<size_t>(n_);
     nb_ = static_cast<int>(ceil_div(n_, kSortChunk));
     max_tiles_ = static_cast<int>(ceil_div(n_, bn_)) + k_;
+    if (variant_ == 2) split_ = choose_split();
+    if (variant_ == 3) split_ = choose_split_l2();
+
     Xp_ = dev_->alloc_n<float>(n * d_, "s3.Xp");
     perm_ = dev_->alloc_n<int>(n, "s3.perm");
     bcnt_ = dev_->alloc_n<int>(static_cast<size_t>(nb_) * k_, "s3.bcnt");
@@ -549,14 +589,26 @@ class S3Strategy : public SStrategy {
       CUDA_CHECK(cudaMemsetAsync(part_, 0, static_cast<size_t>(split_) * nk * sizeof(float),
                                  stream));
     }
-    const dim3 grid(static_cast<unsigned>(ceil_div(n_, big::BM)),
-                    static_cast<unsigned>(split_));
-    if (vec_)
-      s3_big_kernel<true><<<grid, big::kThreads, 0, stream>>>(
-          X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, out, k_);
-    else
-      s3_big_kernel<false><<<grid, big::kThreads, 0, stream>>>(
-          X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, out, k_);
+    const int64_t rows = ceil_div(n_, big::BM);
+    if (variant_ == 3) {
+      const unsigned blocks = static_cast<unsigned>(rows * split_);
+      if (vec_)
+        s3_big_l2_kernel<true><<<blocks, big::kThreads, 0, stream>>>(
+            X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, out, k_,
+            split_);
+      else
+        s3_big_l2_kernel<false><<<blocks, big::kThreads, 0, stream>>>(
+            X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, out, k_,
+            split_);
+    } else {
+      const dim3 grid(static_cast<unsigned>(rows), static_cast<unsigned>(split_));
+      if (vec_)
+        s3_big_kernel<true><<<grid, big::kThreads, 0, stream>>>(
+            X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, out, k_);
+      else
+        s3_big_kernel<false><<<grid, big::kThreads, 0, stream>>>(
+            X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, out, k_);
+    }
     CUDA_CHECK_LAUNCH();
     if (split_ > 1) {
       const int64_t blocks = std::min<int64_t>(ceil_div(nk, 256), 65535);
@@ -568,11 +620,15 @@ class S3Strategy : public SStrategy {
 
   std::string report_json() const override {
     std::ostringstream o;
-    const bool v2 = variant_ == 2;
+    const bool v2 = variant_ >= 2;
     o << "\"s3_variant\": " << variant_ << ", \"s3_tile\": ["
       << (v2 ? big::BM : BM) << ", " << (v2 ? big::BN : BN) << ", " << (v2 ? 8 : TM)
       << ", " << (v2 ? 8 : TN) << "], \"s3_split\": " << split_
       << ", \"s3_slots\": " << slots_ << ", \"s3_workspace_bytes\": " << workspace_bytes();
+    if (variant_ == 3)
+      o << ", \"s3_l2_bytes\": " << l2_bytes_
+        << ", \"s3_ws_bytes\": " << static_cast<int64_t>(working_set(split_))
+        << ", \"s3_ws_target_bytes\": " << static_cast<int64_t>(kL2Fraction * l2_bytes_);
     return o.str();
   }
 
@@ -582,13 +638,61 @@ class S3Strategy : public SStrategy {
     int dev = 0, sms = 0, per_sm = 0;
     CUDA_CHECK(cudaGetDevice(&dev));
     CUDA_CHECK(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, dev));
-    if (vec_)
+    if (variant_ == 3 && vec_)
+      CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(
+          &per_sm, s3_big_l2_kernel<true>, big::kThreads, 0));
+    else if (variant_ == 3)
+      CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(
+          &per_sm, s3_big_l2_kernel<false>, big::kThreads, 0));
+    else if (vec_)
       CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(
           &per_sm, s3_big_kernel<true>, big::kThreads, 0));
     else
       CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(
           &per_sm, s3_big_kernel<false>, big::kThreads, 0));
     return sms * std::max(per_sm, 1);
+  }
+
+  // v3 model of the bytes that co-resident blocks keep re-reading from L2:
+  // slots/P distinct 128 x d row tiles (each re-read once per column tile)
+  // plus ~P distinct column tiles in flight (one per piece position).
+  double working_set(int P) const {
+    const double tile = static_cast<double>(big::BM) * d_ * sizeof(float);
+    return (static_cast<double>(slots_) / P + P) * tile;
+  }
+
+  // v3: the smallest P whose working set fits kL2Fraction of the L2, or the
+  // P with the smallest working set (~sqrt(slots)) if none fits; never below
+  // v2's wave-filling choice. Same guards as v2 (>= 4 tiles per piece,
+  // partial buffers <= kMaxPartBytes), plus: the partial buffers must fit the
+  // device budget left after the rest of the workspace.
+  int choose_split_l2() {
+    int dev = 0, l2 = 0;
+    CUDA_CHECK(cudaGetDevice(&dev));
+    CUDA_CHECK(cudaDeviceGetAttribute(&l2, cudaDevAttrL2CacheSize, dev));
+    l2_bytes_ = l2;
+    const int waveP = choose_split();  // sets slots_; honours a forced P
+    if (split_opt_ > 0) return split_opt_;
+    const int64_t tiles = ceil_div(n_, big::BN);
+    const size_t part1 = static_cast<size_t>(n_) * k_ * sizeof(float);
+    const size_t rest = static_cast<size_t>(n_) * d_ * sizeof(float) +
+                        static_cast<size_t>(n_) * sizeof(int) +
+                        static_cast<size_t>(nb_) * k_ * sizeof(int) +
+                        (2 * static_cast<size_t>(k_) + 3 * max_tiles_ + 1) * sizeof(int);
+    const size_t free_b = dev_->limit() > dev_->used() ? dev_->limit() - dev_->used() : 0;
+    const size_t part_cap = std::min(kMaxPartBytes, free_b > rest ? free_b - rest : 0);
+    const double target = kL2Fraction * l2_bytes_;
+    int fitP = 0, minP = 1;
+    for (int P = 1; P <= kMaxSplitL2; ++P) {
+      if (P > 1 && (tiles / P < 4 || P * part1 > part_cap)) break;
+      if (working_set(P) < working_set(minP)) minP = P;
+      if (working_set(P) <= target) {
+        fitP = P;
+        break;
+      }
+    }
+    const int P = fitP ? fitP : minP;
+    return std::max(P, waveP);
   }
 
   // P pieces per row block. Every block does about 1/P of a row's work, so
@@ -650,6 +754,7 @@ class S3Strategy : public SStrategy {
   int bn_ = 0, nb_ = 0, max_tiles_ = 0;
   bool vec_ = false;
   int split_ = 1, slots_ = 0;
+  int64_t l2_bytes_ = 0;  // v3
   float* Xp_ = nullptr;
   int* perm_ = nullptr;
   int* bcnt_ = nullptr;
@@ -659,7 +764,7 @@ class S3Strategy : public SStrategy {
   int* tile_len_ = nullptr;
   int* tile_label_ = nullptr;
   int* ntiles_ = nullptr;
-  float* part_ = nullptr;  // split_ x n x k partial S, variant 2 with split_ > 1
+  float* part_ = nullptr;  // split_ x n x k partial S, variants 2/3 with split_ > 1
 };
 
 }  // namespace

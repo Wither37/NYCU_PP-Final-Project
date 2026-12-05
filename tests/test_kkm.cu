@@ -183,7 +183,9 @@ void test_gpu_assign() {
 // Every GPU strategy under test. S3 variants: s3a atomic (v0), s3s sorted
 // on the 64x64 core (v1), s3 sorted on the 128x128 core (v2, default), and
 // s3p3 = v2 forced to 3 column pieces, so the partial-sum path and pieces
-// that get no tiles at all are exercised even at small n.
+// that get no tiles at all are exercised even at small n. s3l2 = v3 (L2-aware
+// block order, auto P), s3l2p3 = v3 forced to 3 pieces (odd P, so the 1-D
+// row/piece decomposition is not a power of two).
 struct Strat {
   const char* label;
   const char* name;
@@ -193,7 +195,7 @@ struct Strat {
 const Strat kStrats[] = {
     {"inmem", "inmem", 2, 0}, {"s1", "s1", 2, 0},  {"s2", "s2", 2, 0},
     {"s3a", "s3", 0, 0},      {"s3s", "s3", 1, 0}, {"s3", "s3", 2, 0},
-    {"s3p3", "s3", 2, 3},
+    {"s3p3", "s3", 2, 3},     {"s3l2", "s3", 3, 0}, {"s3l2p3", "s3", 3, 3},
 };
 
 struct SCase {
@@ -226,6 +228,7 @@ void test_gpu_S() {
       {1500, 12, 6, 512, 3, "d % 4 == 0: float4 loads", {}},
       {1500, 13, 6, 512, 3, "d % 4 != 0, d > 8: scalar loads, 2 slabs", {}},
       {4100, 64, 3, 1024, 3, "n % 128 = 4, d = 64", {}},
+      {4100, 1024, 10, 1024, 3, "d = 1024, s3 v2/v3 split into P > 1 pieces", {}},
   };
   for (const auto& c : cases) {
     Dataset ds = make_blobs(c.n, c.d, 5, 100 + c.n);
@@ -286,8 +289,8 @@ void test_s3_deterministic() {
   std::puts("gpu: s3 (sorted variants) gives bitwise identical S on repeated runs");
   Dataset ds = make_blobs(6000, 20, 8, 5);
   auto labels = initial_labels(ds.n, 8, 3);
-  for (int v : {1, 2}) {
-    for (int P : {0, 4}) {
+  for (int v : {1, 2, 3}) {
+    for (int P : {0, 3, 4}) {
       if (v == 1 && P) continue;
       StrategyOptions so;
       so.s3_variant = v;

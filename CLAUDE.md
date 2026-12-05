@@ -65,7 +65,8 @@ src/
   s1_symtiles.cu    upper-triangular tiles on the GPU (stretch goal)
   s2_outofcore.cu   upper-triangular tiles in pinned host RAM, streamed
   s3_fused.cu       fused recomputation, no K stored; --s3-variant 0 atomic,
-                    1 sorted columns, 2 sorted + 128x128 core (default)
+                    1 sorted columns, 2 sorted + 128x128 core (default),
+                    3 = 2 with L2-aware block order (P from cudaDevAttrL2CacheSize)
   cpu_ref.*         OpenMP reference + CPU baseline (double accumulation)
   budget.*          DeviceBudget / HostBudget, BudgetError
   data.*            synthetic blobs, libSVM loader, KKM1 binary, initial labels
@@ -87,6 +88,7 @@ tools/fetch_cuda.sh project-local nvcc 12.4 into .cuda/ for GPU-less machines
 make                        # bin/kkm, bin/test_kkm for sm_86 (gpu7)
 make test                   # needs a GPU; make test-cpu runs without one
 make NVCC=.cuda/bin/nvcc ARCH="86 89"   # local compiler, also sm_89
+make -B ...                 # needed when only NVCC or ARCH changed: not tracked
 ./bin/kkm --strategy s2 --synthetic 200000 50 --k 10 --budget-gb 24 --json r.json
 ```
 
