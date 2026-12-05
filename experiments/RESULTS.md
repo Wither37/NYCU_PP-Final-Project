@@ -30,6 +30,77 @@ credit).
 
 ---
 
+## 2026-12-05 — S3 v1/v2 `ncu` counters on the 4070 Ti (WSL) — *dev*
+
+**Setup.** Team member's desktop `DESKTOP-RTGAENL` (Windows, WSL2), GPU 0 =
+RTX 4070 Ti (cc 8.9, 12 GB, 48 MB L2), driver 621.35. Commit `3e660e2`,
+clean tree (`git diff HEAD | sha1sum` = `da39a3ee5e6b`). **Different
+compiler from gpu3/gpu7:** NVIDIA HPC SDK 26.5's CUDA 13.2 nvcc,
+`make ARCH=89`, into the local `bin/` (not the NFS tree). `bin/test_kkm`:
+5112 checks, 0 failed. Nsight Compute 2026.1.0; counter access works under
+WSL. Foreign load: the Windows desktop, **4%** GPU utilization when idle,
+4–5% before every timing run. Raw data: `results/ncu_4070ti/` (`*.ncu-rep`,
+CSV exports, `stalls.txt`), `results/4070ti_s3_timing/`.
+
+Profile: n=40000, k=10, first launch of `s3_(big|sorted)` (iteration 1),
+sections SpeedOfLight, MemoryWorkloadAnalysis, WarpStateStats, Occupancy,
+LaunchStats. Timings: separate `kkm` runs without the profiler, `--iters 8`,
+1 rep, 3 s idle gap before each.
+
+| | v1 d128 | v1 d512 | v1 d1024 | v1 d2048 | v2 d128 | v2 d512 | v2 d1024 | v2 d2048 |
+|---|---|---|---|---|---|---|---|---|
+| S time, `kkm` (ms) | 34.6 | 143.1 | 448.2 | 1017.6 | 20.4 | 81.6 | 484.0 | 1039.2 |
+| TFLOP/s | 11.8 | 11.4 | 7.3 | 6.6 | 20.1 | 20.1 | 6.8 | 6.3 |
+| L2 hit rate | 100% | 98.3% | 57.8% | 48.4% | 98.5% | 97.7% | 49.1% | 47.2% |
+| DRAM throughput | 1.8% | 6.2% | 44.2% | 48.9% | 1.7% | 4.7% | 26.1% | 25.2% |
+| FMA pipe active | 37.6% | 34.5% | 22.6% | 20.0% | 57.9% | 55.3% | 18.7% | 17.0% |
+| top stall (per issue) | not_sel 2.8 | not_sel 2.8 | long_sb 10.3 | long_sb 11.4 | not_sel 2.1 | not_sel 2.1 | long_sb 8.9 | long_sb 9.5 |
+| barrier stall | — | 1.06 | 3.19 | 5.28 | — | — | 4.24 | 5.53 |
+| achieved occupancy | 60% | 60% | 62% | 61% | 33% | 33% | 33% | 33% |
+
+Static per kernel: v1 64 regs/thread, 8.3 KB smem, 4 blocks/SM (register
+limited), 8 warps/scheduler; v2 127 regs/thread, 16.9 KB smem, 2 blocks/SM
+(register limited), 4 warps/scheduler. Register spilling was not checked.
+
+**Findings.**
+- **The high-d cliff is reproduced on a third GPU and is a memory-latency
+  cliff.** Between d=512 and d=1024, L2 hit rate falls from ~98% to ~50% for
+  both variants, DRAM traffic appears, and the dominant stall switches from
+  `not_selected` (issue-bound, healthy) to `long_scoreboard` (waiting on
+  global loads), plus growing `barrier` stalls (warps waiting at
+  `__syncthreads` for the slowest warp's load). DRAM is **not** saturated
+  (25–49%), so the kernels are latency-bound, not bandwidth-bound.
+- **Why v2 loses its lead at high d:** with 4 warps/scheduler (33%
+  occupancy, register-limited) v2 has half the warps of v1 to hide DRAM
+  latency, and reaches only ~25% DRAM throughput against v1's ~49%. While
+  data is in L2 its larger tile wins (58% FMA vs 38%); once it is not, v1's
+  occupancy wins slightly (448 vs 484 ms at d=1024).
+- **The working-set arithmetic fits the cliff on both GPUs measured so far**
+  (derived, not measured): resident row tiles = SMs x blocks/SM x rows x d x
+  4 B. On the 4070 Ti (60 SMs, 48 MB L2), v2 = 60·2·128 rows and v1 = 60·4·64
+  rows, the same 15,360 rows for both: 31 MB at d=512 (fits), 63 MB at
+  d=1024 (does not). On the 4090 (128 SMs, 72 MB L2), v2 at d=512 is
+  128·2·128·512·4 B = 64 MB, right at the edge; d>=1024 is 128 MB, over at
+  every n, matching the 4090's d>=1024 slowdown. The model has no n in it,
+  so it does **not** explain why the 4090's d=512 step appears only at
+  n>=112k (column-tile traffic pushing an at-the-edge set over is a guess).
+  It is the gpu8 hypothesis (c) mechanism (resident row tiles filling L2);
+  the split didn't help because it changes P, not the resident set.
+- **Prediction for the A6000 (unverified):** 84 SMs, 6 MB L2; with v2's
+  21,504 resident rows the row tiles alone exceed 6 MB at d >= ~70. If
+  L2 capacity is the mechanism, the A6000 cliff sits near d ≈ 70, close to
+  the `d < 57` S3-vs-in-memory crossover the proposal relies on. Measure on
+  gpu7 before stating it.
+- Fix direction (unchanged, now backed by counters): cut the L2 working set
+  by tiling d (each block streams a d-slice and accumulates partial dot
+  products), or schedule blocks so concurrently resident blocks share row
+  tiles; and/or raise v2's occupancy (fewer registers) to hide the DRAM
+  latency that remains.
+- `ncu` durations are 1–11% above the `kkm` S times (SM clock under `ncu`
+  2.3–2.4 GHz); quote `kkm` timings only.
+
+---
+
 ## 2026-12-05 — Smoke sweep (pipeline check) — *done, functional only*
 
 gpu3, GPU 1, same binary as below. `python3 scripts/sweep.py
@@ -335,15 +406,15 @@ GPU 2, idle.
 
 ## Pending
 
-- Root-cause the S3 high-d slowdown (v2 at d=512 n>=112k, both variants at
-  d>=1024): needs `ncu` (L2 hit rate, DRAM throughput) on a host that allows
-  profiler counters; gpu3 does not (`ERR_NVGPUCTRPERM`). Check gpu7/gpu8.
-  Candidate fix if it is L2 capacity: tile the d dimension so each block
-  keeps a slice of its row tile resident, or order column tiles so resident
-  blocks share them.
+- S3 high-d slowdown: `ncu` on the 4070 Ti (top section) shows L2 hit rate
+  98% -> 50% and long-scoreboard stalls from d=1024, latency-bound, not
+  DRAM-bound. Next: confirm the resident-row-tile working-set model on the
+  A6000 (predicted cliff near d ≈ 70, 6 MB L2), then fix by tiling d or
+  scheduling blocks to share row tiles.
 - Confirm the S2/S3 crossover on the 4090 more finely (d = 640, 768, 896 at
   n=80k); bracketed between 512 and 1024 so far.
 - Optional: BK=4 path for d <= 4; pack small clusters into shared tiles for
   k >> 100.
-- `ncu` roofline and counters for S3 v2 on an idle card.
+- `ncu` roofline for S3 v2 (counters done on the 4070 Ti; the roofline
+  section was not collected).
 - All A6000 measurements on gpu7 (the report's numbers).

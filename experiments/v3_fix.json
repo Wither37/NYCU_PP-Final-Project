@@ -1,0 +1,7 @@
+{
+  "name": "4070ti_v3_fix",
+  "reps": 3,
+  "timeout_s": 1800,
+  "base": {"n": 40000, "k": 10, "seed": 1, "iters": 10},
+  "grid": {"strategy": ["s3"], "s3_variant": [1, 2, 3], "d": [128, 512, 1024, 2048, 3072]}
+}

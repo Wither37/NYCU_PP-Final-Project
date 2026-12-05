@@ -5,8 +5,8 @@
 
 Groups reports by (n, d, strategy[, s3 variant]) and prints, per group, the
 median over repetitions of the per-run median S time (iterations 2..N, ms).
-Reports whose sibling .log records a pre-run GPU utilization >= 10% are
-counted as contended and left out; the footer says how many were dropped.
+Reports flagged contended by sweep.py (meta.contended), or whose sibling .log
+records a pre-run GPU utilization >= 10%, are counted as contended and left out; the footer says how many were dropped.
 Over-budget runs show as "over budget".
 """
 import argparse, glob, json, os, re, statistics as st
@@ -17,7 +17,9 @@ def label(j):
     return f"s3v{j['s3_variant']}" if s == "s3" else s
 
 
-def contended(path):
+def contended(path, j):
+    if j.get("meta", {}).get("contended"):  # written by scripts/sweep.py
+        return True
     log = path[:-5] + ".log"
     if not os.path.exists(log):
         return False
@@ -42,14 +44,14 @@ def main():
             continue
         if j["status"] != "ok":
             continue
-        if contended(f):
+        if contended(f, j):
             dropped += 1
             continue
         runs.setdefault(key, {}).setdefault(label(j), []).append(
             (st.median(j["s_ms"][1:]), j["setup_ms"]))
 
     cols = sorted({c for v in runs.values() for c in v} | {c for _, c in over},
-                  key=lambda c: ["inmem", "s1", "s2", "s3v0", "s3v1", "s3v2"].index(c))
+                  key=lambda c: ["inmem", "s1", "s2", "s3v0", "s3v1", "s3v2", "s3v3"].index(c))
     print("| n | d | " + " | ".join(cols) + " | reps | s3v2 TFLOP/s |")
     print("|---" * (len(cols) + 4) + "|")
     for key in sorted(set(runs) | {k for k, _ in over}):
