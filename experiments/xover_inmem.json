@@ -1,0 +1,11 @@
+{
+  "name": "xover_inmem",
+  "reps": 3,
+  "timeout_s": 3600,
+  "base": {"n": 40000, "budget_gb": 48},
+  "grid": {
+    "strategy": ["inmem", "s3"],
+    "k": [10, 50],
+    "d": [64, 68, 72, 76, 80, 84, 88, 92, 96, 100]
+  }
+}

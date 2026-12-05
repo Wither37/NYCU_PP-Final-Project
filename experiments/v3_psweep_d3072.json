@@ -1,0 +1,7 @@
+{
+  "name": "4070ti_v3_psweep_d3072",
+  "reps": 3,
+  "timeout_s": 1800,
+  "base": {"strategy": "s3", "s3_variant": 3, "n": 40000, "d": 3072, "k": 10, "seed": 1, "iters": 10},
+  "grid": {"s3_split": [9, 12, 16, 24, 32]}
+}

@@ -1,0 +1,11 @@
+{
+  "name": "datasets",
+  "reps": 3,
+  "timeout_s": 3600,
+  "base": {"k": 10, "seed": 1},
+  "grid": {
+    "input": ["data/letter.kkm1", "data/acoustic.kkm1", "data/mnist.kkm1"],
+    "budget_gb": [24, 48],
+    "strategy": ["inmem", "s1", "s2", "s3"]
+  }
+}

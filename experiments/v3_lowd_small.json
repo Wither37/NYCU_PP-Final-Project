@@ -1,0 +1,7 @@
+{
+  "name": "4070ti_v3_lowd_small",
+  "reps": 15,
+  "timeout_s": 600,
+  "base": {"strategy": "s3", "k": 10, "seed": 1, "iters": 30, "n": 10000},
+  "grid": {"s3_variant": [2, 3], "d": [16, 50]}
+}

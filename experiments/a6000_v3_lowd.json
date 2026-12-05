@@ -1,0 +1,7 @@
+{
+  "name": "a6000_v3_lowd",
+  "reps": 5,
+  "timeout_s": 1800,
+  "base": {"strategy": "s3", "k": 10, "seed": 1, "iters": 30, "budget_gb": 24},
+  "grid": {"s3_variant": [2, 3], "d": [16, 50], "n": [10000, 40000, 120000]}
+}
