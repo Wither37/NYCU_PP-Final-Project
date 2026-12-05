@@ -14,7 +14,8 @@ cd "$(dirname "$0")/.."
 HOST=${GPU7_HOST:-gpu7}
 REMOTE=${GPU7_DIR:-NYCU_PP-Final-Project}
 
-rsync -a --delete --exclude .git --exclude .cuda --exclude build --exclude bin \
+# .popcorn holds the Popcorn baseline built on gpu7 (baselines/popcorn/build.sh).
+rsync -a --delete --exclude .git --exclude .cuda --exclude .popcorn --exclude build --exclude bin \
   --exclude results --exclude '.env*' ./ "$HOST:$REMOTE/"
 
 # The command is passed as a single string, so quote arguments with spaces.

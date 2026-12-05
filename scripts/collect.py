@@ -10,6 +10,9 @@ costs that the steady-state comparison should not include.
 
     *_med      median over iterations 2..N
     *_min      minimum over iterations 2..N
+    iter_ms_mean  mean over all iterations, the first included: the only
+               per-iteration time the Popcorn baseline has (its run time /
+               iterations), so compare Popcorn with the other strategies here
     setup_ms   one-time construction (GPU: strategy setup; CPU: building K)
     total_ms   end-to-end wall time measured inside kkm
 
@@ -25,7 +28,7 @@ import sys
 from pathlib import Path
 
 SUMMARY = ["status", "contended", "strategy", "n", "d", "k", "iters", "seed",
-           "iter_ms_med", "iter_ms_min", "iter_ms_first", "s_ms_med", "s_ms_min",
+           "iter_ms_med", "iter_ms_min", "iter_ms_first", "iter_ms_mean", "s_ms_med", "s_ms_min",
            "setup_ms", "upload_ms", "total_ms",
            "device_peak", "device_limit", "host_peak", "host_limit",
            "budget_bytes", "host_budget_bytes", "threads",
@@ -44,6 +47,7 @@ def summarize(rep: dict) -> dict:
     params = meta.get("params", {})
     before, after = meta.get("gpu_before") or {}, meta.get("gpu_after") or {}
     it, s = steady(rep.get("iter_ms")), steady(rep.get("s_ms"))
+    every = [v for v in rep.get("iter_ms") or [] if v is not None]
     objective = [v for v in rep.get("objective", []) if v is not None]
     row = {f"p_{k}": v for k, v in params.items()}
     row.update({
@@ -56,6 +60,8 @@ def summarize(rep: dict) -> dict:
         "iter_ms_med": statistics.median(it) if it else None,
         "iter_ms_min": min(it) if it else None,
         "iter_ms_first": (rep.get("iter_ms") or [None])[0],
+        # The Popcorn driver reports only the mean (it has no per-iteration times).
+        "iter_ms_mean": rep.get("iter_ms_mean", statistics.fmean(every) if every else None),
         "s_ms_med": statistics.median(s) if s else None,
         "s_ms_min": min(s) if s else None,
         # The CPU path calls its construction build_ms; GPU strategies setup_ms.
