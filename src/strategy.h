@@ -22,7 +22,8 @@ namespace kkm {
 struct StrategyOptions {
   int tile = 4096;  // tile edge for s1/s2
   int nbuf = 3;     // device tile buffers (= streams) for s2
-  int s3_variant = 1;  // s3: 0 = atomic accumulation, 1 = cluster-sorted columns
+  int s3_variant = 2;  // s3: 0 atomic, 1 cluster-sorted, 2 sorted + 128x128 core
+  int s3_split = 0;    // s3 variant 2: column pieces per row block, 0 = auto
 };
 
 struct StrategyContext {

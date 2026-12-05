@@ -40,7 +40,8 @@ void usage() {
   strategy tuning:
     --tile T              tile edge for s1/s2            (default 4096)
     --nbuf B              s2 device buffers/streams      (default 3)
-    --s3-variant V        s3: 0 atomic, 1 sorted columns (default 1)
+    --s3-variant V        s3: 0 atomic, 1 sorted, 2 sorted+128x128 (default 2)
+    --s3-split P          s3 v2: column pieces per row block, 0 auto (default 0)
   misc:
     --threads T           OpenMP threads for cpu/--check (default: all)
     --check               also run the CPU reference and compare
@@ -120,6 +121,7 @@ int main(int argc, char** argv) {
     else if (o == "--tile") { need(1); sopts.tile = std::stoi(argv[++a]); }
     else if (o == "--nbuf") { need(1); sopts.nbuf = std::stoi(argv[++a]); }
     else if (o == "--s3-variant") { need(1); sopts.s3_variant = std::stoi(argv[++a]); }
+    else if (o == "--s3-split") { need(1); sopts.s3_split = std::stoi(argv[++a]); }
     else if (o == "--threads") { need(1); threads = std::stoi(argv[++a]); }
     else if (o == "--check") { check = true; }
     else if (o == "--json") { need(1); json_path = argv[++a]; }

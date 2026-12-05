@@ -64,7 +64,8 @@ src/
   s_inmem.cu        full K on the GPU (Popcorn layout, our kernels)
   s1_symtiles.cu    upper-triangular tiles on the GPU (stretch goal)
   s2_outofcore.cu   upper-triangular tiles in pinned host RAM, streamed
-  s3_fused.cu       fused recomputation, no K stored; --s3-variant 0 atomic, 1 sorted
+  s3_fused.cu       fused recomputation, no K stored; --s3-variant 0 atomic,
+                    1 sorted columns, 2 sorted + 128x128 core (default)
   cpu_ref.*         OpenMP reference + CPU baseline (double accumulation)
   budget.*          DeviceBudget / HostBudget, BudgetError
   data.*            synthetic blobs, libSVM loader, KKM1 binary, initial labels
@@ -98,6 +99,14 @@ digits, `null` for NaN/Inf) and always records the nominal budgets
 ### Running experiments
 
 Full guide, every parameter and option: **`experiments/README.md`**.
+
+**Experiment log: `experiments/RESULTS.md`.** Read it at the start of every
+session; it is how a new session catches up. After every measurement, add the
+campaign to it (newest first): host (`hostname -f`) and GPU index, build
+(commit + `git diff HEAD | sha1sum`), workload, foreign GPU load before each
+run, results, and any runs discarded and why. Several sessions on different
+cplab machines share this NFS working tree, so re-read the file right before
+editing and edit sections in place rather than rewriting it.
 
 ```bash
 python3 scripts/sweep.py experiments/vs_n.json --dry-run   # list the runs first

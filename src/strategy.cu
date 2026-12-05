@@ -18,8 +18,10 @@ std::unique_ptr<SStrategy> make_strategy(const std::string& name,
   if (name == "s1") return make_s1(opts);
   if (name == "s2") return make_s2(opts);
   if (name == "s3") {
-    if (opts.s3_variant < 0 || opts.s3_variant > 1)
-      throw std::invalid_argument("s3_variant must be 0 or 1");
+    if (opts.s3_variant < 0 || opts.s3_variant > 2)
+      throw std::invalid_argument("s3_variant must be 0, 1 or 2");
+    if (opts.s3_split < 0 || opts.s3_split > 64)
+      throw std::invalid_argument("s3_split must be in 0..64");
     return make_s3(opts);
   }
   throw std::invalid_argument("unknown strategy '" + name + "'");

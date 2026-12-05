@@ -1,18 +1,25 @@
-// S3: fused recomputation. K is never stored. Each thread block owns BM rows
-// of S, sweeps over column tiles of K, builds every BM x BN tile of X X^T in
+// S3: fused recomputation. K is never stored. Each thread block owns a row
+// tile of S, sweeps over column tiles of K, builds every tile of X X^T in
 // registers, applies the kernel function and folds the tile straight into S.
 // Footprint is O(nd + nk), independent of n^2.
 //
-// Variants (StrategyOptions::s3_variant):
-//   0  "atomic": columns in their natural order. Each K entry is added into a
-//      shared-memory BM x k accumulator with an atomic at bin label(col).
-//      Kept as the ablation baseline.
+// Variants (StrategyOptions::s3_variant), kept side by side for the ablation:
+//   0  "atomic": the proposal's design. Columns in natural order, each K entry
+//      added into a shared-memory BM x k accumulator with an atomic at bin
+//      label(col). 64x64 tiles, 4x4 per thread.
 //   1  "sorted": once per iteration the columns are stably counting-sorted by
-//      cluster (O(n + nd)), so S = f(X Xp^T) Z with Z block-diagonal-ish.
-//      Column tiles never straddle a cluster boundary, so every tile has one
-//      label and its contribution is a plain row sum: register adds, a
-//      16-lane shuffle, one store per (row, cluster). No atomics anywhere,
-//      deterministic, and independent of k up to kMaxK.
+//      cluster (O(n + nd)), so S = f(X Xp^T) Z. Column tiles never straddle a
+//      cluster boundary, so every tile has one label and its contribution is
+//      a plain row sum: register adds, a 16-lane shuffle, one store per
+//      (row, cluster). No atomics, deterministic, any k up to kMaxK.
+//      Same 64x64 core as variant 0.
+//   2  "sorted, 128x128" (default): variant 1's epilogue on a faster core:
+//      128x128 tiles, 8x8 per thread, float4 shared-memory reads, double-
+//      buffered d-slabs. Optionally splits the tile list into P pieces
+//      (grid.y) when there are too few row blocks to fill the GPU; pieces
+//      write partial S buffers that a second kernel sums in fixed order, so
+//      the result stays deterministic.
+#include <algorithm>
 #include <sstream>
 
 #include "common.h"
@@ -22,15 +29,15 @@ namespace kkm {
 
 namespace {
 
-// Tile geometry: BM x BN output tile per block, 256 threads, TM x TN per
-// thread, d staged through shared memory BK at a time.
+// ===================================================== 64x64 core (v0, v1) ===
+
 constexpr int BM = 64, BN = 64, BK = 16, TM = 4, TN = 4;
 constexpr int kThreads = (BM / TM) * (BN / TN);  // 256
 constexpr int kTx = BN / TN;                     // 16 threads across a row
 static_assert(kTx == 16, "flush shuffle assumes 16 lanes per row group");
 
 // acc[p][q] = Xr[row0 + ty*TM + p] . Xc[col0 + tx*TN + q]
-// Rows >= R and columns >= C read as zero (their acc is garbage-free: 0).
+// Rows >= R and columns >= C read as zero.
 __device__ __forceinline__ void tile_dot(const float* __restrict__ Xr,
                                          int64_t row0, int R,
                                          const float* __restrict__ Xc,
@@ -116,12 +123,12 @@ s3_atomic_kernel(const float* __restrict__ X, int64_t n, int d,
   }
 }
 
-// ------------------------------------------------------- variant 1 ---
+// ============================================== per-iteration plan (v1, v2) ===
 //
-// Per-iteration plan, all O(n) or O(nd), all on the caller's stream:
+// All O(n) or O(nd), all on the caller's stream:
 //   chunk_count  per-chunk cluster histogram          bcnt[b][j]
 //   plan         per-cluster prefix over chunks, cluster sizes and offsets,
-//                and the list of column tiles (one label each)
+//                and the list of column tiles of width <= bn (one label each)
 //   scatter      stable counting-sort scatter          perm[pos] = i
 //   gather       Xp[pos] = X[perm[pos]]
 
@@ -143,7 +150,7 @@ __global__ void chunk_count_kernel(const int* __restrict__ labels, int64_t n,
 
 // One block. Turns bcnt into per-chunk exclusive prefixes within each
 // cluster, and writes counts, offsets and the tile list.
-__global__ void plan_kernel(int* __restrict__ bcnt, int nb, int k,
+__global__ void plan_kernel(int* __restrict__ bcnt, int nb, int k, int bn,
                             int* __restrict__ counts, int* __restrict__ offsets,
                             int* __restrict__ tile_c0, int* __restrict__ tile_len,
                             int* __restrict__ tile_label,
@@ -165,17 +172,17 @@ __global__ void plan_kernel(int* __restrict__ bcnt, int nb, int k,
       offsets[j] = off;
       tstart[j] = t;
       off += counts[j];
-      t += (counts[j] + BN - 1) / BN;
+      t += (counts[j] + bn - 1) / bn;
     }
     *ntiles = t;
   }
   __syncthreads();
   for (int j = threadIdx.x; j < k; j += blockDim.x) {
-    const int cnt = counts[j], nt = (cnt + BN - 1) / BN;
+    const int cnt = counts[j], nt = (cnt + bn - 1) / bn;
     for (int s = 0; s < nt; ++s) {
       const int t = tstart[j] + s;
-      tile_c0[t] = offsets[j] + s * BN;
-      tile_len[t] = min(BN, cnt - s * BN);
+      tile_c0[t] = offsets[j] + s * bn;
+      tile_len[t] = min(bn, cnt - s * bn);
       tile_label[t] = j;
     }
   }
@@ -216,6 +223,8 @@ __global__ void gather_kernel(const float* __restrict__ X,
     Xp[e] = X[static_cast<int64_t>(perm[p]) * d + (e - p * d)];
   }
 }
+
+// ------------------------------------------------------- variant 1 ---
 
 __global__ void __launch_bounds__(kThreads)
 s3_sorted_kernel(const float* __restrict__ X, const float* __restrict__ Xp,
@@ -277,18 +286,202 @@ s3_sorted_kernel(const float* __restrict__ X, const float* __restrict__ Xp,
   }
 }
 
+// =========================================================== variant 2 ===
+//
+// 128x128 output tile, 256 threads as 16 x 16, 8x8 outputs per thread.
+// A thread owns rows {ty*4 + 0..3, 64 + ty*4 + 0..3} and the same pattern
+// of columns, so its shared-memory reads are float4 and conflict-free.
+// d is staged 8 at a time, double-buffered: the next slab is loaded into
+// registers while the current one is multiplied.
+
+namespace big {
+constexpr int BM = 128, BN = 128, BK = 8, PAD = 4;
+constexpr int kThreads = 256;
+constexpr int kTx = 16;
+}  // namespace big
+
+using SlabA = float[big::BK][big::BM + big::PAD];
+using SlabB = float[big::BK][big::BN + big::PAD];
+
+// Thread t loads row t/2, dims k0 + (t%2)*4 .. +3 of a 128 x 8 slab. With
+// kVec (d % 4 == 0) that is a single aligned float4 load.
+template <bool kVec>
+__device__ __forceinline__ void load_slab(const float* __restrict__ X,
+                                          int64_t base, int lim, int d, int k0,
+                                          float (&r)[4]) {
+  const int m = threadIdx.x >> 1;
+  const int kk = k0 + (threadIdx.x & 1) * 4;
+  r[0] = r[1] = r[2] = r[3] = 0.f;
+  if (m >= lim) return;
+  const float* p = X + (base + m) * d + kk;
+  if (kVec) {
+    if (kk < d) {
+      const float4 v = __ldg(reinterpret_cast<const float4*>(p));
+      r[0] = v.x; r[1] = v.y; r[2] = v.z; r[3] = v.w;
+    }
+  } else {
+#pragma unroll
+    for (int i = 0; i < 4; ++i)
+      if (kk + i < d) r[i] = __ldg(p + i);
+  }
+}
+
+// Transposed store: slab[k][m]. PAD = 4 puts the two threads that share m
+// (k offsets 0 and 4) 16 banks apart, so the warp's stores do not conflict.
+__device__ __forceinline__ void store_slab(float (*s)[big::BM + big::PAD],
+                                           const float (&r)[4]) {
+  const int m = threadIdx.x >> 1;
+  const int kk = (threadIdx.x & 1) * 4;
+#pragma unroll
+  for (int i = 0; i < 4; ++i) s[kk + i][m] = r[i];
+}
+
+template <bool kVec>
+__device__ __forceinline__ void tile_dot_big(const float* __restrict__ Xr,
+                                             int64_t row0, int R,
+                                             const float* __restrict__ Xc,
+                                             int64_t col0, int C, int d,
+                                             SlabA* As, SlabB* Bs,
+                                             float (&acc)[8][8]) {
+  const int tx = threadIdx.x % big::kTx, ty = threadIdx.x / big::kTx;
+#pragma unroll
+  for (int p = 0; p < 8; ++p)
+#pragma unroll
+    for (int q = 0; q < 8; ++q) acc[p][q] = 0.f;
+
+  float ra[4], rb[4];
+  load_slab<kVec>(Xr, row0, R, d, 0, ra);
+  load_slab<kVec>(Xc, col0, C, d, 0, rb);
+  store_slab(As[0], ra);
+  store_slab(Bs[0], rb);
+  __syncthreads();
+
+  int buf = 0;
+  for (int k0 = 0; k0 < d; k0 += big::BK) {
+    const bool more = k0 + big::BK < d;
+    if (more) {
+      load_slab<kVec>(Xr, row0, R, d, k0 + big::BK, ra);
+      load_slab<kVec>(Xc, col0, C, d, k0 + big::BK, rb);
+    }
+#pragma unroll
+    for (int t = 0; t < big::BK; ++t) {
+      const float4 a0 = *reinterpret_cast<const float4*>(&As[buf][t][ty * 4]);
+      const float4 a1 = *reinterpret_cast<const float4*>(&As[buf][t][64 + ty * 4]);
+      const float4 b0 = *reinterpret_cast<const float4*>(&Bs[buf][t][tx * 4]);
+      const float4 b1 = *reinterpret_cast<const float4*>(&Bs[buf][t][64 + tx * 4]);
+      const float a[8] = {a0.x, a0.y, a0.z, a0.w, a1.x, a1.y, a1.z, a1.w};
+      const float b[8] = {b0.x, b0.y, b0.z, b0.w, b1.x, b1.y, b1.z, b1.w};
+#pragma unroll
+      for (int p = 0; p < 8; ++p)
+#pragma unroll
+        for (int q = 0; q < 8; ++q) acc[p][q] = fmaf(a[p], b[q], acc[p][q]);
+    }
+    if (more) {
+      // Buffer buf^1 was last read before the previous barrier: safe.
+      store_slab(As[buf ^ 1], ra);
+      store_slab(Bs[buf ^ 1], rb);
+    }
+    __syncthreads();
+    buf ^= 1;
+  }
+}
+
+__device__ __forceinline__ int big_local(int i, int t) {  // i in 0..7
+  return i < 4 ? t * 4 + i : 64 + t * 4 + (i - 4);
+}
+
+// grid = (row blocks, P). Piece y handles tiles [nt*y/P, nt*(y+1)/P) and
+// writes out + y*n*k. With P == 1, out is S itself and the kernel zeroes the
+// empty clusters; with P > 1 the caller zeroed the partial buffers.
+template <bool kVec>
+__global__ void __launch_bounds__(big::kThreads, 2)
+s3_big_kernel(const float* __restrict__ X, const float* __restrict__ Xp,
+              int64_t n, int d, const int* __restrict__ tile_c0,
+              const int* __restrict__ tile_len, const int* __restrict__ tile_label,
+              const int* __restrict__ ntiles_ptr, const int* __restrict__ counts,
+              float* __restrict__ out, int k) {
+  __shared__ __align__(16) SlabA As[2];
+  __shared__ __align__(16) SlabB Bs[2];
+
+  const int tx = threadIdx.x % big::kTx, ty = threadIdx.x / big::kTx;
+  const int64_t row0 = static_cast<int64_t>(blockIdx.x) * big::BM;
+  const int R = static_cast<int>(min(static_cast<int64_t>(big::BM), n - row0));
+  const int P = gridDim.y, piece = blockIdx.y;
+  const int nt = *ntiles_ptr;
+  const int t0 = static_cast<int>(static_cast<int64_t>(nt) * piece / P);
+  const int t1 = static_cast<int>(static_cast<int64_t>(nt) * (piece + 1) / P);
+  out += static_cast<int64_t>(piece) * n * k;
+
+  float rs[8];
+  float acc[8][8];
+  int cur = -1;
+
+  auto flush = [&]() {
+#pragma unroll
+    for (int p = 0; p < 8; ++p) {
+      float v = rs[p];
+#pragma unroll
+      for (int off = big::kTx / 2; off > 0; off >>= 1)
+        v += __shfl_xor_sync(0xffffffffu, v, off, big::kTx);
+      const int r = big_local(p, ty);
+      if (tx == 0 && r < R) out[(row0 + r) * k + cur] = v;
+    }
+  };
+
+  for (int t = t0; t < t1; ++t) {
+    const int lab = tile_label[t];
+    if (lab != cur) {
+      if (cur >= 0) flush();
+      cur = lab;
+#pragma unroll
+      for (int p = 0; p < 8; ++p) rs[p] = 0.f;
+    }
+    const int len = tile_len[t];
+    tile_dot_big<kVec>(X, row0, R, Xp, tile_c0[t], len, d, As, Bs, acc);
+#pragma unroll
+    for (int q = 0; q < 8; ++q) {
+      if (big_local(q, tx) >= len) continue;  // padded column: kernel(0) = 1
+#pragma unroll
+      for (int p = 0; p < 8; ++p) rs[p] += kernel_from_dot(acc[p][q]);
+    }
+  }
+  if (cur >= 0) flush();
+
+  if (P == 1) {
+    for (int e = threadIdx.x; e < R * k; e += big::kThreads) {
+      const int j = e % k;
+      if (counts[j] == 0) out[row0 * k + e] = 0.f;
+    }
+  }
+}
+
+// S[e] = sum_p part[p][e], in fixed order p = 0..P-1.
+__global__ void reduce_parts_kernel(const float* __restrict__ part, int P,
+                                    int64_t nk, float* __restrict__ S) {
+  for (int64_t e = blockIdx.x * static_cast<int64_t>(blockDim.x) + threadIdx.x;
+       e < nk; e += static_cast<int64_t>(gridDim.x) * blockDim.x) {
+    float s = 0.f;
+    for (int p = 0; p < P; ++p) s += part[p * nk + e];
+    S[e] = s;
+  }
+}
+
 // ---------------------------------------------------------- strategy ---
+
+constexpr int kMaxSplit = 16;
+constexpr size_t kMaxPartBytes = size_t(512) << 20;
 
 class S3Strategy : public SStrategy {
  public:
-  explicit S3Strategy(const StrategyOptions& o) : variant_(o.s3_variant) {}
+  explicit S3Strategy(const StrategyOptions& o)
+      : variant_(o.s3_variant), split_opt_(o.s3_split) {}
   ~S3Strategy() override {
     if (!dev_) return;
     for (void* p : {static_cast<void*>(Xp_), static_cast<void*>(perm_),
                     static_cast<void*>(bcnt_), static_cast<void*>(counts_),
                     static_cast<void*>(offsets_), static_cast<void*>(tile_c0_),
                     static_cast<void*>(tile_len_), static_cast<void*>(tile_label_),
-                    static_cast<void*>(ntiles_)})
+                    static_cast<void*>(ntiles_), static_cast<void*>(part_)})
       if (p) dev_->free(p);
   }
 
@@ -302,25 +495,31 @@ class S3Strategy : public SStrategy {
     dev_ = ctx.dev;
     if (k_ > kMaxK) throw std::invalid_argument("s3: k exceeds kMaxK");
     if (ceil_div(n_, BM) > 0x7fffffff) throw std::invalid_argument("s3: n too large");
-    if (variant_ == 1) {
-      const size_t n = static_cast<size_t>(n_);
-      nb_ = static_cast<int>(ceil_div(n_, kSortChunk));
-      max_tiles_ = static_cast<int>(ceil_div(n_, BN)) + k_;
-      Xp_ = dev_->alloc_n<float>(n * d_, "s3.Xp");
-      perm_ = dev_->alloc_n<int>(n, "s3.perm");
-      bcnt_ = dev_->alloc_n<int>(static_cast<size_t>(nb_) * k_, "s3.bcnt");
-      counts_ = dev_->alloc_n<int>(k_, "s3.counts");
-      offsets_ = dev_->alloc_n<int>(k_, "s3.offsets");
-      tile_c0_ = dev_->alloc_n<int>(max_tiles_, "s3.tile_c0");
-      tile_len_ = dev_->alloc_n<int>(max_tiles_, "s3.tile_len");
-      tile_label_ = dev_->alloc_n<int>(max_tiles_, "s3.tile_label");
-      ntiles_ = dev_->alloc_n<int>(1, "s3.ntiles");
-    }
+    if (variant_ == 0) return;
+
+    bn_ = variant_ == 1 ? BN : big::BN;
+    vec_ = variant_ == 2 && d_ % 4 == 0;
+    if (variant_ == 2) split_ = choose_split();
+
+    const size_t n = static_cast<size_t>(n_);
+    nb_ = static_cast<int>(ceil_div(n_, kSortChunk));
+    max_tiles_ = static_cast<int>(ceil_div(n_, bn_)) + k_;
+    Xp_ = dev_->alloc_n<float>(n * d_, "s3.Xp");
+    perm_ = dev_->alloc_n<int>(n, "s3.perm");
+    bcnt_ = dev_->alloc_n<int>(static_cast<size_t>(nb_) * k_, "s3.bcnt");
+    counts_ = dev_->alloc_n<int>(k_, "s3.counts");
+    offsets_ = dev_->alloc_n<int>(k_, "s3.offsets");
+    tile_c0_ = dev_->alloc_n<int>(max_tiles_, "s3.tile_c0");
+    tile_len_ = dev_->alloc_n<int>(max_tiles_, "s3.tile_len");
+    tile_label_ = dev_->alloc_n<int>(max_tiles_, "s3.tile_label");
+    ntiles_ = dev_->alloc_n<int>(1, "s3.ntiles");
+    if (split_ > 1)
+      part_ = dev_->alloc_n<float>(static_cast<size_t>(split_) * n * k_, "s3.part");
   }
 
   void compute_S(const int* d_labels, float* d_S, cudaStream_t stream) override {
-    const unsigned rblocks = static_cast<unsigned>(ceil_div(n_, BM));
     if (variant_ == 0) {
+      const unsigned rblocks = static_cast<unsigned>(ceil_div(n_, BM));
       const size_t smem = static_cast<size_t>(BM) * k_ * sizeof(float);
       if (smem <= 48 * 1024) {
         s3_atomic_kernel<true><<<rblocks, kThreads, smem, stream>>>(X_, n_, d_, d_labels,
@@ -335,11 +534,95 @@ class S3Strategy : public SStrategy {
       return;
     }
 
+    build_plan(d_labels, stream);
+    if (variant_ == 1) {
+      s3_sorted_kernel<<<static_cast<unsigned>(ceil_div(n_, BM)), kThreads, 0, stream>>>(
+          X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, d_S, k_);
+      CUDA_CHECK_LAUNCH();
+      return;
+    }
+
+    const int64_t nk = n_ * k_;
+    float* out = d_S;
+    if (split_ > 1) {
+      out = part_;
+      CUDA_CHECK(cudaMemsetAsync(part_, 0, static_cast<size_t>(split_) * nk * sizeof(float),
+                                 stream));
+    }
+    const dim3 grid(static_cast<unsigned>(ceil_div(n_, big::BM)),
+                    static_cast<unsigned>(split_));
+    if (vec_)
+      s3_big_kernel<true><<<grid, big::kThreads, 0, stream>>>(
+          X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, out, k_);
+    else
+      s3_big_kernel<false><<<grid, big::kThreads, 0, stream>>>(
+          X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, out, k_);
+    CUDA_CHECK_LAUNCH();
+    if (split_ > 1) {
+      const int64_t blocks = std::min<int64_t>(ceil_div(nk, 256), 65535);
+      reduce_parts_kernel<<<static_cast<unsigned>(blocks), 256, 0, stream>>>(part_, split_,
+                                                                            nk, d_S);
+      CUDA_CHECK_LAUNCH();
+    }
+  }
+
+  std::string report_json() const override {
+    std::ostringstream o;
+    const bool v2 = variant_ == 2;
+    o << "\"s3_variant\": " << variant_ << ", \"s3_tile\": ["
+      << (v2 ? big::BM : BM) << ", " << (v2 ? big::BN : BN) << ", " << (v2 ? 8 : TM)
+      << ", " << (v2 ? 8 : TN) << "], \"s3_split\": " << split_
+      << ", \"s3_slots\": " << slots_ << ", \"s3_workspace_bytes\": " << workspace_bytes();
+    return o.str();
+  }
+
+ private:
+  // Concurrent blocks the GPU holds for the 128x128 kernel.
+  int resident_slots() const {
+    int dev = 0, sms = 0, per_sm = 0;
+    CUDA_CHECK(cudaGetDevice(&dev));
+    CUDA_CHECK(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, dev));
+    if (vec_)
+      CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(
+          &per_sm, s3_big_kernel<true>, big::kThreads, 0));
+    else
+      CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(
+          &per_sm, s3_big_kernel<false>, big::kThreads, 0));
+    return sms * std::max(per_sm, 1);
+  }
+
+  // P pieces per row block. Every block does about 1/P of a row's work, so
+  // the time is ~ waves(P) / P with waves(P) = ceil(rows * P / slots); pick
+  // the smallest P within 2% of the best, so that P > 1 is used only when it
+  // fixes a poorly filled last wave. Bounded so that each piece keeps >= 4
+  // tiles and the partial buffers stay small.
+  int choose_split() {
+    slots_ = resident_slots();
+    if (split_opt_ > 0) return split_opt_;
+    const int64_t rows = ceil_div(n_, big::BM);
+    const int64_t tiles = ceil_div(n_, big::BN);
+    double best = 1e30;
+    int bestP = 1;
+    for (int P = 1; P <= kMaxSplit; ++P) {
+      if (P > 1 && (tiles / P < 4 ||
+                    static_cast<size_t>(P) * n_ * k_ * sizeof(float) > kMaxPartBytes))
+        break;
+      const double cost = static_cast<double>(ceil_div(rows * P, slots_)) / P *
+                          (1.0 + 0.02 * (P - 1));  // memset + reduce
+      if (cost < best * 0.98) {
+        best = cost;
+        bestP = P;
+      }
+    }
+    return bestP;
+  }
+
+  void build_plan(const int* d_labels, cudaStream_t stream) {
     const size_t ksmem = static_cast<size_t>(k_) * sizeof(int);
     chunk_count_kernel<<<nb_, 256, ksmem, stream>>>(d_labels, n_, k_, bcnt_);
     CUDA_CHECK_LAUNCH();
     plan_kernel<<<1, std::min(k_, 1024), ksmem, stream>>>(
-        bcnt_, nb_, k_, counts_, offsets_, tile_c0_, tile_len_, tile_label_, ntiles_);
+        bcnt_, nb_, k_, bn_, counts_, offsets_, tile_c0_, tile_len_, tile_label_, ntiles_);
     CUDA_CHECK_LAUNCH();
     scatter_kernel<<<nb_, 32, ksmem, stream>>>(d_labels, n_, k_, bcnt_, offsets_, perm_);
     CUDA_CHECK_LAUNCH();
@@ -347,33 +630,26 @@ class S3Strategy : public SStrategy {
     gather_kernel<<<static_cast<unsigned>(gblocks), 256, 0, stream>>>(X_, perm_, n_, d_,
                                                                       Xp_);
     CUDA_CHECK_LAUNCH();
-    s3_sorted_kernel<<<rblocks, kThreads, 0, stream>>>(
-        X_, Xp_, n_, d_, tile_c0_, tile_len_, tile_label_, ntiles_, counts_, d_S, k_);
-    CUDA_CHECK_LAUNCH();
   }
 
-  std::string report_json() const override {
-    std::ostringstream o;
-    o << "\"s3_variant\": " << variant_ << ", \"s3_tile\": [" << BM << ", " << BN
-      << ", " << TM << ", " << TN << "]"
-      << ", \"s3_workspace_bytes\": "
-      << (variant_ == 1
-              ? static_cast<size_t>(n_) * d_ * sizeof(float) +
-                    static_cast<size_t>(n_) * sizeof(int) +
-                    static_cast<size_t>(nb_) * k_ * sizeof(int) +
-                    (2 * static_cast<size_t>(k_) + 3 * max_tiles_ + 1) * sizeof(int)
-              : 0);
-    return o.str();
+  size_t workspace_bytes() const {
+    if (variant_ == 0) return 0;
+    const size_t n = static_cast<size_t>(n_);
+    return n * d_ * sizeof(float) + n * sizeof(int) +
+           static_cast<size_t>(nb_) * k_ * sizeof(int) +
+           (2 * static_cast<size_t>(k_) + 3 * max_tiles_ + 1) * sizeof(int) +
+           (split_ > 1 ? static_cast<size_t>(split_) * n * k_ * sizeof(float) : 0);
   }
 
- private:
-  int variant_;
+  int variant_, split_opt_;
   int64_t n_ = 0;
   int d_ = 0, k_ = 0;
   const float* X_ = nullptr;
   DeviceBudget* dev_ = nullptr;
-  // variant 1 workspace
-  int nb_ = 0, max_tiles_ = 0;
+  // variants 1, 2
+  int bn_ = 0, nb_ = 0, max_tiles_ = 0;
+  bool vec_ = false;
+  int split_ = 1, slots_ = 0;
   float* Xp_ = nullptr;
   int* perm_ = nullptr;
   int* bcnt_ = nullptr;
@@ -383,6 +659,7 @@ class S3Strategy : public SStrategy {
   int* tile_len_ = nullptr;
   int* tile_label_ = nullptr;
   int* ntiles_ = nullptr;
+  float* part_ = nullptr;  // split_ x n x k partial S, variant 2 with split_ > 1
 };
 
 }  // namespace

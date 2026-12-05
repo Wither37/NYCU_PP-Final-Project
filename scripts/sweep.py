@@ -60,6 +60,7 @@ FLAGS = {
     "tile": "--tile",
     "nbuf": "--nbuf",
     "s3_variant": "--s3-variant",
+    "s3_split": "--s3-split",
     "threads": "--threads",
     "input": "--input",
     "libsvm": "--libsvm",

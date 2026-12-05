@@ -180,15 +180,20 @@ void test_gpu_assign() {
   }
 }
 
-// Every GPU strategy under test; s3a is S3's atomic variant (ablation baseline).
+// Every GPU strategy under test. S3 variants: s3a atomic (v0), s3s sorted
+// on the 64x64 core (v1), s3 sorted on the 128x128 core (v2, default), and
+// s3p3 = v2 forced to 3 column pieces, so the partial-sum path and pieces
+// that get no tiles at all are exercised even at small n.
 struct Strat {
   const char* label;
   const char* name;
   int s3_variant;
+  int s3_split;
 };
 const Strat kStrats[] = {
-    {"inmem", "inmem", 1}, {"s1", "s1", 1}, {"s2", "s2", 1},
-    {"s3a", "s3", 0},      {"s3", "s3", 1},
+    {"inmem", "inmem", 2, 0}, {"s1", "s1", 2, 0},  {"s2", "s2", 2, 0},
+    {"s3a", "s3", 0, 0},      {"s3s", "s3", 1, 0}, {"s3", "s3", 2, 0},
+    {"s3p3", "s3", 2, 3},
 };
 
 struct SCase {
@@ -218,6 +223,9 @@ void test_gpu_S() {
       {700, 9, 5, 128, 3, "all points in one cluster", {2}},
       {3000, 5, 4, 512, 3, "skewed cluster sizes", {0, 0, 0, 0, 0, 0, 0, 0, 1, 3}},
       {5000, 33, 10, 1024, 3, "spans several sort chunks", {}},
+      {1500, 12, 6, 512, 3, "d % 4 == 0: float4 loads", {}},
+      {1500, 13, 6, 512, 3, "d % 4 != 0, d > 8: scalar loads, 2 slabs", {}},
+      {4100, 64, 3, 1024, 3, "n % 128 = 4, d = 64", {}},
   };
   for (const auto& c : cases) {
     Dataset ds = make_blobs(c.n, c.d, 5, 100 + c.n);
@@ -232,6 +240,7 @@ void test_gpu_S() {
       so.tile = c.tile;
       so.nbuf = c.nbuf;
       so.s3_variant = st.s3_variant;
+      so.s3_split = st.s3_split;
       auto S = gpu_compute_S_once(ds, labels, c.k, st.name, so, kBigBudget, kHostBudget);
       double e = s_error(S, ref, ds.n, c.k);
       std::printf("  %-6s n=%-5lld d=%-3d k=%-4d T=%-4d nbuf=%d  err %.2e  (%s)\n", strat,
@@ -252,6 +261,7 @@ void test_gpu_full_run() {
     GpuRunOptions o;
     o.strategy = st.name;
     o.sopts.s3_variant = st.s3_variant;
+    o.sopts.s3_split = st.s3_split;
     o.k = k;
     o.iters = iters;
     o.device_budget = kBigBudget;
@@ -273,16 +283,22 @@ void test_gpu_full_run() {
 }
 
 void test_s3_deterministic() {
-  std::puts("gpu: s3 (sorted) gives bitwise identical S on repeated runs");
+  std::puts("gpu: s3 (sorted variants) gives bitwise identical S on repeated runs");
   Dataset ds = make_blobs(6000, 20, 8, 5);
   auto labels = initial_labels(ds.n, 8, 3);
-  StrategyOptions so;
-  so.s3_variant = 1;
-  auto a = gpu_compute_S_once(ds, labels, 8, "s3", so, kBigBudget, kHostBudget);
-  for (int rep = 0; rep < 3; ++rep) {
-    auto b = gpu_compute_S_once(ds, labels, 8, "s3", so, kBigBudget, kHostBudget);
-    EXPECT(std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0,
-           "rep %d differs", rep);
+  for (int v : {1, 2}) {
+    for (int P : {0, 4}) {
+      if (v == 1 && P) continue;
+      StrategyOptions so;
+      so.s3_variant = v;
+      so.s3_split = P;
+      auto a = gpu_compute_S_once(ds, labels, 8, "s3", so, kBigBudget, kHostBudget);
+      for (int rep = 0; rep < 3; ++rep) {
+        auto b = gpu_compute_S_once(ds, labels, 8, "s3", so, kBigBudget, kHostBudget);
+        EXPECT(std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0,
+               "variant %d split %d: rep %d differs", v, P, rep);
+      }
+    }
   }
 }
 

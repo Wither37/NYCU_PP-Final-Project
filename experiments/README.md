@@ -101,7 +101,8 @@ moving a parameter between `base` and `grid` changes run names.
 | `host_budget_gb` | `--host-budget-gb` | pinned host budget for S2, and the CPU path's K | 0.8 × MemAvailable |
 | `tile` | `--tile` | tile edge for S1/S2 | 4096 |
 | `nbuf` | `--nbuf` | S2 device buffers = CUDA streams | 3 |
-| `s3_variant` | `--s3-variant` | S3 accumulation: 0 atomic (ablation baseline), 1 cluster-sorted columns | 1 |
+| `s3_variant` | `--s3-variant` | S3 version: 0 atomic (the proposal's design), 1 cluster-sorted columns, 2 sorted + 128x128 core | 2 |
+| `s3_split` | `--s3-split` | S3 v2: column pieces per row block (0 = auto, picked from the SM count) | 0 |
 | `threads` | `--threads` | OpenMP threads for `cpu` | all cores |
 
 Turn a real dataset into a KKM1 file once, then sweep it with `input`:
