@@ -30,7 +30,7 @@ void usage() {
     --libsvm PATH         libSVM text file (densified)
     --input PATH          KKM1 binary file (see --save-data)
   algorithm:
-    --strategy NAME       cpu | inmem | s1 | s2          (default s2)
+    --strategy NAME       cpu | inmem | s1 | s2 | s3     (default s2)
     --k K                 clusters, 1..1024              (default 10)
     --iters I             fixed iteration count          (default 30)
     --seed S              data and initial-label seed    (default 1)
@@ -40,6 +40,7 @@ void usage() {
   strategy tuning:
     --tile T              tile edge for s1/s2            (default 4096)
     --nbuf B              s2 device buffers/streams      (default 3)
+    --s3-variant V        s3: 0 atomic, 1 sorted columns (default 1)
   misc:
     --threads T           OpenMP threads for cpu/--check (default: all)
     --check               also run the CPU reference and compare
@@ -118,6 +119,7 @@ int main(int argc, char** argv) {
     else if (o == "--host-budget-gb") { need(1); host_budget_gb = std::stod(argv[++a]); }
     else if (o == "--tile") { need(1); sopts.tile = std::stoi(argv[++a]); }
     else if (o == "--nbuf") { need(1); sopts.nbuf = std::stoi(argv[++a]); }
+    else if (o == "--s3-variant") { need(1); sopts.s3_variant = std::stoi(argv[++a]); }
     else if (o == "--threads") { need(1); threads = std::stoi(argv[++a]); }
     else if (o == "--check") { check = true; }
     else if (o == "--json") { need(1); json_path = argv[++a]; }

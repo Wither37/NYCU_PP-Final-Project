@@ -59,6 +59,7 @@ FLAGS = {
     "host_budget_gb": "--host-budget-gb",
     "tile": "--tile",
     "nbuf": "--nbuf",
+    "s3_variant": "--s3-variant",
     "threads": "--threads",
     "input": "--input",
     "libsvm": "--libsvm",

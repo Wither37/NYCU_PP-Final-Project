@@ -59,7 +59,7 @@ python3 scripts/plot.py results/smoke/runs.csv --x n --logx --logy -o plots/smok
 | `cpu_threads_local.json` | OpenMP scaling on a laptop, n=8000 | 10 | laptop |
 
 The n list, d list and repetition counts are first choices; edit them freely.
-**When S3 exists, add `"s3"` to the `strategy` lists.**
+The GPU specs include `"s3"` in their `strategy` lists.
 
 ## Writing or editing a spec
 
@@ -89,7 +89,7 @@ moving a parameter between `base` and `grid` changes run names.
 
 | Parameter | kkm flag | Meaning | kkm default |
 |---|---|---|---|
-| `strategy` | `--strategy` | `cpu`, `inmem`, `s1`, `s2` (later `s3`) | `s2` |
+| `strategy` | `--strategy` | `cpu`, `inmem`, `s1`, `s2`, `s3` | `s2` |
 | `n`, `d` | `--synthetic N D` | synthetic Gaussian blobs, n points in d dims (give both) | — |
 | `input` | `--input` | a KKM1 binary dataset instead of `n`/`d` | — |
 | `libsvm` | `--libsvm` | a libSVM text dataset instead of `n`/`d` (slow to parse; prefer `input`) | — |
@@ -101,6 +101,7 @@ moving a parameter between `base` and `grid` changes run names.
 | `host_budget_gb` | `--host-budget-gb` | pinned host budget for S2, and the CPU path's K | 0.8 × MemAvailable |
 | `tile` | `--tile` | tile edge for S1/S2 | 4096 |
 | `nbuf` | `--nbuf` | S2 device buffers = CUDA streams | 3 |
+| `s3_variant` | `--s3-variant` | S3 accumulation: 0 atomic (ablation baseline), 1 cluster-sorted columns | 1 |
 | `threads` | `--threads` | OpenMP threads for `cpu` | all cores |
 
 Turn a real dataset into a KKM1 file once, then sweep it with `input`:

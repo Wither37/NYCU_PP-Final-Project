@@ -180,6 +180,17 @@ void test_gpu_assign() {
   }
 }
 
+// Every GPU strategy under test; s3a is S3's atomic variant (ablation baseline).
+struct Strat {
+  const char* label;
+  const char* name;
+  int s3_variant;
+};
+const Strat kStrats[] = {
+    {"inmem", "inmem", 1}, {"s1", "s1", 1}, {"s2", "s2", 1},
+    {"s3a", "s3", 0},      {"s3", "s3", 1},
+};
+
 struct SCase {
   int64_t n;
   int d, k, tile, nbuf;
@@ -198,6 +209,15 @@ void test_gpu_S() {
       {640, 4, 12, 128, 3, "empty clusters", {0, 3, 5, 11}},
       {1000, 8, 7, 128, 1, "s2 with one buffer", {}},
       {1000, 8, 7, 128, 2, "s2 with two buffers", {}},
+      // S3-specific: tile lists, padding and the sort.
+      {65, 7, 3, 128, 3, "n = BM + 1", {}},
+      {500, 1, 5, 128, 3, "d = 1", {}},
+      {300, 3072, 6, 128, 3, "d = 3072", {}},
+      {500, 6, 300, 128, 3, "k > n / BN: every cluster tile is partial", {}},
+      {2000, 8, 1024, 512, 3, "k = 1024 = kMaxK", {}},
+      {700, 9, 5, 128, 3, "all points in one cluster", {2}},
+      {3000, 5, 4, 512, 3, "skewed cluster sizes", {0, 0, 0, 0, 0, 0, 0, 0, 1, 3}},
+      {5000, 33, 10, 1024, 3, "spans several sort chunks", {}},
   };
   for (const auto& c : cases) {
     Dataset ds = make_blobs(c.n, c.d, 5, 100 + c.n);
@@ -206,11 +226,13 @@ void test_gpu_S() {
       for (auto& v : labels) v = c.only[v % c.only.size()];
     std::vector<double> ref(ds.n * c.k);
     cpu_compute_S_direct(ds, labels.data(), c.k, ref.data());
-    for (const char* strat : {"inmem", "s1", "s2"}) {
+    for (const Strat& st : kStrats) {
+      const char* strat = st.label;
       StrategyOptions so;
       so.tile = c.tile;
       so.nbuf = c.nbuf;
-      auto S = gpu_compute_S_once(ds, labels, c.k, strat, so, kBigBudget, kHostBudget);
+      so.s3_variant = st.s3_variant;
+      auto S = gpu_compute_S_once(ds, labels, c.k, st.name, so, kBigBudget, kHostBudget);
       double e = s_error(S, ref, ds.n, c.k);
       std::printf("  %-6s n=%-5lld d=%-3d k=%-4d T=%-4d nbuf=%d  err %.2e  (%s)\n", strat,
                   (long long)c.n, c.d, c.k, c.tile, c.nbuf, e, c.what);
@@ -225,9 +247,11 @@ void test_gpu_full_run() {
   const int k = 10, iters = 30;
   auto init = initial_labels(ds.n, k, 9);
   CpuRunResult ref = cpu_run(ds, k, iters, init, kHostBudget);
-  for (const char* strat : {"inmem", "s1", "s2"}) {
+  for (const Strat& st : kStrats) {
+    const char* strat = st.label;
     GpuRunOptions o;
-    o.strategy = strat;
+    o.strategy = st.name;
+    o.sopts.s3_variant = st.s3_variant;
     o.k = k;
     o.iters = iters;
     o.device_budget = kBigBudget;
@@ -245,6 +269,20 @@ void test_gpu_full_run() {
     EXPECT(a >= 0.999, "%s agreement %.5f", strat, a);
     EXPECT(rel < 1e-5, "%s objective rel %.3g", strat, rel);
     EXPECT(std::abs(first_changed_diff) <= 1, "%s first-iteration changes differ", strat);
+  }
+}
+
+void test_s3_deterministic() {
+  std::puts("gpu: s3 (sorted) gives bitwise identical S on repeated runs");
+  Dataset ds = make_blobs(6000, 20, 8, 5);
+  auto labels = initial_labels(ds.n, 8, 3);
+  StrategyOptions so;
+  so.s3_variant = 1;
+  auto a = gpu_compute_S_once(ds, labels, 8, "s3", so, kBigBudget, kHostBudget);
+  for (int rep = 0; rep < 3; ++rep) {
+    auto b = gpu_compute_S_once(ds, labels, 8, "s3", so, kBigBudget, kHostBudget);
+    EXPECT(std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0,
+           "rep %d differs", rep);
   }
 }
 
@@ -273,6 +311,12 @@ void test_budget() {
   threw = false;
   try { gpu_run(ds, init, o); } catch (const BudgetError&) { threw = true; }
   EXPECT(threw, "s2 should exceed a 16 MiB host budget");
+  // s3 holds no K at all: X, S, labels and O(n) workspace fit in 4 MiB.
+  o.strategy = "s3";
+  o.device_budget = size_t(4) << 20;
+  threw = false;
+  try { gpu_run(ds, init, o); } catch (const BudgetError&) { threw = true; }
+  EXPECT(!threw, "s3 should fit a 4 MiB device budget");
 }
 
 }  // namespace
@@ -286,6 +330,7 @@ int main(int argc, char** argv) {
     test_gpu_assign();
     test_gpu_S();
     test_gpu_full_run();
+    test_s3_deterministic();
     test_budget();
   }
   std::printf("\n%d checks, %d failed\n", g_checks, g_failed);

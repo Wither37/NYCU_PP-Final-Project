@@ -5,7 +5,7 @@
 //   inmem  full K resident on the GPU (Popcorn's layout)        4 n^2 bytes
 //   s1     upper-triangular tiles resident on the GPU            ~2 n^2 bytes
 //   s2     upper-triangular tiles in pinned host memory, streamed over PCIe
-//   s3     fused recomputation, no K at all (owned by S3's author)
+//   s3     fused recomputation, no K at all                      O(nd + nk)
 #pragma once
 
 #include <cuda_runtime.h>
@@ -22,6 +22,7 @@ namespace kkm {
 struct StrategyOptions {
   int tile = 4096;  // tile edge for s1/s2
   int nbuf = 3;     // device tile buffers (= streams) for s2
+  int s3_variant = 1;  // s3: 0 = atomic accumulation, 1 = cluster-sorted columns
 };
 
 struct StrategyContext {
@@ -53,7 +54,7 @@ class SStrategy {
   virtual std::string report_json() const { return ""; }
 };
 
-// "inmem", "s1", "s2". Throws std::invalid_argument for unknown names.
+// "inmem", "s1", "s2", "s3". Throws std::invalid_argument for unknown names.
 std::unique_ptr<SStrategy> make_strategy(const std::string& name,
                                          const StrategyOptions& opts);
 

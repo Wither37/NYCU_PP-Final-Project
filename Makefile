@@ -24,7 +24,7 @@ LDFLAGS  := -Xcompiler -fopenmp
 BUILD := build
 LIB_SRCS := src/budget.cu src/data.cpp src/cpu_ref.cpp src/tile_kernels.cu \
             src/assign.cu src/strategy.cu src/s_inmem.cu src/s1_symtiles.cu \
-            src/s2_outofcore.cu src/driver.cu
+            src/s2_outofcore.cu src/s3_fused.cu src/driver.cu
 LIB_OBJS := $(patsubst src/%,$(BUILD)/%.o,$(LIB_SRCS))
 
 all: bin/kkm bin/test_kkm

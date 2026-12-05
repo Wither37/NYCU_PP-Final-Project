@@ -64,6 +64,7 @@ src/
   s_inmem.cu        full K on the GPU (Popcorn layout, our kernels)
   s1_symtiles.cu    upper-triangular tiles on the GPU (stretch goal)
   s2_outofcore.cu   upper-triangular tiles in pinned host RAM, streamed
+  s3_fused.cu       fused recomputation, no K stored; --s3-variant 0 atomic, 1 sorted
   cpu_ref.*         OpenMP reference + CPU baseline (double accumulation)
   budget.*          DeviceBudget / HostBudget, BudgetError
   data.*            synthetic blobs, libSVM loader, KKM1 binary, initial labels
@@ -119,7 +120,6 @@ python3 scripts/plot.py results/vs_n/runs.csv --x n --filter p_budget_gb=24 \
 - `results/`, `plots/` and `*.csv` are git-ignored. Copy the figures the
   report uses into the report directory.
 - Python 3.8+ stdlib for `sweep.py`/`collect.py`; `plot.py` needs matplotlib.
-- When S3 exists, add `"s3"` to the `strategy` lists of the specs.
 
 ### Contract for a strategy (S3 plugs in here)
 
