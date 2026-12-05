@@ -38,6 +38,21 @@ python3 scripts/plot.py results/vs_n/runs.csv --x n --filter p_budget_gb=24 \
     --logx --logy -o plots/vs_n_24g.pdf
 ```
 
+Long batches (several specs, an hour or more): run them detached on gpu7 with
+`scripts/run_sweeps.sh`. It picks one GPU that is below 10% utilization and
+has `MIN_FREE_GIB` (default 46) free, which the in-memory path at the 48 GB
+budget needs; holds a 256 MiB placeholder there (`tools/gpu_hold.cu`, no
+compute) so `nvidia-smi` shows the card in use between the short runs; and
+releases it when the batch ends. The placeholder also exits by itself if the
+batch dies, and after 8 hours at most.
+
+```bash
+scripts/gpu7.sh                                   # sync + build only
+ssh gpu7 'cd NYCU_PP-Final-Project && SWEEP_ARGS="--only strategy=inmem,s1,s2" \
+  setsid nohup scripts/run_sweeps.sh experiments/vs_k.json experiments/vs_d.json \
+  > results/batch.log 2>&1 < /dev/null &'
+```
+
 On a laptop, to check that the pipeline works (small sizes, numbers are
 **not** for the report):
 
@@ -55,6 +70,7 @@ python3 scripts/plot.py results/smoke/runs.csv --x n --logx --logy -o plots/smok
 | `vs_d.json` | ms/iter vs d at n=40000, k=10; d covers Letter (26), Acoustic (50), the predicted crossovers (57, 737) and CIFAR-10 (3072) | 153 | gpu7 |
 | `vs_k.json` | k = 10, 50, 100 at n=40000, d=50 | 27 | gpu7 |
 | `cpu_threads.json` | OpenMP scaling, 1..64 threads, n=20000 | 21 | gpu7 (64 cores) |
+| `datasets.json` | the Popcorn datasets (libSVM, scaled; `tools/fetch_datasets.sh` → `data/*.kkm1`): Letter 15k x 16, Acoustic 78,823 x 50, MNIST 60k x 780; all strategies at 24 and 48 GB, k=10. Acoustic is the proposal's motivating case (K needs 23.1 GiB: over the 24 GB budget, inside 48) | 72 | gpu7 |
 | `smoke.json` | pipeline check; 0.25 GB budget so in-memory goes over budget at n=8000 | 24 | laptop |
 | `cpu_threads_local.json` | OpenMP scaling on a laptop, n=8000 | 10 | laptop |
 
@@ -101,7 +117,7 @@ moving a parameter between `base` and `grid` changes run names.
 | `host_budget_gb` | `--host-budget-gb` | pinned host budget for S2, and the CPU path's K | 0.8 × MemAvailable |
 | `tile` | `--tile` | tile edge for S1/S2 | 4096 |
 | `nbuf` | `--nbuf` | S2 device buffers = CUDA streams | 3 |
-| `s3_variant` | `--s3-variant` | S3 version: 0 atomic (the proposal's design), 1 cluster-sorted columns, 2 sorted + 128x128 core, 3 = 2 with L2-aware block order (P pieces of a row block run together; P from the L2 size) | 2 |
+| `s3_variant` | `--s3-variant` | S3 version: 0 atomic (the proposal's design), 1 cluster-sorted columns, 2 sorted + 128x128 core, 3 = 2 with L2-aware block order (P pieces of a row block run together; P from the L2 size) and X zero-padded to a multiple of 4 columns when d % 4 != 0 (exact; float4 loads) | 2 |
 | `s3_split` | `--s3-split` | S3 v2/v3: column pieces per row block (0 = auto: v2 from the SM count, v3 also from the L2 size; max 64) | 0 |
 | `threads` | `--threads` | OpenMP threads for `cpu` | all cores |
 
@@ -121,6 +137,7 @@ Turn a real dataset into a KKM1 file once, then sweep it with `input`:
 | `--out DIR` | parent of `<name>/` (default `results/`) |
 | `--busy-pct P` | GPU utilization before a run at which it is flagged contended (default 10) |
 | `--settle-s S` | pause before measuring the GPU load, so our previous run has left the sample (default 2) |
+| `--only KEY=V1,V2` | run only configurations whose KEY takes one of the values (repeatable). Run ids are unchanged, so e.g. `--only strategy=inmem,s1,s2` now and the full spec later fills in only the missing runs |
 
 Behaviour worth knowing:
 

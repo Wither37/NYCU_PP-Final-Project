@@ -184,8 +184,8 @@ void test_gpu_assign() {
 // on the 64x64 core (v1), s3 sorted on the 128x128 core (v2, default), and
 // s3p3 = v2 forced to 3 column pieces, so the partial-sum path and pieces
 // that get no tiles at all are exercised even at small n. s3l2 = v3 (L2-aware
-// block order, auto P), s3l2p3 = v3 forced to 3 pieces (odd P, so the 1-D
-// row/piece decomposition is not a power of two).
+// block order, auto P; zero-pads X when d % 4 != 0), s3l2p3 = v3 forced to 3
+// pieces (odd P, so the 1-D row/piece decomposition is not a power of two).
 struct Strat {
   const char* label;
   const char* name;
@@ -305,6 +305,28 @@ void test_s3_deterministic() {
   }
 }
 
+// v3 differs from v2 only in block order and, for d % 4 != 0, in zero-padding
+// X to a multiple of 4. With the same P both do the same arithmetic in the
+// same order (v2's scalar path already loads zeros past d), so S must be
+// bitwise identical. Covers padding (d = 5, 21, 50) and no padding (d = 32).
+void test_s3_v3_matches_v2() {
+  std::puts("gpu: s3 v3 (padded, L2 order) gives the same S bits as v2 at equal P");
+  for (int d : {5, 21, 32, 50}) {
+    Dataset ds = make_blobs(3000, d, 6, 11 + d);
+    auto labels = initial_labels(ds.n, 6, 5);
+    for (int P : {1, 3}) {
+      StrategyOptions so;
+      so.s3_split = P;
+      so.s3_variant = 2;
+      auto a = gpu_compute_S_once(ds, labels, 6, "s3", so, kBigBudget, kHostBudget);
+      so.s3_variant = 3;
+      auto b = gpu_compute_S_once(ds, labels, 6, "s3", so, kBigBudget, kHostBudget);
+      EXPECT(std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0,
+             "d %d split %d: v3 S differs from v2", d, P);
+    }
+  }
+}
+
 void test_budget() {
   std::puts("budget: over-budget configurations are rejected, not crashed");
   Dataset ds = make_blobs(4000, 4, 4, 1);
@@ -350,6 +372,7 @@ int main(int argc, char** argv) {
     test_gpu_S();
     test_gpu_full_run();
     test_s3_deterministic();
+    test_s3_v3_matches_v2();
     test_budget();
   }
   std::printf("\n%d checks, %d failed\n", g_checks, g_failed);

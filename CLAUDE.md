@@ -66,7 +66,8 @@ src/
   s2_outofcore.cu   upper-triangular tiles in pinned host RAM, streamed
   s3_fused.cu       fused recomputation, no K stored; --s3-variant 0 atomic,
                     1 sorted columns, 2 sorted + 128x128 core (default),
-                    3 = 2 with L2-aware block order (P from cudaDevAttrL2CacheSize)
+                    3 = 2 with L2-aware block order (P from cudaDevAttrL2CacheSize),
+                    X zero-padded to a multiple of 4 when d % 4 != 0
   cpu_ref.*         OpenMP reference + CPU baseline (double accumulation)
   budget.*          DeviceBudget / HostBudget, BudgetError
   data.*            synthetic blobs, libSVM loader, KKM1 binary, initial labels
@@ -78,6 +79,9 @@ scripts/sweep.py    run a spec through bin/kkm -> results/<name>/<run>.json (res
 scripts/collect.py  results/<name>/*.json -> results/<name>/runs.csv, one row per run
 scripts/plot.py     runs.csv -> figure (one line per strategy, median over reps)
 scripts/gpu7.sh     sync + build on gpu7, pick the idlest GPU, run one command
+scripts/run_sweeps.sh  several specs back to back on one free GPU, detached,
+                    with a small placeholder allocation (tools/gpu_hold.cu)
+scripts/sanitize_s3.sh compute-sanitizer x4 on small S3 cases (gpu7; not WSL)
 scripts/pc.sh       build locally, run on the Windows test PC (interim)
 tools/fetch_cuda.sh project-local nvcc 12.4 into .cuda/ for GPU-less machines
 ```

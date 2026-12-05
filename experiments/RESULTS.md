@@ -30,6 +30,227 @@ credit).
 
 ---
 
+## 2026-12-05 — S3 v1/v2/v3 on the A6000 (gpu7) — *dev*
+
+**Setup.** gpu7.cplab.cs.nycu.edu.tw, **GPU 6** (RTX A6000, 48 GB, 84 SMs,
+6 MB L2), picked by `scripts/gpu7.sh` immediately before each sweep (GPU 9
+was idle at first but was taken by another user before the sweeps started).
+GPU 6 held another user's **idle 23,248 MiB allocation** throughout; foreign
+utilization at the start of **every** run: **0%** (216/216, none contended).
+Host load average (1 min) 16–497 at run start: 80 users, CPU heavily loaded
+during the first sweep. Build: commit `e45ea0a` (clean), CUDA 12.4 on gpu7,
+`make -j16` (sm_86). Reached from the PC through Windows `ssh.exe` as user
+`yclai`. Specs `experiments/a6000_v3_*.json`; raw data on gpu7 in
+`~/NYCU_PP-Final-Project/results/` and copied to `results/gpu7/` on the PC.
+n=40k unless stated, k=10, seed 1, `--budget-gb 24`, 10 iterations (A, C) or
+30 (D), 3 reps (5 for D); same reduction as the 4070 Ti section.
+
+**Correctness on the A6000.** `test_kkm`: 5177 checks, 0 failed (GPU 9).
+`scripts/sanitize_s3.sh 3`: memcheck, racecheck, synccheck, initcheck x
+k in {10, 300} x d in {20, 21} x P in {auto, 3}, n=2100: **32/32 runs, 0
+errors, 0 hazards** (`results/gpu7/sanitizer_a6000/`).
+
+**A. v1 / v2 / v3 vs d** (S ms; TFLOP/s = 2n^2 d / S; P = chosen split):
+
+| d | v1 | v2 (P) | v3 (P, ws model) | v3 vs v2 | v2 TFLOP/s | v3 TFLOP/s |
+|---|---|---|---|---|---|---|
+| 16 | 4.771 | 3.014 (1) | 3.000 (1, 1.3 MiB) | −0.5% | 17.0 | 17.1 |
+| 32 | 10.062 | 5.880 (1) | 5.567 (1, 2.6) | −5.3% | 17.4 | 18.4 |
+| 50 | 19.781 | 10.937 (1) | 11.006 (1, 4.1) | +0.6% | 14.6 | 14.5 |
+| 64 | 19.911 | 11.796 (1) | 11.383 (2, 2.7) | −3.5% | 17.4 | 18.0 |
+| 96 | 30.486 | 18.582 (1) | 16.933 (2, 4.0) | −8.9% | 16.5 | 18.1 |
+| 128 | 41.732 | 24.527 (1) | 22.373 (3, 3.7) | −8.8% | 16.7 | 18.3 |
+| 192 | 64.069 | 37.854 (1) | 32.771 (5, 3.6) | −13.4% | 16.2 | 18.8 |
+| 256 | 85.313 | 49.291 (1) | 44.855 (7, 3.9) | −9.0% | 16.6 | 18.3 |
+| 384 | 129.749 | 83.837 (1) | 76.101 (13, 4.9) | −9.2% | 14.7 | 16.2 |
+| 512 | 174.079 | 107.377 (1) | 103.724 (13, 6.5) | −3.4% | 15.3 | 15.8 |
+| 1024 | 403.452 | 337.626 (1) | 319.878 (13, 13.0) | −5.3% | 9.7 | 10.2 |
+| 2048 | 870.614 | 791.561 (1) | 767.206 (13, 25.9) | −3.1% | 8.3 | 8.5 |
+
+Spread (min–max over 3 reps) is <= 1% for most points, up to 5% (v2 d=384).
+
+**C. P sweep, v3** (S ms; model's choice in bold):
+
+| d | P=1 | 2 | 4 | 7 | 13 | 16 | 32 |
+|---|---|---|---|---|---|---|---|
+| 256 (ws fits from P=7) | 47.8 | 46.8 | 43.6 | **44.8** | 44.7 | 44.7 | 44.6 |
+| 1024 (no P fits) | 340.6 | 324.2 | 256.8 (240–260) | 332.4 | **319.9** | 310.0 | 281.3 |
+
+**D. Low d, v2 vs v3** (5 reps, 30 iterations):
+
+| n | d | P (both) | v2 ms | v3 ms | v3 vs v2 | ranges overlap? |
+|---|---|---|---|---|---|---|
+| 10000 | 16 | 2 | 0.231 | 0.228 | −1.3% | yes |
+| 10000 | 50 | 2 | 0.671 | 0.681 | **+1.5%** | no (0.671–0.673 vs 0.681–0.682) |
+| 40000 | 16 | 1 | 3.133 | 3.110 | −0.7% | yes |
+| 40000 | 50 | 1 | 10.797 | 10.849 | +0.5% | yes |
+| 120000 | 16 | 1 | 28.178 | 27.995 | −0.6% | yes |
+| 120000 | 50 | 1 | 98.060 | 98.530 | **+0.5%** | no (98.02–98.15 vs 98.46–98.71) |
+
+**Findings.**
+- **The predicted cliff near d ≈ 70 does not exist on the A6000.** v2 holds
+  16–17 TFLOP/s from d=16 to d=256 although the model says its row tiles
+  (168 slots x 128 x d x 4 B) exceed the 6 MB L2 from d ≈ 70; it eases to
+  ~15 at d=384–512 and falls to 9.7 / 8.3 at d=1024 / 2048. The row-tile
+  model explains the 4070 Ti, where the cliff sits exactly where the model
+  puts it, but it is **not** a sufficient predictor across GPUs: an L2 miss
+  on the row tile costs much less on the A6000 than on the 4070 Ti. Why
+  cannot be measured here (no counters on gpu7). The proposal's `d < 57`
+  region is therefore not threatened by an L2 cliff.
+- **v3 helps on the A6000, but modestly:** 3–13% faster from d=64 to d=512
+  (best at d=192), 3–5% at d=1024–2048. Throughput at d >= 1024 stays at
+  ~10 TFLOP/s, so the A6000's high-d slowdown is **not** the row-tile effect
+  that v3 removes; that is the case for the fallback (`cp.async` pipeline to
+  keep more loads in flight), not for more block-order work.
+- **C: the model's P is right where a P fits** (d=256: P=7 within 3% of the
+  best, P=4), **and arbitrary where none fits** (d=1024: the model's P=13 at
+  320 ms vs 257 ms at P=4, with no monotone trend in P; unexplained without
+  counters).
+- **D: v3 is slower at d=50 by 0.5–1.5%** at every n, clearly outside the
+  (very tight) spread at n=10k and n=120k; faster by 0.6–1.3% at d=16. At P=1 (n >= 40k) v3's block
+  mapping equals v2's, so the difference is code generation (v3: 128 regs,
+  no stack; v2's float4 kernel: 128 regs + 8 B stack; v2 scalar: 127), not
+  block order. n=10k d=50 (+1.5%, P=2) matches the 4070 Ti (+2.1%).
+- **d=50 runs the slow scalar-load path** (d % 4 != 0): 0.219 ms per
+  dimension vs 0.184 at d=32 and d=64 (+19%). Zero-padding X to d=52 is exact
+  (it does not change any dot product) and would make Acoustic (d=50) take
+  the float4 path: 4% more flops for ~19% less time per dimension, ≈ 13%
+  faster. Not implemented.
+- First A6000 S3 throughput (dev numbers; derived, not to be quoted): v2/v3
+  sustain **15–18 TFLOP/s for d <= 512** at n=40k, k=10, below the assumed
+  `F_eff = 19.35`. With `B_gpu = 679.35 GB/s`, 16.5 TFLOP/s would put the
+  S3-vs-in-memory crossover at `2F/B ≈ 49` instead of 57. Replace `F_eff`
+  only from the final sweeps, which also measure in-memory directly.
+
+**Discarded.** A first launch of the three sweeps through a single
+`gpu7.sh bash -c '...'` did nothing (the script's `printf %q` + heredoc
+quoting broke the loop; `set -u` stopped it). The first rsync pull of the
+results through Windows `ssh.exe` broke part-way (`write failed 11`) and
+was redone as tar + base64; file counts match the remote.
+
+---
+
+## 2026-12-05 — S3 v3 (L2-aware block order) on the 4070 Ti — *dev*
+
+**Setup.** Host "PC / WSL2, RTX 4070 Ti" (`DESKTOP-RTGAENL`, GPU 0, cc 8.9,
+12 GB, 60 SMs, 48 MB L2, driver 621.35). Source = commit `2626dc4` for `src/`
+and `tests/` (runs record `3e660e2-dirty`: the binary was built from the
+identical tree before that commit; afterwards only docs and
+`scripts/results_table.py` changed). Binary: CUDA **12.4.131**
+(`.cuda/bin/nvcc`, `make -B ARCH="86 89"`); also built and tested with CUDA
+13.2.78 (HPC SDK 26.5). k=10, seed 1, `--iters 10` (A, C) or `30` (D); S
+time = median over iterations 2..N, then median over reps. `sweep.py
+--settle-s 3`; runs starting at >= 10% utilization were rerun. Desktop load:
+4–7% before most runs (one window at 7–14% around 22:35, see Discarded).
+Specs `experiments/v3_*.json`; raw data `results/4070ti_v3_*/`, `ncu` reports
+`results/4070ti_v3_ncu/`. **Timings are relative (same session, same card),
+not report numbers.**
+
+**Correctness.** `test_kkm` 5177 checks, 0 failed (both toolkits; also on the
+A6000, see the gpu7 section). 30-iteration `--check`: n=40k d=50 and n=20k
+d=600 (P from the L2 rule): label agreement 1.000000. S bitwise identical
+across repeats for v3 with P in {auto, 3, 4}. v0–v2 SASS byte-identical before
+and after the refactor. compute-sanitizer does not run under WSL (needs the
+Windows debugger interface); run on gpu7 instead: 0 errors.
+
+**A. Fix check, n=40k** (S ms, 3 reps; TFLOP/s = 2n^2 d / S):
+
+| d | v1 | v2 (P) | v3 (P, ws model) | v3 / v2 speedup | v3 TFLOP/s |
+|---|---|---|---|---|---|
+| 128 | 35.9 | 20.7 (3) | 20.1 (3, 2.7 MiB) | 1.03 | 20.3 |
+| 512 | 152.0 | 85.0 (3) | 80.0 (3, 10.8 MiB) | 1.06 | 20.5 |
+| 1024 | 405.2 | 506.3 (3) | **163.8** (3, 21.5 MiB) | **3.09** | 20.0 |
+| 2048 | 1045.6 | 1084.8 (3) | **334.5** (5, 29.0 MiB) | **3.24** | 19.6 |
+| 3072 | 1620.2 | 1743.3 (3) | 998.1 (9, 33.5 MiB) | 1.75 | 9.9 |
+
+`ncu` (n=40k, first launch; L2 hit / DRAM throughput / DRAM bytes / FMA pipe
+/ top stall):
+
+| | L2 hit | DRAM % | DRAM GB | FMA % | top stall |
+|---|---|---|---|---|---|
+| v2 d=512 | 98.2% | 2.5 | 0.9 | 58.9 | not_selected |
+| v3 d=512 | 97.9% | 3.8 | 1.3 | 59.8 | not_selected |
+| v2 d=1024 | 49.3% | 26.6 | 61.0 | 18.7 | long_scoreboard 8.7 |
+| v3 d=1024 | **97.0%** | 4.6 | **3.3** | **60.9** | not_selected |
+| v2 d=2048 | 42.2% | 24.9 | 114.4 | 17.7 | long_scoreboard 8.9 |
+| v3 d=2048 | 75.0% | 18.8 | 28.5 | 54.8 | barrier 2.9, long_scoreboard 2.3 |
+
+**C. P sweep, v3, n=40k, d=1024** (3 reps; auto picks P=3):
+
+| P | 1 | 2 | 3 (auto) | 4 | 8 | 13 | 16 | 32 |
+|---|---|---|---|---|---|---|---|---|
+| ws model (MiB) | 60.5 | 31.0 | 21.5 | 17.0 | 11.5 | 11.1 | 11.8 | 17.9 |
+| S ms | 384.7 | 170.4 | 153.5 | 146.5 | 165.6 | 166.5 | 148.2 | 170.2 |
+| TFLOP/s | 8.5 | 19.2 | 21.4 | 22.4 | 19.8 | 19.7 | 22.1 | 19.3 |
+| L2 hit (`ncu`) | 55.2% | 97.3% | 96.4% | 93.8% | 89.8% | 85.1% | 86.5% | 84.5% |
+| DRAM GB (`ncu`) | 45.1 | 3.5 | 3.7 | 7.9 | 12.9 | 15.4 | 15.4 | 17.0 |
+
+Extra, d=3072 (not in the brief; to see whether P explains the partial fix):
+P=9 (auto) 994.5 ms, 12: 1318.8, 16: 1251.6, 24: 1361.6, 32: 1108.6 ms. No P
+does better than auto.
+
+**D. Low d, v2 vs v3** (5 reps, 30 iterations; n=10k repeated with 15 reps):
+
+| n | d | P (both) | v2 ms | v3 ms | v3 vs v2 |
+|---|---|---|---|---|---|
+| 10000 | 16 | 3 | 0.238 (15 reps) | 0.239 | +0.4% |
+| 10000 | 50 | 3 | 0.630 (15 reps) | 0.643 | +2.1% (5 reps: +2.6%) |
+| 40000 | 16 | 3 | 3.066 | 2.858 | −6.8% |
+| 40000 | 50 | 3 | 9.734 | 9.834 | +1.0% |
+| 120000 | 16 | 1 | 25.774 | 25.568 | −0.8% |
+| 120000 | 50 | 1 | 87.850 | 88.267 | +0.5% |
+
+Run-to-run spread (min–max over reps) is 5–10% at every point. At n=120k both
+pick P=1, where v3's launch is v2's mapping exactly, so those rows measure
+noise only. The one consistent sign is n=10k d=50: +2.1% / +2.6% in two
+campaigns, inside the spread (v2 0.627–0.670, v3 0.631–0.681 ms).
+
+**Findings.**
+- **Hypothesis confirmed** on this card. At d=1024 v3 brings the L2 hit rate
+  back from 49% to 97%, DRAM bytes from 61 GB to 3.3 GB, FMA pipe use from
+  19% to 61%, and the stall mix back to `not_selected` (issue-bound); S time
+  3.1x faster, at the same ~20 TFLOP/s as d <= 512. Same at d=2048 (3.2x),
+  with L2 75%.
+- **The model predicts the regime correctly.** C: P=1 (60.5 MiB > 33.6 MiB
+  target) is the only slow point (2.6x); every P whose working set fits is
+  within 16% of the best, inside a 5–10% run-to-run spread. The optimum is
+  flat, not sharp at sqrt(slots) ≈ 11.
+  The auto choice (smallest P that fits) is within noise of the best
+  (P=4, 146.5 ms) and moves the fewest DRAM bytes after P=2.
+- **Larger P costs DRAM traffic** (3.5 GB at P=2 → 17 GB at P=32): every
+  extra wave re-streams the column data. Harmless here (DRAM <= 23% busy),
+  but a reason to keep "smallest P that fits", not "largest P".
+- **Byte model, for the roofline bridge.** No fit: "row tile re-read from
+  DRAM per column tile" = 313 x 313 x 0.5 MB ≈ 49 GB, measured 45 GB (v3 P=1)
+  and 57–61 GB (v2), within ~25%. Fit: "row tiles once + one column sweep per
+  wave" gives 1.0–3.6 GB for P=2–8 vs 3.3–12.9 GB measured: right trend, a
+  lower bound, 1.2–3.5x low.
+- **d=3072 is the model's limit on this card.** The smallest possible working
+  set, at P ≈ sqrt(120) ≈ 11, is (10.9 + 11) x 1.5 MiB ≈ 33 MiB, which is
+  already the 70% target, so no P keeps the row tiles in L2, and the sweep
+  confirms it (auto P=9 is best; 9.9 TFLOP/s). This is the regime the A6000
+  reaches at d ≈ 330 (168 slots, 6 MB L2). Beyond it the remaining fix is
+  hiding DRAM latency (the `cp.async` pipeline, not implemented), not block
+  order.
+- **D: no regression beyond noise**; v3 and v2 run the same number of blocks
+  with the same P at every low-d point and differ only in launch order.
+- v2's float4 kernel `s3_big_kernel<true>` uses 128 registers plus an 8-byte
+  stack frame under CUDA 12.4 (127/0 under 13.2); v3's kernels are 128/0 under
+  both.
+
+**Discarded.** (1) A first pass of D at n=10k (15 reps) and the d=3072 P sweep
+ran while the desktop load was 7–14% (most runs flagged contended, and the
+d=3072 survivors were 14–21% slower than the reruns); both were rerun with
+`--force` once the card was back at 4%. (2) A first `ncu` pass was stopped
+part-way to free the card for timings; its orphaned profiled process held
+the GPU at 100% until killed by PID. No timing ran during that window (the
+reruns started after the card read 4% again); the two reports finished
+before the stop were kept, the partial one deleted. (3) A first local
+compute-sanitizer pass reported "2 errors" per run: these were the WDDM
+debugger-interface failure, not kernel errors (`results/v3_sanitizer/`).
+
+---
+
 ## 2026-12-05 — S3 v1/v2 `ncu` counters on the 4070 Ti (WSL) — *dev*
 
 **Setup.** Team member's desktop `DESKTOP-RTGAENL` (Windows, WSL2), GPU 0 =
@@ -406,15 +627,23 @@ GPU 2, idle.
 
 ## Pending
 
-- S3 high-d slowdown: `ncu` on the 4070 Ti (top section) shows L2 hit rate
-  98% -> 50% and long-scoreboard stalls from d=1024, latency-bound, not
-  DRAM-bound. Next: confirm the resident-row-tile working-set model on the
-  A6000 (predicted cliff near d ≈ 70, 6 MB L2), then fix by tiling d or
-  scheduling blocks to share row tiles.
+- S3 high-d slowdown: row-tile L2 thrashing confirmed and fixed by v3 on the
+  4070 Ti (3.1–3.2x at d=1024–2048). On the A6000 the predicted d ≈ 70 cliff
+  does not exist and v3 gains only 3–13%; its d >= 1024 slowdown (~10
+  TFLOP/s) has another cause. Candidate: `cp.async` multi-stage pipeline
+  (needs approval). Re-check the 4090's d=512 / n >= 112k cliff with v3 on a
+  cplab 4090.
+- S3 default: v3 is >= v2 everywhere except d=50 (0.5–1.5% slower on the
+  A6000, ~2% at n=10k on the 4070 Ti), so v2 stays the default for now.
+- Optional, exact: zero-pad X to a multiple of 4 so d=50 (Acoustic) uses the
+  float4 path (~13% expected).
+- Profiling counters are unavailable on gpu3 **and gpu7**; counter-based
+  profiling only on the 4070 Ti PC. The roofline for the A6000 needs
+  measured roofs (timing microbenchmarks) plus an analytical byte model,
+  validated against the 4070 Ti counters (see the 4070 Ti v3 section).
 - Confirm the S2/S3 crossover on the 4090 more finely (d = 640, 768, 896 at
   n=80k); bracketed between 512 and 1024 so far.
 - Optional: BK=4 path for d <= 4; pack small clusters into shared tiles for
   k >> 100.
-- `ncu` roofline for S3 v2 (counters done on the 4070 Ti; the roofline
-  section was not collected).
-- All A6000 measurements on gpu7 (the report's numbers).
+- All A6000 measurements on gpu7 for the report (vs_n, vs_d, vs_k sweeps
+  with s3 v2 and v3), and `F_eff` from them.

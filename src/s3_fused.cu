@@ -22,7 +22,9 @@
 //   3  "sorted, 128x128, L2 order": variant 2's block, but a 1-D grid with
 //      the P pieces of a row block adjacent in launch order, so they run
 //      together and share the row tile in L2; P is chosen so that the
-//      co-resident working set fits the L2 (see choose_split_l2).
+//      co-resident working set fits the L2 (see choose_split_l2). If d % 4
+//      != 0, X is zero-padded once to a multiple of 4 (exact) so the float4
+//      load path is always used.
 #include <algorithm>
 #include <sstream>
 
@@ -520,7 +522,8 @@ class S3Strategy : public SStrategy {
                     static_cast<void*>(bcnt_), static_cast<void*>(counts_),
                     static_cast<void*>(offsets_), static_cast<void*>(tile_c0_),
                     static_cast<void*>(tile_len_), static_cast<void*>(tile_label_),
-                    static_cast<void*>(ntiles_), static_cast<void*>(part_)})
+                    static_cast<void*>(ntiles_), static_cast<void*>(part_),
+                    static_cast<void*>(Xpad_)})
       if (p) dev_->free(p);
   }
 
@@ -528,7 +531,7 @@ class S3Strategy : public SStrategy {
 
   void setup(const StrategyContext& ctx) override {
     n_ = ctx.n;
-    d_ = ctx.d;
+    d_ = d_in_ = ctx.d;
     k_ = ctx.k;
     X_ = ctx.d_X;
     dev_ = ctx.dev;
@@ -537,8 +540,19 @@ class S3Strategy : public SStrategy {
     if (variant_ == 0) return;
 
     bn_ = variant_ == 1 ? BN : big::BN;
-    vec_ = variant_ >= 2 && d_ % 4 == 0;
     const size_t n = static_cast<size_t>(n_);
+    if (variant_ == 3 && d_ % 4 != 0) {
+      // Zero-pad the rows to a multiple of 4 so the float4 load path is used.
+      // Exact: zero columns change no dot product. From here on d_ is the
+      // padded width the kernels see; d_in_ is the dataset's d.
+      d_ = (d_in_ + 3) / 4 * 4;
+      Xpad_ = dev_->alloc_n<float>(n * d_, "s3.Xpad");
+      CUDA_CHECK(cudaMemset(Xpad_, 0, n * d_ * sizeof(float)));
+      CUDA_CHECK(cudaMemcpy2D(Xpad_, d_ * sizeof(float), ctx.d_X, d_in_ * sizeof(float),
+                              d_in_ * sizeof(float), n, cudaMemcpyDeviceToDevice));
+      X_ = Xpad_;
+    }
+    vec_ = variant_ >= 2 && d_ % 4 == 0;
     nb_ = static_cast<int>(ceil_div(n_, kSortChunk));
     max_tiles_ = static_cast<int>(ceil_div(n_, bn_)) + k_;
     if (variant_ == 2) split_ = choose_split();
@@ -626,7 +640,7 @@ class S3Strategy : public SStrategy {
       << ", " << (v2 ? 8 : TN) << "], \"s3_split\": " << split_
       << ", \"s3_slots\": " << slots_ << ", \"s3_workspace_bytes\": " << workspace_bytes();
     if (variant_ == 3)
-      o << ", \"s3_l2_bytes\": " << l2_bytes_
+      o << ", \"s3_d_kernel\": " << d_ << ", \"s3_l2_bytes\": " << l2_bytes_
         << ", \"s3_ws_bytes\": " << static_cast<int64_t>(working_set(split_))
         << ", \"s3_ws_target_bytes\": " << static_cast<int64_t>(kL2Fraction * l2_bytes_);
     return o.str();
@@ -739,7 +753,7 @@ class S3Strategy : public SStrategy {
   size_t workspace_bytes() const {
     if (variant_ == 0) return 0;
     const size_t n = static_cast<size_t>(n_);
-    return n * d_ * sizeof(float) + n * sizeof(int) +
+    return (Xpad_ ? 2 : 1) * n * d_ * sizeof(float) + n * sizeof(int) +
            static_cast<size_t>(nb_) * k_ * sizeof(int) +
            (2 * static_cast<size_t>(k_) + 3 * max_tiles_ + 1) * sizeof(int) +
            (split_ > 1 ? static_cast<size_t>(split_) * n * k_ * sizeof(float) : 0);
@@ -748,6 +762,7 @@ class S3Strategy : public SStrategy {
   int variant_, split_opt_;
   int64_t n_ = 0;
   int d_ = 0, k_ = 0;
+  int d_in_ = 0;            // dataset d; d_ is the kernel width (padded in v3)
   const float* X_ = nullptr;
   DeviceBudget* dev_ = nullptr;
   // variants 1, 2
@@ -765,6 +780,7 @@ class S3Strategy : public SStrategy {
   int* tile_label_ = nullptr;
   int* ntiles_ = nullptr;
   float* part_ = nullptr;  // split_ x n x k partial S, variants 2/3 with split_ > 1
+  float* Xpad_ = nullptr;  // v3 with d % 4 != 0: X zero-padded to d_ columns
 };
 
 }  // namespace

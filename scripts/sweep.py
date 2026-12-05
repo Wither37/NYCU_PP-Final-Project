@@ -24,7 +24,8 @@ object: parameters, exit code, wall time, GPU and host load right before and
 after the run) and <run_id>.log (kkm's stdout/stderr). Runs whose report
 already says "ok" or "over_budget" are skipped, so an interrupted sweep
 resumes where it stopped; --rerun-contended also redoes the runs that were
-flagged contended, --force reruns everything. See experiments/README.md.
+flagged contended, --force reruns everything. --only strategy=inmem,s2 runs a
+subset under the same run ids. See experiments/README.md.
 
 Repetitions are interleaved (all configurations once, then all again) so that
 a slow drift on a shared machine does not land on one configuration.
@@ -193,6 +194,10 @@ def main() -> int:
     ap.add_argument("--settle-s", type=float, default=2.0,
                     help="pause before probing the GPU, so our previous run has "
                          "left the utilization sample (default: %(default)s)")
+    ap.add_argument("--only", action="append", default=[], metavar="KEY=V1,V2",
+                    help="run only configurations whose KEY is one of the values "
+                         "(repeatable; run ids are unchanged, so a later unfiltered "
+                         "sweep skips what this one finished)")
     ap.add_argument("--busy-pct", type=float, default=10.0,
                     help="GPU utilization before a run at or above which the run is "
                          "flagged contended (default: %(default)s)")
@@ -201,6 +206,12 @@ def main() -> int:
     spec = load_spec(args.spec)
     configs = expand(spec)
     grid_keys = list(spec["grid"])
+    for flt in args.only:
+        key, _, vals = flt.partition("=")
+        if key not in KNOWN or not vals:
+            sys.exit(f"--only {flt}: expected KEY=V1,V2 with KEY in {sorted(KNOWN)}")
+        allowed = set(vals.split(","))
+        configs = [c for c in configs if str(c.get(key)) in allowed]
     outdir = args.out / spec["name"]
     timeout = spec.get("timeout_s")
     runs = [(rep, cfg) for rep in range(spec["reps"]) for cfg in configs]
