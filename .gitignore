@@ -39,6 +39,8 @@ proposal/hwbench/devinfo
 proposal/hwbench/bw_pcie
 proposal/hwbench/bw_gpu
 proposal/hwbench/pin_limit
+proposal/hwbench/fma
+proposal/hwbench/bw_cache
 
 # ---------------------------------------------------------------------------
 # Profiling output (Nsight Systems / Compute)

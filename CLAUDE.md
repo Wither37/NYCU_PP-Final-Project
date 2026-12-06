@@ -64,6 +64,10 @@ src/
   s_inmem.cu        full K on the GPU (Popcorn layout, our kernels)
   s1_symtiles.cu    upper-triangular tiles on the GPU (stretch goal)
   s2_outofcore.cu   upper-triangular tiles in pinned host RAM, streamed
+  s3_fused.cu       fused recomputation, no K stored; --s3-variant 0 atomic,
+                    1 sorted columns, 2 sorted + 128x128 core,
+                    3 = 2 with L2-aware block order (default; P from cudaDevAttrL2CacheSize),
+                    X zero-padded to a multiple of 4 when d % 4 != 0
   cpu_ref.*         OpenMP reference + CPU baseline (double accumulation)
   budget.*          DeviceBudget / HostBudget, BudgetError
   data.*            synthetic blobs, libSVM loader, KKM1 binary, initial labels
@@ -79,12 +83,18 @@ scripts/sweep.py    run a spec through bin/kkm -> results/<name>/<run>.json (res
 scripts/collect.py  results/<name>/*.json -> results/<name>/runs.csv, one row per run
 scripts/plot.py     runs.csv -> figure (one line per strategy, median over reps);
                     --model MACHINE overlays the cost model's prediction
+scripts/roofline.py reports -> roofline figure/table (byte model; A6000 roofs by default)
 scripts/costmodel.py  cost model + selector: limits, predict, calibrate, validate,
                     select (stdlib); scripts/test_costmodel.py checks it against
                     the hardware.md numbers
 scripts/fetch_datasets.sh  Acoustic, Letter, MNIST, CIFAR-10 from libSVM -> data/*.kkm1
                     (checksums in scripts/datasets.sha256); spec experiments/datasets*.json
 scripts/gpu7.sh     sync + build on gpu7, pick the idlest GPU, run one command
+scripts/run_sweeps.sh  several specs back to back on one free GPU, detached,
+                    with a small placeholder allocation (tools/gpu_hold.cu)
+scripts/sanitize_s3.sh compute-sanitizer x4 on small S3 cases (gpu7; not WSL)
+                    gpu7's / and /tmp are full: export TMPDIR=/home_nfs/<user>/tmp
+                    before building or running there (nvcc fails otherwise)
 scripts/pc.sh       build locally, run on the Windows test PC (interim)
 tools/fetch_cuda.sh project-local nvcc 12.4 into .cuda/ for GPU-less machines
 ```
@@ -95,6 +105,7 @@ tools/fetch_cuda.sh project-local nvcc 12.4 into .cuda/ for GPU-less machines
 make                        # bin/kkm, bin/test_kkm for sm_86 (gpu7)
 make test                   # needs a GPU; make test-cpu runs without one
 make NVCC=.cuda/bin/nvcc ARCH="86 89"   # local compiler, also sm_89
+make -B ...                 # needed when only NVCC or ARCH changed: not tracked
 ./bin/kkm --strategy s2 --synthetic 200000 50 --k 10 --budget-gb 24 --json r.json
 ```
 
@@ -107,6 +118,14 @@ digits, `null` for NaN/Inf) and always records the nominal budgets
 ### Running experiments
 
 Full guide, every parameter and option: **`experiments/README.md`**.
+
+**Experiment log: `experiments/RESULTS.md`.** Read it at the start of every
+session; it is how a new session catches up. After every measurement, add the
+campaign to it (newest first): host (`hostname -f`) and GPU index, build
+(commit + `git diff HEAD | sha1sum`), workload, foreign GPU load before each
+run, results, and any runs discarded and why. Several sessions on different
+cplab machines share this NFS working tree, so re-read the file right before
+editing and edit sections in place rather than rewriting it.
 
 ```bash
 python3 scripts/sweep.py experiments/vs_n.json --dry-run   # list the runs first
@@ -132,7 +151,6 @@ python3 scripts/plot.py results/vs_n/runs.csv --x n --filter p_budget_gb=24 \
 - `results/`, `plots/` and `*.csv` are git-ignored. Copy the figures the
   report uses into the report directory.
 - Python 3.8+ stdlib for `sweep.py`/`collect.py`; `plot.py` needs matplotlib.
-- When S3 exists, add `"s3"` to the `strategy` lists of the specs.
 
 ### Contract for a strategy (S3 plugs in here)
 

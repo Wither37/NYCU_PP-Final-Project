@@ -38,6 +38,21 @@ python3 scripts/plot.py results/vs_n/runs.csv --x n --filter p_budget_gb=24 \
     --logx --logy -o plots/vs_n_24g.pdf
 ```
 
+Long batches (several specs, an hour or more): run them detached on gpu7 with
+`scripts/run_sweeps.sh`. It picks one GPU that is below 10% utilization and
+has `MIN_FREE_GIB` (default 46) free, which the in-memory path at the 48 GB
+budget needs; holds a 256 MiB placeholder there (`tools/gpu_hold.cu`, no
+compute) so `nvidia-smi` shows the card in use between the short runs; and
+releases it when the batch ends. The placeholder also exits by itself if the
+batch dies, and after 8 hours at most.
+
+```bash
+scripts/gpu7.sh                                   # sync + build only
+ssh gpu7 'cd NYCU_PP-Final-Project && SWEEP_ARGS="--only strategy=inmem,s1,s2" \
+  setsid nohup scripts/run_sweeps.sh experiments/vs_k.json experiments/vs_d.json \
+  > results/batch.log 2>&1 < /dev/null &'
+```
+
 On a laptop, to check that the pipeline works (small sizes, numbers are
 **not** for the report):
 
@@ -59,11 +74,15 @@ python3 scripts/plot.py results/smoke/runs.csv --x n --logx --logy -o plots/smok
 | `vs_n_popcorn.json` | Popcorn and FlashKKM on the `vs_n` grid; writes into `results/vs_n` next to our strategies | 144 | gpu7 |
 | `vs_d_popcorn.json` | Popcorn, FlashKKM TF32 and FP16 on the `vs_d` grid, into `results/vs_d` (FlashKKM vs S3 across d) | 153 | gpu7 |
 | `cpu_threads.json` | OpenMP scaling, 1..64 threads, n=20000 | 21 | gpu7 (64 cores) |
+| `xover_inmem.json` | S3 vs in-memory crossover: d = 64..100 step 4, k = 10 and 50, n=40k, 48 GB | 120 | gpu7 |
+| `xover_k50.json` | S3 vs in-memory crossover at k=50 (where in-memory's atomics stop colliding): d = 16..60, n=40k, 48 GB | 60 | gpu7 |
+| `xover_s2.json` | S3 vs S2 crossover: d = 512..737, n=40k, k=10, 48 GB | 48 | gpu7 |
+| `large_n.json` | beyond in-memory and S1: S3 at n = 300k, 500k, 1M and S2 at 300k (S2 at 500k/1M exceeds the host budget: over_budget), d=50, k=10 | 18 | gpu7 |
 | `smoke.json` | pipeline check; 0.25 GB budget so in-memory goes over budget at n=8000 | 24 | laptop |
 | `cpu_threads_local.json` | OpenMP scaling on a laptop, n=8000 | 10 | laptop |
 
 The n list, d list and repetition counts are first choices; edit them freely.
-**When S3 exists, add `"s3"` to the `strategy` lists.**
+The GPU specs include `"s3"` in their `strategy` lists.
 
 ## Writing or editing a spec
 
@@ -93,7 +112,7 @@ moving a parameter between `base` and `grid` changes run names.
 
 | Parameter | kkm flag | Meaning | kkm default |
 |---|---|---|---|
-| `strategy` | `--strategy` | `cpu`, `inmem`, `s1`, `s2` (later `s3`) | `s2` |
+| `strategy` | `--strategy` | `cpu`, `inmem`, `s1`, `s2`, `s3` | `s2` |
 | `n`, `d` | `--synthetic N D` | synthetic Gaussian blobs, n points in d dims (give both) | — |
 | `input` | `--input` | a KKM1 binary dataset instead of `n`/`d` | — |
 | `libsvm` | `--libsvm` | a libSVM text dataset instead of `n`/`d` (slow to parse; prefer `input`) | — |
@@ -105,6 +124,8 @@ moving a parameter between `base` and `grid` changes run names.
 | `host_budget_gb` | `--host-budget-gb` | pinned host budget for S2, and the CPU path's K | 0.8 × MemAvailable |
 | `tile` | `--tile` | tile edge for S1/S2 | 4096 |
 | `nbuf` | `--nbuf` | S2 device buffers = CUDA streams | 3 |
+| `s3_variant` | `--s3-variant` | S3 version: 0 atomic (the proposal's design), 1 cluster-sorted columns, 2 sorted + 128x128 core, 3 = 2 with L2-aware block order (P pieces of a row block run together; P from the L2 size) and X zero-padded to a multiple of 4 columns when d % 4 != 0 (exact; float4 loads) | 3 |
+| `s3_split` | `--s3-split` | S3 v2/v3: column pieces per row block (0 = auto: v2 from the SM count, v3 also from the L2 size; max 64) | 0 |
 | `threads` | `--threads` | OpenMP threads for `cpu` | all cores |
 
 Turn a real dataset into a KKM1 file once, then sweep it with `input`:
@@ -124,6 +145,7 @@ Turn a real dataset into a KKM1 file once, then sweep it with `input`:
 | `--out DIR` | parent of `<name>/` (default `results/`) |
 | `--busy-pct P` | GPU utilization before a run at which it is flagged contended (default 10) |
 | `--settle-s S` | pause before measuring the GPU load, so our previous run has left the sample (default 2) |
+| `--only KEY=V1,V2` | run only configurations whose KEY takes one of the values (repeatable). Run ids are unchanged, so e.g. `--only strategy=inmem,s1,s2` now and the full spec later fills in only the missing runs |
 
 Behaviour worth knowing:
 

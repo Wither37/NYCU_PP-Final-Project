@@ -180,6 +180,24 @@ void test_gpu_assign() {
   }
 }
 
+// Every GPU strategy under test. S3 variants: s3a atomic (v0), s3s sorted
+// on the 64x64 core (v1), s3 sorted on the 128x128 core (v2), and
+// s3p3 = v2 forced to 3 column pieces, so the partial-sum path and pieces
+// that get no tiles at all are exercised even at small n. s3l2 = v3 (default; L2-aware
+// block order, auto P; zero-pads X when d % 4 != 0), s3l2p3 = v3 forced to 3
+// pieces (odd P, so the 1-D row/piece decomposition is not a power of two).
+struct Strat {
+  const char* label;
+  const char* name;
+  int s3_variant;
+  int s3_split;
+};
+const Strat kStrats[] = {
+    {"inmem", "inmem", 2, 0}, {"s1", "s1", 2, 0},  {"s2", "s2", 2, 0},
+    {"s3a", "s3", 0, 0},      {"s3s", "s3", 1, 0}, {"s3", "s3", 2, 0},
+    {"s3p3", "s3", 2, 3},     {"s3l2", "s3", 3, 0}, {"s3l2p3", "s3", 3, 3},
+};
+
 struct SCase {
   int64_t n;
   int d, k, tile, nbuf;
@@ -198,6 +216,19 @@ void test_gpu_S() {
       {640, 4, 12, 128, 3, "empty clusters", {0, 3, 5, 11}},
       {1000, 8, 7, 128, 1, "s2 with one buffer", {}},
       {1000, 8, 7, 128, 2, "s2 with two buffers", {}},
+      // S3-specific: tile lists, padding and the sort.
+      {65, 7, 3, 128, 3, "n = BM + 1", {}},
+      {500, 1, 5, 128, 3, "d = 1", {}},
+      {300, 3072, 6, 128, 3, "d = 3072", {}},
+      {500, 6, 300, 128, 3, "k > n / BN: every cluster tile is partial", {}},
+      {2000, 8, 1024, 512, 3, "k = 1024 = kMaxK", {}},
+      {700, 9, 5, 128, 3, "all points in one cluster", {2}},
+      {3000, 5, 4, 512, 3, "skewed cluster sizes", {0, 0, 0, 0, 0, 0, 0, 0, 1, 3}},
+      {5000, 33, 10, 1024, 3, "spans several sort chunks", {}},
+      {1500, 12, 6, 512, 3, "d % 4 == 0: float4 loads", {}},
+      {1500, 13, 6, 512, 3, "d % 4 != 0, d > 8: scalar loads, 2 slabs", {}},
+      {4100, 64, 3, 1024, 3, "n % 128 = 4, d = 64", {}},
+      {4100, 1024, 10, 1024, 3, "d = 1024, s3 v2/v3 split into P > 1 pieces", {}},
   };
   for (const auto& c : cases) {
     Dataset ds = make_blobs(c.n, c.d, 5, 100 + c.n);
@@ -206,11 +237,14 @@ void test_gpu_S() {
       for (auto& v : labels) v = c.only[v % c.only.size()];
     std::vector<double> ref(ds.n * c.k);
     cpu_compute_S_direct(ds, labels.data(), c.k, ref.data());
-    for (const char* strat : {"inmem", "s1", "s2"}) {
+    for (const Strat& st : kStrats) {
+      const char* strat = st.label;
       StrategyOptions so;
       so.tile = c.tile;
       so.nbuf = c.nbuf;
-      auto S = gpu_compute_S_once(ds, labels, c.k, strat, so, kBigBudget, kHostBudget);
+      so.s3_variant = st.s3_variant;
+      so.s3_split = st.s3_split;
+      auto S = gpu_compute_S_once(ds, labels, c.k, st.name, so, kBigBudget, kHostBudget);
       double e = s_error(S, ref, ds.n, c.k);
       std::printf("  %-6s n=%-5lld d=%-3d k=%-4d T=%-4d nbuf=%d  err %.2e  (%s)\n", strat,
                   (long long)c.n, c.d, c.k, c.tile, c.nbuf, e, c.what);
@@ -225,9 +259,12 @@ void test_gpu_full_run() {
   const int k = 10, iters = 30;
   auto init = initial_labels(ds.n, k, 9);
   CpuRunResult ref = cpu_run(ds, k, iters, init, kHostBudget);
-  for (const char* strat : {"inmem", "s1", "s2"}) {
+  for (const Strat& st : kStrats) {
+    const char* strat = st.label;
     GpuRunOptions o;
-    o.strategy = strat;
+    o.strategy = st.name;
+    o.sopts.s3_variant = st.s3_variant;
+    o.sopts.s3_split = st.s3_split;
     o.k = k;
     o.iters = iters;
     o.device_budget = kBigBudget;
@@ -245,6 +282,48 @@ void test_gpu_full_run() {
     EXPECT(a >= 0.999, "%s agreement %.5f", strat, a);
     EXPECT(rel < 1e-5, "%s objective rel %.3g", strat, rel);
     EXPECT(std::abs(first_changed_diff) <= 1, "%s first-iteration changes differ", strat);
+  }
+}
+
+void test_s3_deterministic() {
+  std::puts("gpu: s3 (sorted variants) gives bitwise identical S on repeated runs");
+  Dataset ds = make_blobs(6000, 20, 8, 5);
+  auto labels = initial_labels(ds.n, 8, 3);
+  for (int v : {1, 2, 3}) {
+    for (int P : {0, 3, 4}) {
+      if (v == 1 && P) continue;
+      StrategyOptions so;
+      so.s3_variant = v;
+      so.s3_split = P;
+      auto a = gpu_compute_S_once(ds, labels, 8, "s3", so, kBigBudget, kHostBudget);
+      for (int rep = 0; rep < 3; ++rep) {
+        auto b = gpu_compute_S_once(ds, labels, 8, "s3", so, kBigBudget, kHostBudget);
+        EXPECT(std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0,
+               "variant %d split %d: rep %d differs", v, P, rep);
+      }
+    }
+  }
+}
+
+// v3 differs from v2 only in block order and, for d % 4 != 0, in zero-padding
+// X to a multiple of 4. With the same P both do the same arithmetic in the
+// same order (v2's scalar path already loads zeros past d), so S must be
+// bitwise identical. Covers padding (d = 5, 21, 50) and no padding (d = 32).
+void test_s3_v3_matches_v2() {
+  std::puts("gpu: s3 v3 (padded, L2 order) gives the same S bits as v2 at equal P");
+  for (int d : {5, 21, 32, 50}) {
+    Dataset ds = make_blobs(3000, d, 6, 11 + d);
+    auto labels = initial_labels(ds.n, 6, 5);
+    for (int P : {1, 3}) {
+      StrategyOptions so;
+      so.s3_split = P;
+      so.s3_variant = 2;
+      auto a = gpu_compute_S_once(ds, labels, 6, "s3", so, kBigBudget, kHostBudget);
+      so.s3_variant = 3;
+      auto b = gpu_compute_S_once(ds, labels, 6, "s3", so, kBigBudget, kHostBudget);
+      EXPECT(std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0,
+             "d %d split %d: v3 S differs from v2", d, P);
+    }
   }
 }
 
@@ -273,6 +352,12 @@ void test_budget() {
   threw = false;
   try { gpu_run(ds, init, o); } catch (const BudgetError&) { threw = true; }
   EXPECT(threw, "s2 should exceed a 16 MiB host budget");
+  // s3 holds no K at all: X, S, labels and O(n) workspace fit in 4 MiB.
+  o.strategy = "s3";
+  o.device_budget = size_t(4) << 20;
+  threw = false;
+  try { gpu_run(ds, init, o); } catch (const BudgetError&) { threw = true; }
+  EXPECT(!threw, "s3 should fit a 4 MiB device budget");
 }
 
 }  // namespace
@@ -286,6 +371,8 @@ int main(int argc, char** argv) {
     test_gpu_assign();
     test_gpu_S();
     test_gpu_full_run();
+    test_s3_deterministic();
+    test_s3_v3_matches_v2();
     test_budget();
   }
   std::printf("\n%d checks, %d failed\n", g_checks, g_failed);

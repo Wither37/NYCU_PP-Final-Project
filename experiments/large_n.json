@@ -1,0 +1,10 @@
+{
+  "name": "large_n",
+  "reps": 3,
+  "timeout_s": 3600,
+  "base": {"d": 50, "k": 10, "budget_gb": 48},
+  "grid": {
+    "strategy": ["s2", "s3"],
+    "n": [300000, 500000, 1000000]
+  }
+}
