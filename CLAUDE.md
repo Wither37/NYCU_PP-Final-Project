@@ -69,11 +69,21 @@ src/
   data.*            synthetic blobs, libSVM loader, KKM1 binary, initial labels
   main.cu           `kkm` CLI (--help), prints a summary, --json report
 tests/test_kkm.cu   strategies vs CPU reference, assignment rules, budgets
+baselines/popcorn/  the real Popcorn (pinned commit, unmodified): build.sh builds it
+                    and the driver popcorn_bench.cpp into .popcorn/ (gitignored, with
+                    a private CUDA 12.9); README.md: requirements and caveats
 experiments/        sweep specs (*.json) + README.md: how to run, every parameter
                     vs_n, vs_d, vs_k, cpu_threads (gpu7); smoke, cpu_threads_local (laptop)
+                    machines.json: cost-model constants per GPU (a6000 = proposal's)
 scripts/sweep.py    run a spec through bin/kkm -> results/<name>/<run>.json (resumable)
 scripts/collect.py  results/<name>/*.json -> results/<name>/runs.csv, one row per run
-scripts/plot.py     runs.csv -> figure (one line per strategy, median over reps)
+scripts/plot.py     runs.csv -> figure (one line per strategy, median over reps);
+                    --model MACHINE overlays the cost model's prediction
+scripts/costmodel.py  cost model + selector: limits, predict, calibrate, validate,
+                    select (stdlib); scripts/test_costmodel.py checks it against
+                    the hardware.md numbers
+scripts/fetch_datasets.sh  Acoustic, Letter, MNIST, CIFAR-10 from libSVM -> data/*.kkm1
+                    (checksums in scripts/datasets.sha256); spec experiments/datasets*.json
 scripts/gpu7.sh     sync + build on gpu7, pick the idlest GPU, run one command
 scripts/pc.sh       build locally, run on the Windows test PC (interim)
 tools/fetch_cuda.sh project-local nvcc 12.4 into .cuda/ for GPU-less machines
@@ -116,6 +126,9 @@ python3 scripts/plot.py results/vs_n/runs.csv --x n --filter p_budget_gb=24 \
   are interleaved so drift on the shared machine does not hit one config.
 - Iteration times in `runs.csv` (`iter_ms_med`, `s_ms_med`) are medians over
   iterations 2..N; iteration 1 is kept apart as `iter_ms_first` (warm-up).
+- Cost model vs measurements: `scripts/costmodel.py` (stdlib; section in
+  `experiments/README.md`). Calibrate on one sweep, validate on another;
+  never check a fit on the runs it was fitted to.
 - `results/`, `plots/` and `*.csv` are git-ignored. Copy the figures the
   report uses into the report directory.
 - Python 3.8+ stdlib for `sweep.py`/`collect.py`; `plot.py` needs matplotlib.
@@ -187,7 +200,13 @@ job on one card. Before any GPU work:
   so experiments are reproducible. Host budget is `0.8 *` *available* RAM.
 - **Hand-written CUDA only.** The course forbids relying on libraries that
   supply the parallelism. cuSPARSE / cuBLAS / RAFT may appear *only* inside the
-  Popcorn baseline we compare against.
+  Popcorn baseline we compare against (`baselines/popcorn/`, Popcorn's own code).
+- **Build Popcorn with CUDA 12.9, never gpu7's 12.4**: its authors report an
+  illegal memory access in the cuSPARSE SpMV on 12.4. `baselines/popcorn/build.sh
+  --fetch-cuda` installs 12.9 into `.popcorn/`; it needs network access, cmake >= 3.24
+  and GCC <= 14, none of it verified on gpu7 yet. Compare Popcorn on
+  `iter_ms_mean` (it has no per-iteration times); its budget is imposed by a
+  ballast allocation. Details: `baselines/popcorn/README.md`.
 - **Do not invent numbers.** Measured, derived and assumed quantities are
   labelled separately in `hardware.md`. Today `B_pcie = 26.25 GB/s` and
   `B_gpu = 679.35 GB/s` are measured; `F_eff = 0.5 * F_peak = 19.35 TFLOP/s` is
@@ -205,6 +224,11 @@ job on one card. Before any GPU work:
   solves the same memory limit with **multi-GPU** distributed algorithms and
   mentions a single-GPU sliding-window baseline that recomputes kernel blocks.
   Our niche is the single-GPU case; cite and position against it everywhere.
+- Popcorn's repository gained **FlashKKM** on 2026-09-28: kernel blocks recomputed
+  every iteration on tensor cores (TF32/FP16, CUTLASS), K never stored, the same
+  idea as S3. Cite it as related work. S3 differs: hand-written FP32, exact. It runs
+  as the baseline strategies `popcorn_flash` / `popcorn_flash_fp16` (only d <= 352 /
+  704 on sm_89).
 
 ## The four strategies (all compute the same `S`, `n x k`)
 
@@ -218,8 +242,13 @@ job on one card. Before any GPU work:
 Cost model: `T_in-mem ~ 4n^2/B_gpu`, `T_S2 ~ 2n^2/B_pcie`, `T_S3 ~ 2n^2 d/F_eff`.
 Crossovers: S3 beats S2 when `d < F_eff/B_pcie = 737`; S3 beats in-memory when
 `d < 2*F_eff/B_gpu = 57`. The `d < 57` crossover is the interesting claim — it
-sits among real datasets (Acoustic `d=50`, Letter `d=26` as reported by Popcorn,
-both below; MNIST `d=780` above).
+sits among real datasets (Acoustic `d=50`, Letter `d=16`, both below; MNIST
+`d=780` above). Popcorn's table prints Letter as `d=26`, which is its number
+of classes: the libSVM page and our converted `letter.scale.tr` (n=10,500, the
+n Popcorn reports) both have 16 features. The submitted proposal says 26; the
+report must say 16. `scripts/costmodel.py` implements these
+formulas (`--leading` reproduces them exactly), an S1 term (`4n^2/B_gpu`, ours),
+exact memory per strategy, and the selector.
 
 ## Conventions
 

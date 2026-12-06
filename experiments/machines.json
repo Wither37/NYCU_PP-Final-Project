@@ -1,0 +1,17 @@
+{
+  "a6000": {
+    "description": "gpu7.cplab.cs.nycu.edu.tw, RTX A6000 (proposal/hardware.md, 2026-10-22)",
+    "B_gpu_GBps": 679.35,
+    "B_pcie_GBps": 26.25,
+    "F_peak_TFLOPs": 38.7072,
+    "F_eff_TFLOPs": 19.3536,
+    "host_budget_GiB": 564.0,
+    "status": {
+      "B_gpu_GBps": "measured: hwbench/bw_gpu, median of 5, read+write copy kernel, GPU 9 idle",
+      "B_pcie_GBps": "measured: hwbench/bw_pcie, median of 5, pinned H2D, 1 GiB copies",
+      "F_peak_TFLOPs": "derived: 84 SMs x 128 FP32 cores x 2 x 1.800 GHz",
+      "F_eff_TFLOPs": "ASSUMED: 0.5 x F_peak, the proposal's planning value; replace with `costmodel.py calibrate` on gpu7 S3 runs",
+      "host_budget_GiB": "snapshot: 0.8 x 705 GiB MemAvailable on 2026-10-22"
+    }
+  }
+}
