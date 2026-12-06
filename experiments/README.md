@@ -67,14 +67,17 @@ python3 scripts/plot.py results/smoke/runs.csv --x n --logx --logy -o plots/smok
 | Spec | Measures | Runs | Where |
 |---|---|---|---|
 | `vs_n.json` | ms/iter vs n at d=50, k=10, for 24 and 48 GB budgets; n spans the in-memory limits (76k, 107k), the S1 limit (152k) and the worked example (215k) | 216 | gpu7 |
-| `vs_d.json` | ms/iter vs d at n=40000, k=10; d covers Letter (26), Acoustic (50), the predicted crossovers (57, 737) and CIFAR-10 (3072) | 153 | gpu7 |
+| `vs_d.json` | ms/iter vs d at n=40000, k=10; d covers Letter (16), Acoustic (50), the predicted crossovers (57, 737) and CIFAR-10 (3072) | 153 | gpu7 |
 | `vs_k.json` | k = 10, 50, 100 at n=40000, d=50 | 27 | gpu7 |
+| `datasets.json` | the four real datasets x k = 10, 50, 100 at 48 GB, our strategies and Popcorn (needs `scripts/fetch_datasets.sh`, S3 and the Popcorn build first) | 216 | gpu7 |
+| `datasets_24g.json` | in-memory, S1 and Popcorn on the real datasets at 24 GB: which ones fit | 12 | gpu7 |
+| `vs_n_popcorn.json` | Popcorn and FlashKKM on the `vs_n` grid; writes into `results/vs_n` next to our strategies | 144 | gpu7 |
+| `vs_d_popcorn.json` | Popcorn, FlashKKM TF32 and FP16 on the `vs_d` grid, into `results/vs_d` (FlashKKM vs S3 across d) | 153 | gpu7 |
 | `cpu_threads.json` | OpenMP scaling, 1..64 threads, n=20000 | 21 | gpu7 (64 cores) |
 | `xover_inmem.json` | S3 vs in-memory crossover: d = 64..100 step 4, k = 10 and 50, n=40k, 48 GB | 120 | gpu7 |
 | `xover_k50.json` | S3 vs in-memory crossover at k=50 (where in-memory's atomics stop colliding): d = 16..60, n=40k, 48 GB | 60 | gpu7 |
 | `xover_s2.json` | S3 vs S2 crossover: d = 512..737, n=40k, k=10, 48 GB | 48 | gpu7 |
 | `large_n.json` | beyond in-memory and S1: S3 at n = 300k, 500k, 1M and S2 at 300k (S2 at 500k/1M exceeds the host budget: over_budget), d=50, k=10 | 18 | gpu7 |
-| `datasets.json` | the Popcorn datasets (libSVM, scaled; `tools/fetch_datasets.sh` → `data/*.kkm1`): Letter 15k x 16, Acoustic 78,823 x 50, MNIST 60k x 780; all strategies at 24 and 48 GB, k=10. Acoustic is the proposal's motivating case (K needs 23.1 GiB: over the 24 GB budget, inside 48) | 72 | gpu7 |
 | `smoke.json` | pipeline check; 0.25 GB budget so in-memory goes over budget at n=8000 | 24 | laptop |
 | `cpu_threads_local.json` | OpenMP scaling on a laptop, n=8000 | 10 | laptop |
 
@@ -127,7 +130,8 @@ moving a parameter between `base` and `grid` changes run names.
 
 Turn a real dataset into a KKM1 file once, then sweep it with `input`:
 `./bin/kkm --libsvm acoustic.txt --save-data data/acoustic.kkm1`
-(`data/` is git-ignored).
+(`data/` is git-ignored). For the four evaluation datasets
+`scripts/fetch_datasets.sh` does this; see "Real datasets" below.
 
 ## `scripts/sweep.py` options
 
@@ -169,6 +173,10 @@ Behaviour worth knowing:
 | `error` | kkm reported an error (message in the report's `error` field) |
 | `crash` | kkm died without a report (CUDA error, signal); see `<run>.log` |
 
+For the Popcorn strategies, `over_budget` means an allocation failed under
+the budget during the run (Popcorn has no budget of its own), and `error`
+is expected for FlashKKM at large d. See `baselines/popcorn/README.md`.
+
 ## `scripts/collect.py` output: `runs.csv`
 
 ```bash
@@ -182,6 +190,7 @@ python3 scripts/collect.py results/vs_d results/vs_k -o all.csv      # several s
 | `status`, `contended` | see above |
 | `iter_ms_med`, `iter_ms_min` | time per iteration (S + assignment), median / min over iterations **2..N** |
 | `iter_ms_first` | iteration 1 on its own (it carries warm-up cost) |
+| `iter_ms_mean` | mean over **all** iterations, iteration 1 included. The only per-iteration time the Popcorn baseline has (its run time / iterations), so compare Popcorn on this column; it is empty in `iter_ms_med` and `s_ms_*` for Popcorn |
 | `s_ms_med`, `s_ms_min` | time of `compute_S` alone (CUDA events), iterations 2..N |
 | `setup_ms` | one-time construction (building K or the tiles; CPU: building K) |
 | `upload_ms`, `total_ms` | upload of X; end-to-end time inside kkm |
@@ -199,7 +208,8 @@ python3 scripts/collect.py results/vs_d results/vs_k -o all.csv      # several s
 | `--y COL` | y axis (default `iter_ms_med`; also `s_ms_med`, `setup_ms`, `total_ms`, `device_peak`) |
 | `--series COL` | one line per value (default `strategy`) |
 | `--filter COL=VALUE` | keep matching rows; repeatable. Numeric compare, so `p_budget_gb=24` matches `24.0` |
-| `--logx`, `--logy` | log axes (ticks at 1-2-5, plain numbers) |
+| `--logx`, `--logy` | log axes, plain numbers (ticks at 1-2-5; powers of ten on an x axis wider than 100x) |
+| `--model MACHINE` | overlay the cost model's predicted S time as dashed lines (see below); use with `--y s_ms_med` |
 | `--speedup` | plot time(smallest x) / time, with an ideal line (for thread scaling) |
 | `--keep-contended` | include contended runs |
 | `--title`, `--xlabel`, `--ylabel` | override labels |
@@ -223,8 +233,160 @@ python3 scripts/plot.py results/vs_k/runs.csv --x k -o plots/vs_k.pdf
 python3 scripts/plot.py results/cpu_threads/runs.csv --x threads --speedup --logx --logy -o plots/cpu_scaling.pdf
 ```
 
+## Real datasets
+
+The proposal evaluates on the libSVM datasets Popcorn uses (Sec. 6.4).
+`scripts/fetch_datasets.sh` downloads them into `data/raw/`, checks their
+SHA-256 against `scripts/datasets.sha256`, and converts them with `kkm` to
+`data/<name>.kkm1` (no GPU needed; `bin/kkm` must be built):
+
+```bash
+scripts/fetch_datasets.sh                  # all four
+scripts/fetch_datasets.sh acoustic letter  # some
+python3 scripts/sweep.py experiments/datasets.json --dry-run
+```
+
+| Name | libSVM file | n | d | classes | full K (`4n^2`) |
+|---|---|---:|---:|---:|---:|
+| `acoustic` | `vehicle/acoustic_scale.bz2` | 78,823 | 50 | 3 | 23.15 GiB: **over the 24 GB budget** |
+| `letter` | `letter.scale.tr` | 10,500 | 16 | 26 | 0.41 GiB |
+| `mnist` | `mnist.scale.bz2` | 60,000 | 780 | 10 | 13.41 GiB |
+| `cifar10` | `cifar10.bz2`, values / 255 | 50,000 | 3,072 | 10 | 9.31 GiB |
+
+Choices, and why:
+
+- **Training sets only**, so n matches Popcorn's Table 2 (78,823 / 10,500 /
+  60,000 / 50,000).
+- **Letter is `letter.scale.tr`**: its n = 10,500 is the n Popcorn reports.
+  It has **16 features**; Popcorn's table prints d = 26, the number of
+  classes. Both are below the d ≈ 57 crossover, so the argument holds, but
+  quote d = 16.
+- **Scaled versions** where libSVM has them (Acoustic to [-1, 1], MNIST and
+  Letter to [0, 1]), and CIFAR-10's 0..255 pixels divided by 255 here (the
+  `mnist.scale` convention). With raw pixels the degree-2 kernel reaches
+  ~4 x 10^16, and summing such values into S in fp32 risks losing the small
+  differences the assignment compares; scaling avoids the question (not
+  measured). Popcorn's paper does not say which version it used. Timings do not depend
+  on the values, only on n, d and k.
+- k = 10, 50, 100 for every dataset, as in Popcorn; 30 iterations.
+
+Checksums: Acoustic, Letter and MNIST are recorded (taken from the
+web.archive.org copies, whose bytes are the originals). The libSVM site was
+unreachable when this was written and CIFAR-10 is not archived, so
+`cifar10.bz2` has no recorded checksum yet: the script prints its hash on
+first download; add it to `scripts/datasets.sha256` and commit. If the site
+is down, the script falls back to web.archive.org; `LIBSVM_BASE` points it at
+any other mirror.
+
+`datasets.json` runs in-memory, S1, S2, S3, Popcorn and FlashKKM at 48 GB
+(everything fits there; FlashKKM fails on MNIST and CIFAR-10, whose d is above
+its limit); `datasets_24g.json` runs only in-memory, S1 and Popcorn at 24 GB,
+the strategies whose fit depends on the GPU budget, to show which datasets
+Popcorn cannot run on a 24 GB card (predicted: Acoustic). The
+`input` paths are relative, so run the sweep from the repository root, as
+`scripts/gpu7.sh` does. `costmodel.py validate` and `select` work on these
+results as on synthetic ones (n and d come from each run's report).
+
+## `scripts/costmodel.py`: cost model and selector
+
+The proposal's cost model (Sec. 6) as code, checked against `runs.csv`.
+Predicted time to compute `S` once:
+
+| Strategy | Term | Rate |
+|---|---|---|
+| `inmem` | read `4n^2` bytes of K | `B_gpu` |
+| `s1` | read the upper tiles twice (rows pass + mirrored columns pass) = exactly `4n^2` bytes; our addition, the proposal has no S1 term | `B_gpu` |
+| `s2` | move the upper tiles over PCIe, `~2n^2` bytes (exactly `2n^2 + 2nT` for tile edge `T`) | `B_pcie` |
+| `s3` | `2n^2 d` flops of `X X^T` | `F_eff(d)` |
+
+`--leading` gives the proposal's leading-order terms (Eq. 6, Table 1); without
+it the byte counts are exact for our tiling. Like the proposal, the model
+leaves out the kernel function, the accumulation into S, synchronization,
+reading X, assignment and construction, so it is a lower bound and the
+interesting output is the **measured / predicted ratio**.
+
+Memory per strategy is the sum of the allocations in `src/` and matches a
+run's `device_peak` byte for byte (checked on every strategy, including all
+four S3 variants). The one exception is the S3 v2/v3 split buffer
+(`P x n x k` floats), which is modeled only when `s3_split` is forced in
+the spec, because the automatic `P` depends on the GPU. A strategy fits when
+it is within `0.9 x` budget and its pinned memory within the host budget,
+exactly as `budget.cu` decides.
+
+**Machine profiles** are in `experiments/machines.json`. `a6000` holds the
+proposal's constants: `B_gpu` and `B_pcie` measured, **`F_eff` assumed** (half
+of peak). `F_eff` may be a number or a table `[[d, TFLOP/s], ...]`
+(interpolated in log d, clamped outside the table), because S3's throughput
+depends on d (see `RESULTS.md`).
+
+| Command | What it does |
+|---|---|
+| `limits [--machine M] [--d 50 --k 100]` | max n per strategy at 24/48 GB (Table 1) and the crossover d values |
+| `predict --n N --d D [--k K --budget-gb G --leading]` | memory, fit and predicted time of each strategy, and the selector's choice |
+| `calibrate runs.csv --name NAME [--filter ...] [--base M] -o FILE` | effective `B_gpu` (from inmem), `B_pcie` (from s2), `F_eff` per d (from s3) implied by measured runs; writes a profile |
+| `validate runs.csv [--machine M] [-o out.csv]` | per configuration: measured vs predicted time, model memory vs `device_peak`, predicted fit vs actual status |
+| `select runs.csv [--machine M] [--metric iter_ms_med]` | selector accuracy (how often it picks the measured fastest), regret (how much slower its pick was), and how often each fixed choice would have been best |
+
+`--machine` takes a profile name in `machines.json` or `path.json[:name]`.
+All `runs.csv` commands take `--filter COL=VALUE` and `--metric COL`
+(default `s_ms_med`, the quantity the model predicts; `select` defaults to
+`iter_ms_med`, the time a user cares about). Contended runs are dropped.
+
+Workflow once gpu7 results exist:
+
+```bash
+# 1. the proposal's numbers (Table 1, crossovers 57 / 737, Sec. 6.3 example)
+python3 scripts/costmodel.py limits
+python3 scripts/costmodel.py predict --n 215373 --d 50 --k 100 --budget-gb 48 --leading
+# 2. replace the assumed F_eff: calibrate on ONE sweep ...
+python3 scripts/costmodel.py calibrate results/vs_d/runs.csv --name a6000_measured \
+    --base a6000 -o experiments/a6000_measured.json
+# 3. ... and validate / select on ANOTHER (held out), so the fit is not checked on itself
+python3 scripts/costmodel.py validate results/vs_n/runs.csv --machine experiments/a6000_measured.json
+python3 scripts/costmodel.py select results/vs_n/runs.csv --machine experiments/a6000_measured.json
+# 4. figures with the prediction overlaid
+python3 scripts/plot.py results/vs_d/runs.csv --x d --y s_ms_med --logx --logy \
+    --model experiments/a6000_measured.json -o plots/vs_d_model.pdf
+```
+
+Run both the a-priori profile (`a6000`, what the proposal predicted) and the
+calibrated one: the first tests the proposal, the second tests the model's
+form (time `~ n^2`, flat in d for inmem/s2). Once `F_eff` is measured on
+gpu7, update `proposal/hardware.md` Section 4 as `CLAUDE.md` requires. A
+profile calibrated on another GPU (a laptop, gpu3's 4090) describes that GPU
+only.
+
+Self-test, no GPU needed (reproduces the `hardware.md` numbers):
+`python3 scripts/test_costmodel.py`.
+
+
+## Popcorn baseline
+
+Popcorn itself (not our `inmem`) runs as the strategies `popcorn`,
+`popcorn_flash` (FlashKKM, TF32) and `popcorn_flash_fp16` through its own
+driver, `.popcorn/bin/popcorn_bench`, which `sweep.py` calls instead of
+`bin/kkm` (`--popcorn PATH` overrides it). Build it once per machine:
+
+```bash
+scripts/gpu7.sh baselines/popcorn/build.sh --fetch-cuda    # CUDA 12.9: Popcorn breaks on 12.4
+scripts/gpu7.sh python3 scripts/sweep.py experiments/vs_n_popcorn.json
+python3 scripts/collect.py results/vs_n
+python3 scripts/plot.py results/vs_n/runs.csv --x n --y iter_ms_mean     --filter p_budget_gb=24 --logx --logy -o plots/vs_n_popcorn_24g.pdf
+```
+
+Read `baselines/popcorn/README.md` before using the numbers. The points that
+matter for any figure:
+- Popcorn reports no per-iteration times: compare it on `iter_ms_mean`.
+- Its budget is imposed by a ballast allocation: it runs until an allocation
+  fails, and its limit includes the cuBLAS / cuSPARSE workspaces.
+- FlashKKM runs only for d <= 352 (TF32) or d <= 704 (FP16), measured on sm_89.
+- Requirements: CUDA 12.9, network access, cmake >= 3.24, GCC <= 14, about 6 GB.
+  None of it has been checked on gpu7 yet.
+
 ## Requirements
 
-- `sweep.py`, `collect.py`: Python 3.8+, standard library only (runs on gpu7 as-is).
+- `sweep.py`, `collect.py`, `costmodel.py`: Python 3.8+, standard library only (runs on gpu7 as-is).
 - `plot.py`: matplotlib.
 - `bin/kkm` built for the GPU you run on (`make` on gpu7; see `CLAUDE.md`).
+- Popcorn strategies: `.popcorn/bin/popcorn_bench` from `baselines/popcorn/build.sh`
+  (its own requirements are in `baselines/popcorn/README.md`).

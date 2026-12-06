@@ -12,6 +12,11 @@ busy right before them) are dropped unless --keep-contended. Where a series
 went over budget, a dotted vertical line marks the first such x: that is where
 the strategy stops being able to run at all.
 
+With --model MACHINE a dashed line per strategy shows the cost model's
+predicted S time (scripts/costmodel.py) for the configuration of each point,
+where the model says it fits the budget. Plot --y s_ms_med against it: the
+model predicts computing S, not the whole iteration.
+
 The output format follows the extension (.pdf for the report, .png to look at).
 Needs matplotlib; no pandas.
 """
@@ -26,6 +31,8 @@ from pathlib import Path
 
 import matplotlib
 
+import costmodel  # same directory
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter  # noqa: E402
@@ -39,7 +46,12 @@ SERIES_STYLE = {
     "s3": ("S3 fused recompute", "#eda100", "D"),
     "cpu": ("CPU (OpenMP)", "#e87ba4", "v"),
     "popcorn": ("Popcorn", "#008300", "P"),
+    "popcorn_flash": ("Popcorn FlashKKM (TF32)", "#6250d6", "X"),
+    "popcorn_flash_fp16": ("Popcorn FlashKKM (FP16)", "#e34948", "*"),
 }
+SHORT = {"inmem": "In-memory", "s1": "S1", "s2": "S2", "s3": "S3", "cpu": "CPU",
+         "popcorn": "Popcorn", "popcorn_flash": "FlashKKM", "popcorn_flash_fp16": "FlashKKM FP16"}
+# Colors for series without a fixed slot, used only when no shown series has them.
 SPARE = ["#6250d6", "#e34948"]
 SURFACE, TEXT, TEXT_2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e6e5e0"
 
@@ -47,6 +59,7 @@ AXIS_LABELS = {
     "n": "n (points)", "d": "d (dimensions)", "k": "k (clusters)",
     "threads": "OpenMP threads",
     "iter_ms_med": "time per iteration (ms, median)",
+    "iter_ms_mean": "time per iteration (ms, mean)",
     "s_ms_med": "time to compute S (ms, median)",
     "setup_ms": "construction time (ms)", "total_ms": "end-to-end time (ms)",
     "device_peak": "peak device memory (bytes)", "host_peak": "peak pinned host memory (bytes)",
@@ -94,6 +107,8 @@ def main() -> int:
     ap.add_argument("--logx", action="store_true")
     ap.add_argument("--logy", action="store_true")
     ap.add_argument("--keep-contended", action="store_true")
+    ap.add_argument("--model", metavar="MACHINE",
+                    help="overlay the cost model's prediction (profile name or path.json[:name])")
     ap.add_argument("--title")
     ap.add_argument("--xlabel")
     ap.add_argument("--ylabel")
@@ -101,6 +116,12 @@ def main() -> int:
     args = ap.parse_args()
 
     rows = load(args.csv, args.filter, args.keep_contended)
+    machine = costmodel.load_machine(args.model) if args.model else None
+    if machine and args.speedup:
+        sys.exit("--model and --speedup do not combine")
+    if machine and not args.y.startswith("s_ms"):
+        print(f"note: the model predicts the S time; --y {args.y} includes more than that",
+              file=sys.stderr)
     for col in (args.x, args.y, args.series):
         if rows and col not in rows[0]:
             sys.exit(f"no column '{col}' in {args.csv}")
@@ -123,10 +144,12 @@ def main() -> int:
 
     points = defaultdict(lambda: defaultdict(list))  # series -> x -> [y]
     over = defaultdict(set)                          # series -> {x over budget}
+    config = defaultdict(dict)                       # series -> x -> one row
     for r in rows:
         x = num(r[args.x])
         if x is None:
             continue
+        config[r[args.series]][x] = r
         if r["status"] == "over_budget":
             over[r[args.series]].add(x)
         elif r["status"] == "ok" and num(r[args.y]) is not None:
@@ -136,7 +159,7 @@ def main() -> int:
     names += sorted((set(points) | set(over)) - set(names))
     if not names:
         sys.exit("nothing to plot after filtering")
-    spare = iter(SPARE)
+    spare = iter([c for c in SPARE if c not in {SERIES_STYLE[s][1] for s in names if s in SERIES_STYLE}])
     style = {s: SERIES_STYLE.get(s) or (s, next(spare, TEXT_2), "o") for s in names}
 
     plt.rcParams.update({"font.size": 9, "axes.edgecolor": TEXT_2, "axes.labelcolor": TEXT,
@@ -150,6 +173,8 @@ def main() -> int:
     ax.set_axisbelow(True)
 
     direct_label = len(names) <= 4
+    ends = []  # (label, x, y) of each line's last point, labelled after layout
+    limits = defaultdict(list)  # x -> strategies that went over budget there
     for s in names:
         label, color, marker = style[s]
         xs = sorted(x for x in points.get(s, {}) if x not in over[s])
@@ -162,20 +187,49 @@ def main() -> int:
                 meds, lo, hi = ([base / v for v in arr] for arr in (meds, hi, lo))
             err = [[m - a for m, a in zip(meds, lo)], [b - m for m, b in zip(meds, hi)]]
             ax.errorbar(xs, meds, yerr=err, color=color, marker=marker, markersize=4.5,
-                        linewidth=1.4, capsize=2, elinewidth=0.8, label=label, zorder=3,
+                        linewidth=1.4, capsize=2, elinewidth=0.8,
+                        label=None if direct_label else label, zorder=3,
                         markeredgecolor=SURFACE, markeredgewidth=0.8)
             if direct_label:
-                ax.annotate(label, (xs[-1], meds[-1]), xytext=(6, 0), textcoords="offset points",
-                            va="center", fontsize=7.5, color=TEXT)
+                ends.append((label, xs[-1], meds[-1]))
         if over[s]:
             x0 = min(over[s])
             ax.axvline(x0, color=color, linestyle=":", linewidth=1.2, zorder=2)
-            # Vertical, along the line's left side at the bottom: clear of the
-            # direct labels, which sit at the right end of each series.
-            ax.annotate(f"{label.split(' (')[0]} over budget", (x0, 0.0),
-                        xycoords=("data", "axes fraction"), xytext=(-3, 4),
-                        textcoords="offset points", fontsize=7, color=TEXT_2,
-                        rotation=90, ha="right", va="bottom")
+            limits[x0].append(SHORT.get(s, label.split(" (")[0]))
+    # One label per x, so strategies that stop at the same x do not overprint:
+    # vertical, along the line's left side at the bottom, clear of the direct
+    # labels, which sit at the right end of each series.
+    for x0, who in limits.items():
+        ax.annotate(f"{', '.join(who)} over budget", (x0, 0.0),
+                    xycoords=("data", "axes fraction"), xytext=(-3, 4),
+                    textcoords="offset points", fontsize=7, color=TEXT_2,
+                    rotation=90, ha="right", va="bottom")
+
+    if machine:
+        drew = False
+        for s in names:
+            label, color, _ = style[s]
+            xs, ys = [], []
+            for x, r in sorted(config[s].items()):
+                if r.get("strategy") not in costmodel.STRATEGIES:
+                    continue
+                budget = num(r.get("budget_bytes"))
+                if budget:
+                    n, d, k = costmodel.ndk(r)
+                    chosen, _ = costmodel.choose(machine, n, d, k, int(budget),
+                                               num(r.get("host_budget_bytes")),
+                                               candidates=[r["strategy"]],
+                                               opts={r["strategy"]: costmodel.row_opts(r)})
+                    if chosen is None:  # the model says it does not fit
+                        continue
+                xs.append(x)
+                ys.append(costmodel.predict_row_ms(machine, r))
+            if xs:
+                ax.plot(xs, ys, color=color, linestyle="--", linewidth=1.0, alpha=0.8, zorder=2)
+                drew = True
+        if drew:
+            ax.plot([], [], color=TEXT_2, linestyle="--", linewidth=1.0,
+                    label=f"model ({machine.name})")
 
     if args.speedup:
         xs_all = sorted({x for s in points for x in points[s]})
@@ -188,7 +242,10 @@ def main() -> int:
                              (args.logy, ax.yaxis, ax.set_yscale)):
         if on:
             setter("log")
-            axis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+            lo, hi = axis.get_data_interval()
+            # 1-2-5 ticks while they fit; only powers of ten on a wide x axis
+            wide = axis is ax.xaxis and lo > 0 and hi / lo > 100
+            axis.set_major_locator(LogLocator(base=10, subs=(1.0,) if wide else (1.0, 2.0, 5.0)))
             axis.set_major_formatter(plain)
             axis.set_minor_formatter(NullFormatter())
     ax.margins(x=0.18 if direct_label else 0.05)
@@ -201,8 +258,22 @@ def main() -> int:
     ax.set_ylabel(args.ylabel or ylabel)
     if args.title:
         ax.set_title(args.title, fontsize=9.5, loc="left", color=TEXT)
-    if len(names) >= 2 or args.speedup:
+    if ax.get_legend_handles_labels()[0]:
         ax.legend(frameon=False, fontsize=7.5, loc="best")
+
+    # Direct labels at the line ends, pushed apart vertically where they would
+    # overlap (positions are only known once the axes are laid out).
+    if ends:
+        fig.tight_layout()
+        fig.canvas.draw()
+        gap = 9.0 * fig.dpi / 72  # px between label centers
+        placed = sorted(((ax.transData.transform((x, y))[1], lab, x, y) for lab, x, y in ends))
+        prev = None
+        for py, lab, x, y in placed:
+            want = py if prev is None else max(py, prev + gap)
+            ax.annotate(lab, (x, y), xytext=(6, (want - py) * 72 / fig.dpi),
+                        textcoords="offset points", va="center", fontsize=7.5, color=TEXT)
+            prev = want
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()

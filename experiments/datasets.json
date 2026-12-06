@@ -2,10 +2,10 @@
   "name": "datasets",
   "reps": 3,
   "timeout_s": 3600,
-  "base": {"k": 10, "seed": 1},
+  "base": {"budget_gb": 48},
   "grid": {
-    "input": ["data/letter.kkm1", "data/acoustic.kkm1", "data/mnist.kkm1"],
-    "budget_gb": [24, 48],
-    "strategy": ["inmem", "s1", "s2", "s3"]
+    "strategy": ["inmem", "s1", "s2", "s3", "popcorn", "popcorn_flash"],
+    "input": ["data/acoustic.kkm1", "data/letter.kkm1", "data/mnist.kkm1", "data/cifar10.kkm1"],
+    "k": [10, 50, 100]
   }
 }

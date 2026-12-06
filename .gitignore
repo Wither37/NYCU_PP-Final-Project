@@ -76,3 +76,6 @@ plots/
 # Project-local CUDA compiler fetched by tools/fetch_cuda.sh
 .cuda/
 __pycache__/
+
+# Popcorn baseline built by baselines/popcorn/build.sh (source, CUDA 12.9, driver)
+.popcorn/

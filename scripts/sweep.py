@@ -31,6 +31,12 @@ Repetitions are interleaved (all configurations once, then all again) so that
 a slow drift on a shared machine does not land on one configuration.
 
 Exit code 3 from kkm ("over_budget") is an expected result, not a failure.
+
+The strategies popcorn, popcorn_flash and popcorn_flash_fp16 are the Popcorn
+baseline: they run .popcorn/bin/popcorn_bench (build it with
+baselines/popcorn/build.sh) instead of bin/kkm, which takes the same input,
+k, iters, seed, centers and budget_gb; kkm-only parameters such as tile or
+threads are not passed to it. See baselines/popcorn/README.md.
 Python 3.8+ standard library only, so it runs on gpu7 as-is.
 """
 from __future__ import annotations
@@ -67,6 +73,9 @@ FLAGS = {
     "libsvm": "--libsvm",
 }
 KNOWN = set(FLAGS) | {"n", "d"}
+# Strategies run by the Popcorn baseline driver, and the parameters it accepts.
+POPCORN = {"popcorn", "popcorn_flash", "popcorn_flash_fp16"}
+POPCORN_KEYS = {"strategy", "k", "iters", "seed", "centers", "budget_gb", "input", "libsvm"}
 DONE = {"ok", "over_budget"}
 OVER_BUDGET_EXIT = 3
 
@@ -112,14 +121,15 @@ def run_id(cfg: dict, grid_keys: list[str], rep: int) -> str:
     return "_".join(parts).replace("/", "-").replace(" ", "")
 
 
-def kkm_command(kkm: str, cfg: dict, json_path: Path) -> list[str]:
-    cmd = [kkm]
+def kkm_command(kkm: str, cfg: dict, json_path: Path, popcorn: str = "") -> list[str]:
+    baseline = cfg.get("strategy") in POPCORN
+    cmd = [popcorn if baseline else kkm]
     if "input" not in cfg and "libsvm" not in cfg:
         if "n" not in cfg or "d" not in cfg:
             sys.exit(f"config {cfg} needs n and d (or input / libsvm)")
         cmd += ["--synthetic", str(cfg["n"]), str(cfg["d"])]
     for key, flag in FLAGS.items():
-        if key in cfg:
+        if key in cfg and (not baseline or key in POPCORN_KEYS):
             cmd += [flag, str(cfg[key])]
     cmd += ["--json", str(json_path)]
     return cmd
@@ -185,6 +195,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("spec", type=Path)
     ap.add_argument("--kkm", default=str(ROOT / "bin" / "kkm"))
+    ap.add_argument("--popcorn", default=str(ROOT / ".popcorn" / "bin" / "popcorn_bench"),
+                    help="Popcorn baseline driver, for the popcorn* strategies")
     ap.add_argument("--out", type=Path, default=ROOT / "results",
                     help="parent directory for results/<name>/ (default: %(default)s)")
     ap.add_argument("--dry-run", action="store_true", help="print the runs, run nothing")
@@ -221,11 +233,14 @@ def main() -> int:
     if args.dry_run:
         for rep, cfg in runs:
             rid = run_id(cfg, grid_keys, rep)
-            print(shlex.join(kkm_command(args.kkm, cfg, outdir / f"{rid}.json")))
+            print(shlex.join(kkm_command(args.kkm, cfg, outdir / f"{rid}.json", args.popcorn)))
         return 0
 
-    if not Path(args.kkm).exists():
+    strategies = {cfg.get("strategy") for cfg in configs}
+    if strategies - POPCORN and not Path(args.kkm).exists():
         sys.exit(f"{args.kkm} not found -- build first (make)")
+    if strategies & POPCORN and not Path(args.popcorn).exists():
+        sys.exit(f"{args.popcorn} not found -- build it with baselines/popcorn/build.sh")
     outdir.mkdir(parents=True, exist_ok=True)
     commit, host = git_commit(), socket.gethostname()
     tally: dict[str, int] = {}
@@ -237,7 +252,7 @@ def main() -> int:
             tally["skipped"] = tally.get("skipped", 0) + 1
             continue
         jpath.unlink(missing_ok=True)  # never mistake a stale report for this run's
-        cmd = kkm_command(args.kkm, cfg, jpath)
+        cmd = kkm_command(args.kkm, cfg, jpath, args.popcorn)
 
         time.sleep(args.settle_s)
         before, load_before = gpu_probe(), host_load()
