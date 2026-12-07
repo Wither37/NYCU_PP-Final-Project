@@ -37,6 +37,107 @@ credit).
 
 ---
 
+## 2026-12-07 — S2 copy/compute overlap (A6000 ablation + 4070 Ti nsys) — *final candidate*
+
+The proposal promises S2's copy/compute overlap. Measured in two ways: a timing
+ablation on the A6000 (`--s2-mode`), and Nsight Systems timelines on the
+A6000 and the 4070 Ti.
+
+- nsys 2022.1 on gpu7 does not work (see the roofs section), but nsys
+  2025.6.3 works. It comes from NVIDIA's CUDA 13.2 redist, verified against
+  the sha256 in `redistrib_13.2.0.json`, in
+  `/home_nfs/twchou/nsys/.../target-linux-x64/nsys`.
+- Run it with `TMPDIR=/home_nfs/twchou/tmp` and `-t cuda --sample=none
+  --cpuctxsw=none`.
+
+**Build.** `e018546` plus the uncommitted S2 change (up-front host budget
+check, `--s2-mode`, `s2_chunk_bytes`): `git diff HEAD -- src | sha1sum` =
+`076bdec2`. This equals commits `9d5fb31` and `03ab4b4` on
+`fix/s2-budget-overlap`. `test_kkm` on gpu7: 5187 checks, 0 failed.
+
+**Result in one line.** With nbuf=3, every accumulation kernel runs under a
+tile copy, and the copy engine is never idle. S2 is 5–6% slower than
+copies alone only because the copies run 5% slower while kernels run
+alongside them.
+
+**A6000 timeline (nsys).**
+- Setup: gpu7 GPU 2, 12:14–12:15 (+08), foreign utilization 0–1% before,
+  host load 103–188.
+- Workload: n=40k, d=50, k=10, nbuf=3, 5 iterations.
+- Analysis: `scripts/s2_timeline.py`; medians over iterations 2–5.
+
+| run | S span ms | copy busy ms | kernel busy ms | hidden share | copy engine busy | H2D GB/s |
+|---|---|---|---|---|---|---|
+| full pipeline | 138.04 | 137.82 | 15.59 | **0.995** | 99.8% | 25.55 |
+| copies only (`--s2-mode 1`) | 130.65 | 130.60 | – | – | 99.9% | 26.97 |
+
+- In the full pipeline the copies are back to back: gaps total 0.14 ms per
+  iteration, median 2.6 µs.
+- Each copy runs at 25.0–26.6 GB/s (median 25.5) when kernels run next to
+  it, against 27.0 GB/s with no kernels.
+- The cause of the slowdown (device-memory or interconnect contention from
+  the kernels) is not established; we have no counters for it.
+- Figure: `plots/s2_timeline_a6000_nbuf3.png`.
+- Raw: `results/gpu7/nsys/` on dev-01, and gpu7
+  `~/NYCU_PP-Final-Project/results/nsys/`.
+
+**A6000 ablation (timing only, no profiler).**
+- Setup: gpu7, **GPU 2** for every run (`run_sweeps.sh`, placeholder held),
+  2026-12-07 11:47–12:00 (+08).
+- Load: foreign utilization 0% before all 36 runs, none contended. Host load
+  125–232.
+- Workload: spec `s2_overlap.json`, d=50, k=10, 24 GB, 30 iterations, 3 reps.
+  Rep spread ≤ 0.8%.
+- Modes: `s2_mode` 0 = full pipeline, 1 = H2D copies only, 2 = accum kernels
+  only. Median S ms:
+
+| n | nbuf | full | copies only | kernels only | full / copies |
+|---|---|---|---|---|---|
+| 40k | 1 | 147.2 | 131.3 | 18.8 | 1.121 |
+| 40k | 3 | 138.4 | 131.4 | 13.7 | 1.054 |
+| 100k | 1 | 871.9 | 776.4 | 104.2 | 1.123 |
+| 100k | 3 | 822.4 | 775.9 | 84.0 | 1.060 |
+
+- Copies alone run at 26.8 GB/s: 20.81 GB per iteration at n=100k in
+  775.9 ms (derived). That is the measured `B_pcie` (26.25 GB/s).
+- The full pipeline with nbuf=3 runs at 25.3 GB/s.
+- nbuf=3 is 5.7% faster than nbuf=1 at n=100k. With nbuf=1 nothing
+  overlaps: full ≈ copies + kernels.
+- **Do not read (copies + kernels − full) / kernels (≈ 0.45 at nbuf=3) as
+  the overlap.** The timeline shows the kernels are fully overlapped; that
+  formula counts the copy slowdown as unhidden kernel time.
+- Raw: `results/gpu7/s2_overlap/` on dev-01 (with `runs.csv`), and
+  `~/NYCU_PP-Final-Project/results/s2_overlap/` on gpu7.
+
+**4070 Ti timeline (nsys).**
+- Setup: PC (WSL2, RTX 4070 Ti, util 3% before), same binary (gpu7's sm_86
+  build), nsys 2025.6.3 from NVIDIA's CUDA 13.2 redist in the PC's
+  project-local `.nsys/`.
+- Workload: n=40k, d=50, k=10, 5 iterations. Script: `scripts/s2_timeline.py`
+  on the `cuda_gpu_trace` CSV; medians over iterations 2–5.
+
+| nbuf | S span ms | copy busy ms | kernel busy ms | overlap ms | hidden share | copy engine busy | link GB/s |
+|---|---|---|---|---|---|---|---|
+| 3 | 167.0 | 166.8 | 15.0 | 14.9 | **0.992** | 99.9% | 21.1 |
+| 1 | 181.7 | 164.0 | 13.5 | 0.0 | 0.000 | 90.3% | 21.5 |
+
+- With 3 buffers the copy engine never waits: tile copies run back to back,
+  and every accumulation kernel runs under the next copy.
+- Figures: `plots/s2_timeline_nbuf3.png` and `plots/s2_timeline_nbuf1.png`
+  (git-ignored; regenerate with `uv run --with matplotlib
+  scripts/s2_timeline.py <csv> --plot <png>`).
+- Raw: `results/pc/nsys/` on dev-01 (`.nsys-rep` and CSV).
+
+**S2 host budget fix.**
+- S2 now checks the whole pinned triangle against the host budget before
+  pinning anything.
+- Test (`test_budget`): with a 16 MiB host budget and 1 MiB chunks, the
+  previous code pinned 16,384,000 B before failing. The new code pins 0 B.
+- The n=500k run that pinned 293 GiB on 2026-12-06 would now exit
+  `over_budget` immediately.
+
+---
+
 ## 2026-12-06 — A6000 (gpu7): crossovers, large n, real-data check — *final candidate*
 
 **Setup.** gpu7, **GPU 3** for every run (`run_sweeps.sh`, placeholder
@@ -334,7 +435,8 @@ Raw output in `results/phase1.log` on gpu7.
 S3 (taken from the S3 sweeps, not from the FMA roof); the FMA roof is the
 roofline's ceiling.
 
-**nsys on gpu7: does not work.** `nsys` 2022.1.3 (`/opt/nvidia/nsight-systems/
+**nsys on gpu7: the installed 2022.1.3 does not work; 2025.6.3 from NVIDIA's
+redist does (2026-12-07, see the S2 overlap section).** `nsys` 2022.1.3 (`/opt/nvidia/nsight-systems/
 2022.1.3`) with `--trace=cuda --sample=none --cpuctxsw=none` fails with
 "Failed to write CUDA config file" and writes no report, also with `TMPDIR`
 on the NFS (most likely the full `/tmp`; CPU sampling is also blocked by
@@ -1020,15 +1122,14 @@ GPU 2, idle.
 - Profiling counters are unavailable on gpu3 **and gpu7**; counter-based
   profiling only on the 4070 Ti PC. A6000 roofline: **done** (measured roofs,
   byte model in `scripts/roofline.py`, `plots/roofline.pdf`).
-- nsys does not run on gpu7 (2022.1.3: "Failed to write CUDA config file");
-  S2 timelines (周廷威) have to be taken on the 4070 Ti PC (nsys 2026.2 works).
+- ~~nsys does not run on gpu7~~: the installed 2022.1.3 fails, nsys 2025.6.3
+  from NVIDIA's redist works (2026-12-07, S2 overlap section).
 - Popcorn baseline: not in the repo yet (張程翔); run as one more
   `run_sweeps.sh` step on gpu7 when it lands.
-- S2 (周廷威): check the total pinned size against `HostBudget` before
-  allocating. An over-budget S2 run (n=500k) pinned 293 GiB of gpu7's RAM
-  before it was stopped. Until fixed, do not run S2 above n ≈ 450k there.
-- S2 copy/compute overlap fraction (promised in the proposal): nsys on the
-  4070 Ti PC.
+- ~~S2 (周廷威): check the total pinned size against `HostBudget` before
+  allocating.~~ Done 2026-12-07: over-budget S2 now fails before pinning.
+- ~~S2 copy/compute overlap fraction~~ Done 2026-12-07: 99.5% of kernel
+  time hidden on the A6000 (nsys 2025.6 works on gpu7); see that section.
 - Update `hardware.md` Section 4 and `main.tex` Section 6 with the measured
   `F_eff` (15.9–16.6 TFLOP/s at d=50) and crossovers (≈ 68 / ≈ 600) once the
   2026-12-06 sections are signed off.
