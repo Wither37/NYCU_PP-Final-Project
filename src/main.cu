@@ -40,6 +40,8 @@ void usage() {
   strategy tuning:
     --tile T              tile edge for s1/s2            (default 4096)
     --nbuf B              s2 device buffers/streams      (default 3)
+    --s2-mode M           s2 timing ablation: 0 full, 1 copies only,
+                          2 kernels only (1, 2: S is wrong) (default 0)
     --s3-variant V        s3: 0 atomic, 1 sorted, 2 sorted+128x128,
                           3 = 2 + L2-aware block order    (default 3)
     --s3-split P          s3 v2/v3: column pieces per row block, 0 auto (default 0)
@@ -121,6 +123,7 @@ int main(int argc, char** argv) {
     else if (o == "--host-budget-gb") { need(1); host_budget_gb = std::stod(argv[++a]); }
     else if (o == "--tile") { need(1); sopts.tile = std::stoi(argv[++a]); }
     else if (o == "--nbuf") { need(1); sopts.nbuf = std::stoi(argv[++a]); }
+    else if (o == "--s2-mode") { need(1); sopts.s2_mode = std::stoi(argv[++a]); }
     else if (o == "--s3-variant") { need(1); sopts.s3_variant = std::stoi(argv[++a]); }
     else if (o == "--s3-split") { need(1); sopts.s3_split = std::stoi(argv[++a]); }
     else if (o == "--threads") { need(1); threads = std::stoi(argv[++a]); }

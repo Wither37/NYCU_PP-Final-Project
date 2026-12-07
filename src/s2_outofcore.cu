@@ -111,8 +111,10 @@ class S2Strategy : public SStrategy {
       const size_t b = t % dbuf_.size();
       cudaStream_t s = streams_[b];
       float* B = dbuf_[b];
-      CUDA_CHECK(cudaMemcpyAsync(B, host_ptr_[t], tl.elems() * sizeof(float),
-                                 cudaMemcpyHostToDevice, s));
+      if (opts_.s2_mode != 2)
+        CUDA_CHECK(cudaMemcpyAsync(B, host_ptr_[t], tl.elems() * sizeof(float),
+                                   cudaMemcpyHostToDevice, s));
+      if (opts_.s2_mode == 1) continue;
       launch_accum_rows(B, tl.C, tl.R, tl.C, d_labels + tl.c0, d_S + tl.r0 * k_,
                         k_, /*atomic_out=*/true, s);
       if (tl.I != tl.J)
@@ -130,6 +132,7 @@ class S2Strategy : public SStrategy {
   std::string report_json() const override {
     std::ostringstream o;
     o << "\"tile\": " << opts_.tile << ", \"nbuf\": " << dbuf_.size()
+      << ", \"s2_mode\": " << opts_.s2_mode
       << ", \"tiles\": " << tiles_.size() << ", \"pinned_chunks\": " << chunks_.size()
       << ", \"pinned_bytes\": " << pinned_bytes_
       << ", \"h2d_bytes_per_iter\": " << pinned_bytes_;

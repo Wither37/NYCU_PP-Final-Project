@@ -90,6 +90,10 @@ scripts/costmodel.py  cost model + selector: limits, predict, calibrate, validat
 scripts/fetch_datasets.sh  Acoustic, Letter, MNIST, CIFAR-10 from libSVM -> data/*.kkm1
                     (checksums in scripts/datasets.sha256); spec experiments/datasets*.json
 scripts/gpu7.sh     sync + build on gpu7, pick the idlest GPU, run one command
+scripts/s2_timeline.py  S2 copy/compute overlap from an nsys cuda_gpu_trace CSV
+                    (+ --plot timeline). gpu7's installed nsys 2022.1 fails; use 2025.6
+                    from NVIDIA's CUDA redist (gpu7: /home_nfs/twchou/nsys, with
+                    TMPDIR on /home_nfs; experiments/RESULTS.md has the command)
 scripts/run_sweeps.sh  several specs back to back on one free GPU, detached,
                     with a small placeholder allocation (tools/gpu_hold.cu)
 scripts/sanitize_s3.sh compute-sanitizer x4 on small S3 cases (gpu7; not WSL)

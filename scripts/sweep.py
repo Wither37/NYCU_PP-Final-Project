@@ -17,7 +17,7 @@ Spec (JSON):
 
 `grid` is expanded as a Cartesian product. Parameters: strategy, n and d
 (synthetic data), input (KKM1 file) or libsvm (text file) instead of n/d, k,
-iters, seed, centers, budget_gb, host_budget_gb, tile, nbuf, threads.
+iters, seed, centers, budget_gb, host_budget_gb, tile, nbuf, s2_mode, threads.
 
 Each run writes results/<name>/<run_id>.json (kkm's own report plus a "meta"
 object: parameters, exit code, wall time, GPU and host load right before and
@@ -66,6 +66,7 @@ FLAGS = {
     "host_budget_gb": "--host-budget-gb",
     "tile": "--tile",
     "nbuf": "--nbuf",
+    "s2_mode": "--s2-mode",
     "s3_variant": "--s3-variant",
     "s3_split": "--s3-split",
     "threads": "--threads",

@@ -14,6 +14,8 @@ std::unique_ptr<SStrategy> make_strategy(const std::string& name,
                                          const StrategyOptions& opts) {
   if (opts.tile < 64) throw std::invalid_argument("tile must be >= 64");
   if (opts.nbuf < 1) throw std::invalid_argument("nbuf must be >= 1");
+  if (opts.s2_mode < 0 || opts.s2_mode > 2)
+    throw std::invalid_argument("s2 mode must be 0, 1 or 2");
   if (name == "inmem") return make_inmem(opts);
   if (name == "s1") return make_s1(opts);
   if (name == "s2") return make_s2(opts);
