@@ -1,0 +1,11 @@
+{
+  "name": "s2_overlap",
+  "reps": 3,
+  "timeout_s": 1800,
+  "base": {"strategy": "s2", "d": 50, "k": 10, "budget_gb": 24},
+  "grid": {
+    "n": [40000, 100000],
+    "nbuf": [1, 3],
+    "s2_mode": [0, 1, 2]
+  }
+}

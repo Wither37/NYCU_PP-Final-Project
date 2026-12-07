@@ -230,6 +230,21 @@ S2 is host-bound, not GPU-bound: 550,268 / 152,291 = 3.6× over S1 at the 48 GB 
 over the in-memory path at 24 GB. The caveat is that this depends on the shared host's
 available RAM.
 
+**S2 in practice on gpu7 (measured, added after the proposal).**
+
+- The pinned-memory probe (`hwbench/pin_limit`, 2026-11-19) showed that `ulimit -l`
+  (126 GiB) does not cap `cudaHostAlloc`: 160 GiB was pinned successfully.
+- Pinning is slow on the shared host: 0.2–2.8 GiB/s at host load 57–138, and freeing
+  160 GiB took 28 s. The probe's log was not kept; these numbers are from the session
+  notes.
+- In the sweeps (`experiments/RESULTS.md`, 2026-12-06), S2 at n = 300k pinned 169.9 GiB,
+  and its setup (build and pin K) took 217 s.
+- The 550,268 above is an upper bound from the proposal's `MemAvailable`. On the day of
+  the sweeps, the largest n that fit the 0.8 × MemAvailable budget was ≈ 480k
+  (derived), so n = 500k is over budget.
+- Since 2026-12-07, S2 checks the whole triangle against the host budget before pinning
+  anything, so an over-budget run fails immediately instead of first pinning most of it.
+
 **S3 — on-the-fly fused recomputation:** footprint is 4(nd + nk) B, linear in n, so
 capacity is effectively never the binding constraint. At d = 50, k = 100 the capacity
 limit would be

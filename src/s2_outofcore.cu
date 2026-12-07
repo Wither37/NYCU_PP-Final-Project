@@ -20,8 +20,6 @@ namespace kkm {
 
 namespace {
 
-constexpr size_t kChunkBytes = size_t(1) << 30;  // pinned allocation granule
-
 class S2Strategy : public SStrategy {
  public:
   explicit S2Strategy(const StrategyOptions& o) : opts_(o) {}
@@ -61,7 +59,7 @@ class S2Strategy : public SStrategy {
     CUDA_CHECK(cudaEventCreateWithFlags(&begin_, cudaEventDisableTiming));
 
     // Pack tiles into pinned chunks of ~1 GiB; a tile never straddles chunks.
-    const size_t cap = std::max(kChunkBytes / sizeof(float), buf_elems);
+    const size_t cap = std::max(opts_.s2_chunk_bytes / sizeof(float), buf_elems);
     std::vector<size_t> chunk_elems;
     std::vector<std::pair<int, size_t>> where;  // (chunk, offset) per tile
     size_t cur = 0;
@@ -74,6 +72,12 @@ class S2Strategy : public SStrategy {
       cur += t.elems();
       chunk_elems.back() = cur;
     }
+    // Check the whole triangle against the host budget before pinning any of
+    // it: pinning is slow on a loaded host (hundreds of GiB take minutes), so
+    // an over-budget run must fail up front, not after pinning most of it.
+    size_t total_elems = 0;
+    for (size_t e : chunk_elems) total_elems += e;
+    host_->check(total_elems * sizeof(float), "s2.host_tiles (all chunks)");
     for (size_t e : chunk_elems) {
       chunks_.push_back(static_cast<float*>(
           host_->alloc_pinned(e * sizeof(float), "s2.host_tiles")));
@@ -107,8 +111,10 @@ class S2Strategy : public SStrategy {
       const size_t b = t % dbuf_.size();
       cudaStream_t s = streams_[b];
       float* B = dbuf_[b];
-      CUDA_CHECK(cudaMemcpyAsync(B, host_ptr_[t], tl.elems() * sizeof(float),
-                                 cudaMemcpyHostToDevice, s));
+      if (opts_.s2_mode != 2)
+        CUDA_CHECK(cudaMemcpyAsync(B, host_ptr_[t], tl.elems() * sizeof(float),
+                                   cudaMemcpyHostToDevice, s));
+      if (opts_.s2_mode == 1) continue;
       launch_accum_rows(B, tl.C, tl.R, tl.C, d_labels + tl.c0, d_S + tl.r0 * k_,
                         k_, /*atomic_out=*/true, s);
       if (tl.I != tl.J)
@@ -126,6 +132,7 @@ class S2Strategy : public SStrategy {
   std::string report_json() const override {
     std::ostringstream o;
     o << "\"tile\": " << opts_.tile << ", \"nbuf\": " << dbuf_.size()
+      << ", \"s2_mode\": " << opts_.s2_mode
       << ", \"tiles\": " << tiles_.size() << ", \"pinned_chunks\": " << chunks_.size()
       << ", \"pinned_bytes\": " << pinned_bytes_
       << ", \"h2d_bytes_per_iter\": " << pinned_bytes_;

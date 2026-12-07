@@ -78,6 +78,7 @@ python3 scripts/plot.py results/smoke/runs.csv --x n --logx --logy -o plots/smok
 | `xover_k50.json` | S3 vs in-memory crossover at k=50 (where in-memory's atomics stop colliding): d = 16..60, n=40k, 48 GB | 60 | gpu7 |
 | `xover_s2.json` | S3 vs S2 crossover: d = 512..737, n=40k, k=10, 48 GB | 48 | gpu7 |
 | `large_n.json` | beyond in-memory and S1: S3 at n = 300k, 500k, 1M and S2 at 300k (S2 at 500k/1M exceeds the host budget: over_budget), d=50, k=10 | 18 | gpu7 |
+| `s2_overlap.json` | S2 copy/compute overlap: full pipeline vs H2D copies only vs kernels only (`s2_mode` 0/1/2), nbuf = 1 and 3, n = 40k and 100k, d=50, k=10, 24 GB. Timing only; the overlap itself comes from an nsys timeline (`scripts/s2_timeline.py`), because concurrent kernels also slow the copies | 36 | gpu7 |
 | `smoke.json` | pipeline check; 0.25 GB budget so in-memory goes over budget at n=8000 | 24 | laptop |
 | `cpu_threads_local.json` | OpenMP scaling on a laptop, n=8000 | 10 | laptop |
 
@@ -124,6 +125,7 @@ moving a parameter between `base` and `grid` changes run names.
 | `host_budget_gb` | `--host-budget-gb` | pinned host budget for S2, and the CPU path's K | 0.8 × MemAvailable |
 | `tile` | `--tile` | tile edge for S1/S2 | 4096 |
 | `nbuf` | `--nbuf` | S2 device buffers = CUDA streams | 3 |
+| `s2_mode` | `--s2-mode` | S2 timing ablation for the overlap measurement: 0 full, 1 H2D copies only, 2 kernels only (1 and 2 give a wrong S; timing only) | 0 |
 | `s3_variant` | `--s3-variant` | S3 version: 0 atomic (the proposal's design), 1 cluster-sorted columns, 2 sorted + 128x128 core, 3 = 2 with L2-aware block order (P pieces of a row block run together; P from the L2 size) and X zero-padded to a multiple of 4 columns when d % 4 != 0 (exact; float4 loads) | 3 |
 | `s3_split` | `--s3-split` | S3 v2/v3: column pieces per row block (0 = auto: v2 from the SM count, v3 also from the L2 size; max 64) | 0 |
 | `threads` | `--threads` | OpenMP threads for `cpu` | all cores |

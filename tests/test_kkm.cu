@@ -358,6 +358,28 @@ void test_budget() {
   threw = false;
   try { gpu_run(ds, init, o); } catch (const BudgetError&) { threw = true; }
   EXPECT(!threw, "s3 should fit a 4 MiB device budget");
+
+  // s2 must reject an over-budget host configuration before pinning anything
+  // (pinning hundreds of GiB on a shared host just to fail is the bug this
+  // guards against). Small chunks force the many-chunk path.
+  {
+    DeviceBudget dev(kBigBudget);
+    HostBudget host(size_t(16) << 20);  // the triangle needs ~ 30 MiB
+    float* d_X = dev.alloc_n<float>(ds.X.size(), "X");
+    CUDA_CHECK(cudaMemcpy(d_X, ds.X.data(), ds.X.size() * sizeof(float),
+                          cudaMemcpyHostToDevice));
+    StrategyOptions so;
+    so.tile = 256;
+    so.s2_chunk_bytes = size_t(1) << 20;
+    auto st = make_strategy("s2", so);
+    StrategyContext ctx{ds.n, ds.d, 4, d_X, &dev, &host};
+    threw = false;
+    try { st->setup(ctx); } catch (const BudgetError&) { threw = true; }
+    EXPECT(threw, "s2 should exceed a 16 MiB host budget");
+    EXPECT(host.peak() == 0, "s2 pinned %zu bytes before failing", host.peak());
+    st.reset();
+    dev.free(d_X);
+  }
 }
 
 }  // namespace

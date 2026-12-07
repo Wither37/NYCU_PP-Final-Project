@@ -53,6 +53,9 @@ class HostBudget {
 
   void* alloc_pinned(size_t bytes, const char* what);
   void free(void* p);
+  // Throws BudgetError if `bytes` more would exceed the limit. Lets a caller
+  // that pins in several pieces fail before pinning any of them.
+  void check(size_t bytes, const char* what) const;
 
   size_t limit() const { return limit_; }
   size_t used() const { return used_; }
