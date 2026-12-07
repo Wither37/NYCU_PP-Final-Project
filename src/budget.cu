@@ -78,8 +78,7 @@ HostBudget::~HostBudget() {
   for (auto& [p, n] : sizes_) cudaFreeHost(p);
 }
 
-void* HostBudget::alloc_pinned(size_t bytes, const char* what) {
-  if (bytes == 0) bytes = 1;
+void HostBudget::check(size_t bytes, const char* what) const {
   if (used_ + bytes > limit_) {
     std::ostringstream m;
     m << "host budget exceeded allocating " << what << " ("
@@ -87,6 +86,11 @@ void* HostBudget::alloc_pinned(size_t bytes, const char* what) {
       << ", limit " << format_bytes(limit_);
     throw BudgetError(m.str());
   }
+}
+
+void* HostBudget::alloc_pinned(size_t bytes, const char* what) {
+  if (bytes == 0) bytes = 1;
+  check(bytes, what);
   void* p = nullptr;
   cudaError_t err = cudaHostAlloc(&p, bytes, cudaHostAllocDefault);
   if (err != cudaSuccess) {

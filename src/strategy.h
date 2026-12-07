@@ -22,6 +22,7 @@ namespace kkm {
 struct StrategyOptions {
   int tile = 4096;  // tile edge for s1/s2
   int nbuf = 3;     // device tile buffers (= streams) for s2
+  size_t s2_chunk_bytes = size_t(1) << 30;  // s2 pinned allocation granule
   int s3_variant = 3;  // s3 (default 3): 0 atomic, 1 cluster-sorted, 2 sorted + 128x128 core,
                        //     3 = 2 with L2-aware block order
   int s3_split = 0;    // s3 variants 2, 3: column pieces per row block, 0 = auto

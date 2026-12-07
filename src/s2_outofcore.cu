@@ -20,8 +20,6 @@ namespace kkm {
 
 namespace {
 
-constexpr size_t kChunkBytes = size_t(1) << 30;  // pinned allocation granule
-
 class S2Strategy : public SStrategy {
  public:
   explicit S2Strategy(const StrategyOptions& o) : opts_(o) {}
@@ -61,7 +59,7 @@ class S2Strategy : public SStrategy {
     CUDA_CHECK(cudaEventCreateWithFlags(&begin_, cudaEventDisableTiming));
 
     // Pack tiles into pinned chunks of ~1 GiB; a tile never straddles chunks.
-    const size_t cap = std::max(kChunkBytes / sizeof(float), buf_elems);
+    const size_t cap = std::max(opts_.s2_chunk_bytes / sizeof(float), buf_elems);
     std::vector<size_t> chunk_elems;
     std::vector<std::pair<int, size_t>> where;  // (chunk, offset) per tile
     size_t cur = 0;
@@ -74,6 +72,12 @@ class S2Strategy : public SStrategy {
       cur += t.elems();
       chunk_elems.back() = cur;
     }
+    // Check the whole triangle against the host budget before pinning any of
+    // it: pinning is slow on a loaded host (hundreds of GiB take minutes), so
+    // an over-budget run must fail up front, not after pinning most of it.
+    size_t total_elems = 0;
+    for (size_t e : chunk_elems) total_elems += e;
+    host_->check(total_elems * sizeof(float), "s2.host_tiles (all chunks)");
     for (size_t e : chunk_elems) {
       chunks_.push_back(static_cast<float*>(
           host_->alloc_pinned(e * sizeof(float), "s2.host_tiles")));
