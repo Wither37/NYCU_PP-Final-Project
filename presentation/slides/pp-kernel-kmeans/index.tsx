@@ -526,6 +526,44 @@ const Profiling: Page = () => (
   </Frame>
 );
 
+const Panel = ({ head, children }: { head: string; children: ReactNode }) => (
+  <div style={{ background: panel, borderRadius: 'var(--osd-radius)', padding: '32px 40px 14px' }}>
+    <div style={{ fontSize: 26, color: muted, letterSpacing: '0.08em', marginBottom: 22 }}>{head}</div>
+    <Bullets size={29}>{children}</Bullets>
+  </div>
+);
+
+const Setup: Page = () => (
+  <Frame eyebrow="Experimental methodology" title="Platform and protocol">
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 48 }}>
+      <Panel head="PLATFORM">
+        <Li>
+          <b>RTX A6000:</b> 48 GB, 84 SMs, 6 MB L2, PCIe 4.0 ×16 · CUDA 12.4, sm_86
+        </Li>
+        <Li>
+          <b>Host:</b> 2× Xeon Gold 6448Y (64 cores), 1007 GiB RAM, shared server
+        </Li>
+        <Li>
+          <b>Measured roofs:</b> 33.77 TFLOP/s FP32 FMA · 713 GB/s DRAM · 26.25 GB/s PCIe
+        </Li>
+        <Li>
+          <b>Counters:</b> RTX 4070 Ti, Nsight Compute 2026.1
+        </Li>
+      </Panel>
+      <Panel head="PROTOCOL">
+        <Li>Synthetic blobs (n 10k–1M, d 2–3072, k 10–100) and Letter, Acoustic, MNIST, CIFAR-10</Li>
+        <Li>30 iterations per run, as in Popcorn's evaluation; median of 3 interleaved repetitions (Popcorn: 10)</Li>
+        <Li>Budgets of 24 and 48 GB (21.6 / 43.2 GiB usable), enforced on every allocation</Li>
+        <Li>GPU idle (0% foreign load) before every reported run</Li>
+      </Panel>
+    </div>
+    <div style={{ fontSize: 28, color: muted, marginTop: 36, lineHeight: 1.5 }}>
+      Baselines: Popcorn (cuSPARSE, unmodified, CUDA 12.9) and its FlashKKM on the same GPU, inputs and budget · OpenMP
+      on 64 threads
+    </div>
+  </Frame>
+);
+
 const Fits: Page = () => (
   <Frame eyebrow="Results" title="What fits, and how fast (n = 100k, d = 50, 48 GB)">
     <div style={{ display: 'grid', gridTemplateColumns: '1040px 1fr', gap: 64 }}>
@@ -650,6 +688,74 @@ const Crossover: Page = () => (
   </Frame>
 );
 
+const Metric = ({
+  head,
+  value,
+  color,
+  children,
+}: {
+  head: string;
+  value: string;
+  color: string;
+  children: ReactNode;
+}) => (
+  <div style={{ background: panel, borderRadius: 'var(--osd-radius)', padding: '32px 36px', borderTop: `8px solid ${color}` }}>
+    <div style={{ fontSize: 26, color: muted, letterSpacing: '0.08em' }}>{head}</div>
+    <div style={{ fontSize: 76, fontWeight: 800, color, lineHeight: 1.1, marginTop: 16 }}>{value}</div>
+    <div style={{ fontSize: 28, lineHeight: 1.5, marginTop: 18 }}>{children}</div>
+  </div>
+);
+
+const Scaling: Page = () => (
+  <Frame eyebrow="Results · parallelization metrics" title="Speedup, scalability and load balance">
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 36 }}>
+      <Metric head="OPENMP CPU, n = 20k, d = 50" value="19.3×" color={c.resident}>
+        on 64 threads (243.5 → 12.6 ms). Efficiency 99% at 2 threads, 30% at 64, across two sockets.
+      </Metric>
+      <Metric head="GPU vs 64 CPU THREADS, DATASETS" value="3.0–9.5×" color={c.sym}>
+        per iteration for the best GPU strategy; <b>2.6–37×</b> end to end, as the CPU spends 14.5–87.2 s building K.
+      </Metric>
+      <Metric head="SKEWED CLUSTERS (ZIPF), n = 40k" value="≤ 1.00×" color={c.recompute}>
+        S time of S3 v3 relative to equal sizes: sorted columns leave no hot bin. In-memory slows by up to{' '}
+        <b>3.94×</b>.
+      </Metric>
+    </div>
+    <div style={{ fontSize: 28, color: muted, marginTop: 36, lineHeight: 1.5 }}>
+      Scalability in n: S3's memory grows as O(n(d + k)), so it runs 10⁶ points in 0.70 GiB, where stored K stops at
+      107k.
+    </div>
+  </Frame>
+);
+
+const Related = ({ name, what, ours }: { name: string; what: string; ours: string }) => (
+  <tr>
+    <td style={{ padding: '16px 24px 16px 0', borderBottom: `2px solid ${rule}`, fontSize: 28, fontWeight: 800, whiteSpace: 'nowrap', verticalAlign: 'top' }}>
+      {name}
+    </td>
+    <td style={{ padding: '16px 24px', borderBottom: `2px solid ${rule}`, fontSize: 27, color: muted, lineHeight: 1.4, verticalAlign: 'top' }}>
+      {what}
+    </td>
+    <td style={{ padding: '16px 0 16px 24px', borderBottom: `2px solid ${rule}`, fontSize: 27, lineHeight: 1.4, verticalAlign: 'top' }}>
+      {ours}
+    </td>
+  </tr>
+);
+
+const RelatedWork: Page = () => (
+  <Frame eyebrow="Related work" title="Where this sits">
+    <table style={{ borderCollapse: 'collapse', width: '100%', marginTop: -12 }}>
+      <tbody>
+        <Related name="Popcorn (2025)" what="Sparse linear algebra; full K resident on one GPU" ours="Our in-memory baseline; S3 matches its speed below d ≈ 55 in 1/500 of the memory" />
+        <Related name="FlashKKM (2026)" what="Recomputes K on tensor cores, TF32 / FP16" ours="S3 is exact FP32 on CUDA cores: 1.6× faster at d = 50; FlashKKM wins from d ≈ 100" />
+        <Related name="Bellavita et al. (2026)" what="Communication-avoiding Kernel K-means on many GPUs" ours="We stay on one GPU and map when storing, streaming or recomputing wins" />
+        <Related name="Baydoun et al. (2018)" what="Dense CPU/GPU Kernel K-means, scales poorly beyond k = 2" ours="Sorted columns handle any k (tested to 1024) without atomics" />
+        <Related name="Kruliš & Kratochvíl (2020)" what="Classical K-means on GPUs: O(nkd), no K" ours="Different bottleneck; informed our warp-per-point argmin" />
+        <Related name="Approximate methods" what="Sample K so that it fits, changing the answer" ours="We keep the algorithm exact and move where the data lives" />
+      </tbody>
+    </table>
+  </Frame>
+);
+
 const Challenge = ({ title, body }: { title: string; body: string }) => (
   <div style={{ background: panel, borderRadius: 'var(--osd-radius)', padding: '28px 32px' }}>
     <div style={{ fontSize: 31, fontWeight: 800, lineHeight: 1.3 }}>{title}</div>
@@ -677,7 +783,7 @@ const Changes: Page = () => (
         <b>Done beyond plan:</b> S1 and the strategy selector (both stretch goals)
       </Li>
       <Li>
-        <b>Measured, not assumed:</b> 16 TFLOP/s instead of 19.35, so the crossovers moved (57 → 55, 737 → ≈ 600)
+        <b>Measured, not assumed:</b> 16 TFLOP/s instead of 19.35, so the crossovers moved (S3 vs S2: 737 → ≈ 600)
       </Li>
       <Li>
         <b>Redesigned:</b> the proposal's atomic S3 kernel became sorted columns, in four steps
@@ -824,24 +930,7 @@ const BackupSkew: Page = () => (
   </Frame>
 );
 
-const BackupCpu: Page = () => (
-  <Frame eyebrow="Backup" title="OpenMP CPU version (reference and baseline)">
-    <Bullets size={32}>
-      <Li>
-        <Code>parallel for</Code> over rows: each thread owns its rows of S, no synchronisation
-      </Li>
-      <Li>
-        Triangular K build with <Code>schedule(dynamic, 16)</Code>; accumulation in double
-      </Li>
-      <Li>n = 20k, d = 50: 243.5 ms on 1 thread → 12.6 ms on 64 (19.3×), host load 5–9</Li>
-      <Li>Efficiency 99% at 2 threads, 30% at 64 (two sockets)</Li>
-      <Li>Best GPU strategy: 3.0–9.5× faster per iteration on the datasets</Li>
-      <Li>End to end 2.6–37×: the CPU spends 14.5–87.2 s building K</Li>
-    </Bullets>
-  </Frame>
-);
-
-// 講稿：正式 13 頁合計約 2600 字，以每分鐘 260 字計約 10 分鐘。
+// 講稿：正式 16 頁，英文詞與數字各算 2 音節，合計約 2100 音節，以每分鐘 260 音節計約 8 分鐘，留約 2 分鐘換頁緩衝。
 export const notes: (string | undefined)[] = [
   // 01 封面（約 20 秒）
   `大家好，我們是第 6 組。
@@ -867,7 +956,7 @@ S3，fused recompute：完全不存 K，每輪從原始資料重算，算完直�
 
   // 05 S2（約 55 秒）
   `S2 的重點是讓 PCIe 不要停。上三角切成 4096 見方的 tile，GPU 上有 3 個 buffer、各有一條 stream：一條在算的時候，另外兩條繼續傳下一塊。
-上面是 A6000 的 Nsight 時間軸：灰色傳輸幾乎完全連續，紅色 kernel 都藏在底下，99.5% 被蓋掉。下面只用 1 個 buffer，傳和算只能輪流，每輪慢 12%。
+上面是 A6000 的 Nsight 時間軸：灰色傳輸幾乎完全連續，紅色 kernel 都藏在底下，99.5% 被蓋掉。下面只用 1 個 buffer，傳和算只能輪流，S 的時間多了 6%。
 但即使重疊這麼好，它還是比 in-memory 慢 10 倍，因為 PCIe 只有 25 GB/s。它換到的是容量，不是速度。`,
 
   // 06 S3 演進（約 60 秒）
@@ -881,18 +970,29 @@ v2 換成 128×128 的 register tiling 加 double buffering；v3 調整 block �
 Nsight Compute 顯示 v2 的 L2 hit rate 只剩 49%，主要在等記憶體。原因是同時跑的 block 各拿不同資料，把 L2 擠爆了。v3 讓共用資料的 block 一起跑，hit rate 回到 97%，快 3.1 倍。
 在 A6000 上，S3 是 compute-bound，跑到 16 TFLOP/s，約峰值一半；下一步是用 cp.async 改善 latency hiding。`,
 
-  // 08 結果：容量與速度（約 45 秒）
+  // 08 實驗平台（約 35 秒）
+  `實驗平台是學校共用伺服器上的一張 RTX A6000，48 GB、PCIe 4.0。我們自己量到的上限是 FP32 33.8 TFLOP/s、記憶體 713 GB/s、PCIe 26 GB/s。效能計數器另外在 4070 Ti 上量。
+每個 run 跑 30 輪，跟 Popcorn 的評估一樣；每組設定重複 3 次取中位數。記憶體預算 24 和 48 GB 由程式強制，每個 run 開始前 GPU 都是閒置的。`,
+
+  // 09 結果：容量與速度（約 45 秒）
   `看結果：n=10 萬、d=50。In-memory 和 Popcorn 都要 37 GiB；S2 只用 0.2 GiB GPU，但慢 10 倍。
 S3 只要 0.074 GiB，每輪 60.7 ms，跟 Popcorn 只差 2% 左右，記憶體卻是五百分之一。
 而且 n 沒有上限：一百萬個點只用 0.7 GiB。在 d=50 時，也比 Popcorn 用 tensor core 重算的 FlashKKM 快 1.6 倍。`,
 
-  // 09 交叉點（約 45 秒）
+  // 10 交叉點（約 45 秒）
   `S3 什麼時候不划算？關鍵是維度 d，因為重算成本跟 d 成正比。
 縱軸是 S3 時間除以其他方法，低於 1 就是 S3 比較快。橘線是跟最快的存 K 方法比，在 d 約 55 穿過 1；紅線是跟 S2 比，在約 600。
 proposal 預測的是 57 和 737，差別來自實測運算速度 16 而非假設的 19.35 TFLOP/s。
 真實資料也符合：Letter、Acoustic 是 S3 最快；MNIST、CIFAR-10 存 K 較快。`,
 
-  // 10 困難（約 50 秒）
+  // 11 平行化指標（約 40 秒）
+  `平行化的指標：CPU 版用 OpenMP，64 執行緒加速 19.3 倍，效率從 2 執行緒的 99% 降到 64 執行緒的 30%，因為跨了兩顆 CPU。在真實資料上，最快的 GPU 方法每輪比 64 執行緒快 3 到 9.5 倍，端到端快 2.6 到 37 倍，因為 CPU 光建 K 就要十幾到八十幾秒。
+負載平衡：cluster 大小很不平均時，in-memory 因為 atomic 搶同一個 bin 最多慢 3.9 倍；S3 排序後沒有熱點，完全不受影響。`,
+
+  // 12 相關研究（約 35 秒）
+  `相關研究：Popcorn 是我們的起點，K 整個放在 GPU 上。FlashKKM 跟 S3 一樣重算 K，但用 tensor core 和低精度；d=50 時我們快 1.6 倍，d 大於 100 左右換它快。Bellavita 他們用多張 GPU 解決記憶體問題，我們專注在單張卡。另外近似方法會抽樣 K、改變結果，我們維持精確解。`,
+
+  // 13 困難（約 50 秒）
   `遇到的困難挑幾個講。
 第一版 S3 卡在 atomic，我們用排序把衝突整個消掉。
 高維度的效能懸崖，最後是靠 counter 才找到是 L2。
@@ -900,21 +1000,20 @@ proposal 預測的是 57 和 737，差別來自實測運算速度 16 而非假�
 共用機器很吵，有一次 150 個 run 丟掉 137 個，所以每個 run 都記錄前後的 GPU 負載。
 另外 S2 曾經一次 pin 了 293 GiB 主機記憶體，現在會先檢查。`,
 
-  // 11 跟 proposal 的差異（約 35 秒）
+  // 14 跟 proposal 的差異（約 35 秒）
   `跟 proposal 比：S1 和 selector 原本是 stretch goal，都完成了；運算速度改用實測值，交叉點跟著移動；S3 從 atomic 版換成排序版；另外把 Popcorn 和 FlashKKM 跑起來當 baseline；Letter 的維度更正為 16；sliding-window baseline 沒做，改由 FlashKKM 涵蓋。`,
 
-  // 12 分工（約 20 秒）
+  // 15 分工（約 20 秒）
   `分工：賴邑城負責 S3、profiling 和報告；周廷威負責共用框架、CPU 版、in-memory、S1、S2，以及 Nsight 分析；張程翔負責實驗流程、cost model、selector 和 baseline。`,
 
-  // 13 結論（約 30 秒）
+  // 16 結論（約 30 秒）
   `總結三點：第一，d 小於 55 左右就該用 S3 重算 K，一樣快，記憶體只要五百分之一。第二，存 K 會限制 n，S2 放主機記憶體要多付 10 倍時間。第三，真正困難的是依 label 的累加，不是運算。
 謝謝大家，歡迎提問。`,
 
-  // 14–17 備用頁（Q&A 用）
+  // 17–19 備用頁（Q&A 用）
   `備用：真實資料集的完整時間。† 代表在 24 GB 預算下放不下。所有方法的 label 跟 double 精度參考版的一致率都在 99.4% 以上。`,
   `備用：cost model 只用 n=40k 的 d sweep 校正，再拿其他 n 的 39 組設定測試。只在我們的方法裡選：37 組選對，平均多花 0.5%；加入 Popcorn：26 組選對，平均也只多 2.5%，選錯的多半是幾乎打平。`,
   `備用：cluster 大小很不平均時，in-memory 和 S1 因為 atomic 搶同一個 bin，最多慢 3.9 倍；S3 v3 每個 block 都掃完所有 column，幾乎不受影響。`,
-  `備用：OpenMP CPU 版本，n=20k 時 64 執行緒加速 19.3 倍；在真實資料集上，最快的 GPU 方法每輪快 3 到 9.5 倍。`,
 ];
 
 export const meta: SlideMeta = {
@@ -930,8 +1029,11 @@ export default [
   Streaming,
   Recompute,
   Profiling,
+  Setup,
   Fits,
   Crossover,
+  Scaling,
+  RelatedWork,
   Challenges,
   Changes,
   Contributions,
@@ -939,5 +1041,4 @@ export default [
   BackupDatasets,
   BackupSelector,
   BackupSkew,
-  BackupCpu,
 ] satisfies Page[];
