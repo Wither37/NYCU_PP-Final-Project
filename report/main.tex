@@ -231,8 +231,8 @@ GPU has a single host-to-device copy engine, so the copies serialise anyway;
 three buffers keep the next copy queued despite kernel jitter, which keeps the
 link busy. The caller's stream forks into the three streams through an event
 and joins them again with one event per stream. Setup builds each tile on the
-GPU and copies it back down the same ring, so building one tile overlaps
-copying the previous one.
+GPU and copies it to the pinned triangle through the same ring, so building
+one tile overlaps copying the previous one out.
 
 \subsection{S3: fused recomputation}
 \label{sec:s3}
@@ -345,7 +345,7 @@ at a time, as the course requires.
 
 \textbf{Correctness under reordering.} Different summation orders give
 different fp32 results. We test every strategy against the double-precision
-reference with stated tolerances (5185 checks, covering empty clusters,
+reference with stated tolerances (5214 checks, covering empty clusters,
 ragged tiles, $d \bmod 4 \ne 0$ and $k$ up to 1024) and ran
 \texttt{compute-sanitizer} memcheck, racecheck, synccheck and initcheck on
 S3: 32 of 32 runs clean.
