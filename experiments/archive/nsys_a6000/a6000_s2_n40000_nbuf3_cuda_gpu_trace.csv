@@ -1,0 +1,950 @@
+Start (ns),Duration (ns),CorrId,GrdX,GrdY,GrdZ,BlkX,BlkY,BlkZ,Reg/Trd,StcSMem (MB),DymSMem (MB),Bytes (MB),Throughput (MB/s),SrcMemKd,DstMemKd,Device,Ctx,GreenCtx,Strm,Name
+2837070590,1223227,126,,,,,,,,,,8.000,6536.000,Pageable,Device,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Host-to-Device]
+2838326233,8096,127,,,,,,,,,,0.160,19762.720,Pageable,Device,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Host-to-Device]
+2839507764,16800,128,157,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::diag_kernel(const float *, long, int, float *)"
+4135600317,213247,152,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4135796445,222719,155,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4135821852,2630678,154,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4136002108,220031,158,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4138454418,2624438,157,,,,,,,,,,67.109,25568.477,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4138455634,217151,161,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4141081544,2625078,160,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4141089512,216191,164,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4143709438,2625493,163,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4143718558,218335,167,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4146337523,2624022,166,,,,,,,,,,67.109,25568.477,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4146343635,218175,170,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4148963497,2627350,169,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4148964905,216895,173,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4151593471,2625461,172,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4151601855,217343,176,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4154220852,2625782,175,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4154225332,173952,179,49,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4156849546,2626582,178,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4156856010,214783,182,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4159478848,2012408,181,,,,,,,,,,51.380,25484.591,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4159488128,217887,185,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4161494008,2626518,184,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4161500824,218719,188,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4164123406,2625301,187,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4164130446,218687,191,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4166750819,2625046,190,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4166752931,216767,194,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4169377785,2623062,193,,,,,,,,,,67.109,25568.477,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4169381561,217663,197,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4172002799,2625013,196,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4172009071,218079,200,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4174629732,2626646,199,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4174631588,216864,203,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4177258298,2626646,202,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4177262170,174719,206,49,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4179886864,2625013,205,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4179888688,214847,209,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4182513797,2012089,208,,,,,,,,,,51.380,25484.591,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4182518341,217536,212,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4184527774,2623157,211,,,,,,,,,,67.109,25568.477,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4184530462,218047,215,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4187152851,2625910,214,,,,,,,,,,67.109,25501.368,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4187159091,216031,218,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4189780681,2624598,217,,,,,,,,,,67.109,25568.477,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4189788073,218271,221,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4192407967,2622101,220,,,,,,,,,,67.109,25568.477,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4192414239,217183,224,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4195031956,2623926,223,,,,,,,,,,67.109,25568.477,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4195037716,217568,227,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4197658538,2620054,226,,,,,,,,,,67.109,25568.477,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4197666634,172191,230,49,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4200280512,2617110,229,,,,,,,,,,67.109,25635.586,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4200286752,214335,233,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4202899510,2008152,232,,,,,,,,,,51.380,25535.971,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4202902070,217183,236,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4204909582,2616405,235,,,,,,,,,,67.109,25635.586,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4204913550,218239,239,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4207528707,2614134,238,,,,,,,,,,67.109,25635.586,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4207535587,215808,242,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4210144729,2616182,241,,,,,,,,,,67.109,25635.586,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4210147065,217407,245,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4212764015,2615190,244,,,,,,,,,,67.109,25635.586,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4212771311,218303,248,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4215381093,2612085,247,,,,,,,,,,67.109,25635.586,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4215385573,171743,251,49,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4217995098,2611670,250,,,,,,,,,,67.109,25635.586,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4217995578,213056,254,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4220608656,1999704,253,,,,,,,,,,51.380,25690.112,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4220614064,217791,257,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4222611176,2607222,256,,,,,,,,,,67.109,25702.695,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4222619048,216799,260,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4225220286,2607926,259,,,,,,,,,,67.109,25702.695,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4225222974,217535,263,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4227830228,2607990,262,,,,,,,,,,67.109,25702.695,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4227833908,217759,266,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4230440138,2603861,265,,,,,,,,,,67.109,25769.804,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4230444458,170943,269,49,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4233046015,2605206,268,,,,,,,,,,67.109,25702.695,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4233049535,214784,272,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4235653109,1993112,271,,,,,,,,,,51.380,25741.492,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4235659861,217951,275,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4237648141,2600566,274,,,,,,,,,,67.109,25769.804,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4237653357,215872,278,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4240250627,2601174,277,,,,,,,,,,67.109,25769.804,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4240255363,216319,281,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4242853689,2596406,280,,,,,,,,,,67.109,25836.913,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4242857849,173855,284,49,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4245452079,2595510,283,,,,,,,,,,67.109,25836.913,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4245457231,214079,287,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4248050309,1990264,286,,,,,,,,,,51.380,25792.872,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4248057189,216991,290,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4250042493,2595510,289,,,,,,,,,,67.109,25836.913,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4250050525,217791,293,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4252640499,2588085,292,,,,,,,,,,67.109,25904.022,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4252647731,171871,296,49,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4255230472,2592470,295,,,,,,,,,,67.109,25836.913,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4255234376,213216,299,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4257825630,1984761,298,,,,,,,,,,51.380,25844.253,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4257835518,216351,302,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4259812311,2584245,301,,,,,,,,,,67.109,25904.022,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4259818838,170848,305,49,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4262398476,2585430,304,,,,,,,,,,67.109,25904.022,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4262400204,212992,308,64,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4264986434,1947609,307,,,,,,,,,,51.380,26358.055,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4264993026,175968,311,49,64,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4266935963,2543062,310,,,,,,,,,,67.109,26373.784,Device,Pinned,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Device-to-Host]
+4266940667,128511,314,49,49,1,256,1,1,64,0.008,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+4269480945,1947000,313,,,,,,,,,,51.380,26358.055,Device,Pinned,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Device-to-Host]
+4271429865,1491130,316,,,,,,,,,,39.338,26356.449,Device,Pinned,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Device-to-Host]
+4273031491,2208,323,,,,,,,,,,1.600,724636.800,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4273057731,2842068,328,,,,,,,,,,67.109,23555.211,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4275911287,158816,329,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4275912087,2954133,331,,,,,,,,,,67.109,22682.796,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4278870060,153119,332,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4279031179,146752,334,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4279036843,2559382,336,,,,,,,,,,67.109,26172.457,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4281598977,2590902,341,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4281601153,154208,337,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4281759168,142784,339,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4284192471,2577142,346,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4284194391,155615,342,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4284352406,146368,344,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4286772237,2612150,351,,,,,,,,,,67.109,25635.586,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4286774285,154015,347,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4286932172,144928,349,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4289386851,2584469,356,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4289387971,154367,352,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4289546402,144863,354,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4291975064,2596534,361,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4291976536,154144,357,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4292133944,142975,359,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4294574222,2581110,366,,,,,,,,,,67.109,25971.130,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4294575982,158016,362,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4294737710,144031,364,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4297158116,1988536,371,,,,,,,,,,51.380,25792.872,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4297158948,156640,367,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4297319524,142559,369,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4299149404,2587894,376,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4299150332,119520,372,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4299272732,99455,374,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4301739986,2563862,379,,,,,,,,,,67.109,26172.457,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4301740754,156672,377,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4304306408,2594678,384,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4304308072,154208,380,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4304466055,145696,382,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4306903678,2584342,389,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4306905598,155359,385,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4307063677,166368,387,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4309490644,2585302,394,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4309492436,153887,390,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4309650003,141408,392,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4312078698,2580950,399,,,,,,,,,,67.109,25971.130,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4312080682,154463,395,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4312238057,141279,397,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4314662240,2582037,404,,,,,,,,,,67.109,25971.130,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4314663424,154751,400,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4314821247,162719,402,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4317246869,2578038,409,,,,,,,,,,67.109,25971.130,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4317249077,155488,405,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4317408245,141407,407,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4319827595,2025496,414,,,,,,,,,,51.380,25330.450,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4319828715,156768,410,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4319990411,140991,412,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4321855683,2604790,419,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4321857443,119648,415,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4321983779,99167,417,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4324463225,2570422,422,,,,,,,,,,67.109,26105.348,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4324464121,155424,420,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4327036271,2597174,427,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4327038063,155103,423,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4327196398,146560,425,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4329635973,2605206,432,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4329636901,153727,428,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4329794148,142336,430,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4332243803,2595445,437,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4332245915,155167,433,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4332403962,141855,435,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4334841872,2577142,442,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4334843856,154848,438,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4335002672,145279,440,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4337421606,2574646,447,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4337422534,157568,443,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4337584550,160639,445,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4339999132,1990744,452,,,,,,,,,,51.380,25792.872,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4339999996,157472,448,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4340162556,138335,450,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4341992756,2575830,457,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4341994260,119680,453,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4342118644,95680,455,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4344571178,2567926,460,,,,,,,,,,67.109,26105.348,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4344572618,155616,458,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4347141664,2608342,465,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4347142784,153856,461,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4347301472,142271,463,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4349752630,2592022,470,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4349753622,154527,466,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4349912213,146944,468,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4352347276,2585622,475,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4352348748,154879,471,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4352506027,162304,473,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4354935490,2601077,480,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4354937602,155679,476,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4355097889,144511,478,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4357539159,2002585,485,,,,,,,,,,51.380,25638.732,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4357541399,156608,481,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4357701495,142527,483,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4359544400,2582294,490,,,,,,,,,,67.109,25971.130,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4359546320,119551,486,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4359671279,99616,488,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4362129317,2581558,493,,,,,,,,,,67.109,25971.130,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4362130341,153888,491,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4364713371,2592822,498,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4364715355,154784,494,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4364872475,166943,496,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4367308785,2578262,503,,,,,,,,,,67.109,25971.130,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4367312017,154816,499,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4367470737,143711,501,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4369889671,2589558,508,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4369891655,154527,504,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4370048902,147328,506,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4372481853,2000600,513,,,,,,,,,,51.380,25638.732,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4372484061,156863,509,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4372644796,146336,511,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4374485077,2585558,518,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4374486101,119648,514,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4374610645,99231,516,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4377073419,2558134,521,,,,,,,,,,67.109,26172.457,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4377074539,154655,519,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4379634145,2573910,526,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4379635681,155455,522,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4379795232,143392,524,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4382210679,2585078,531,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4382213879,155103,527,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4382373302,146656,529,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4384798317,1967928,536,,,,,,,,,,51.380,26101.154,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4384799437,157183,532,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4384958956,141599,534,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4386768869,2575510,541,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4386772197,119295,537,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4386894020,99392,539,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4389347259,2550262,544,,,,,,,,,,67.109,26306.675,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4389349403,155135,542,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4391900177,2567318,549,,,,,,,,,,67.109,26105.348,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4391901105,158559,545,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4392062800,146304,547,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4394470151,1961496,554,,,,,,,,,,51.380,26152.534,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4394471175,157119,550,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4394632294,163871,552,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4396434303,2553174,559,,,,,,,,,,67.109,26239.566,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4396436447,119776,555,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4396559391,100671,557,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4398989877,2541846,562,,,,,,,,,,67.109,26373.784,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4398991829,158463,560,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4401534155,1947128,567,,,,,,,,,,51.380,26358.055,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4401535755,152703,563,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4401692842,143136,565,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4403483747,2538326,572,,,,,,,,,,67.109,26373.784,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4403485411,118496,568,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4403608643,98880,570,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4406024729,1924025,575,,,,,,,,,,51.380,26666.336,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4406025657,153472,573,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4407951282,1469338,580,,,,,,,,,,39.338,26749.829,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4407953170,118399,576,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4408075953,98784,578,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4409424428,64896,581,392,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4409494316,768,590,,,,,,,,,,0.000,52.083,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4409496332,448,591,,,,,,,,,,0.000,178.571,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4409498028,416,592,,,,,,,,,,0.000,19.231,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4409499788,416,593,,,,,,,,,,0.000,19.231,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4409501420,416,594,,,,,,,,,,0.000,9.615,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4409590475,7392,595,157,1,1,256,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::cluster_stats_kernel(const float *, const int *, long, int, int *, double *)"
+4409606827,1792,597,1,1,1,1024,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::finalize_kernel(const int *, const double *, int, double *, double *, int *)"
+4409624203,90976,599,5000,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::argmin_kernel(const float *, const float *, const int *, int *, const double *, const double *, long, int, double *, unsigned long long *)"
+4409722507,1664,601,,,,,,,,,,0.000,4.808,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4409733803,1216,602,,,,,,,,,,0.000,6.579,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4409741835,1216,603,,,,,,,,,,0.000,3.289,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4409766283,1824,607,,,,,,,,,,1.600,877192.000,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4409775915,2605750,612,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4412384321,2600469,615,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4412385281,190687,613,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4414987478,2664406,620,,,,,,,,,,67.109,25165.824,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4414988918,189504,616,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4415181174,139359,618,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4417654476,2678741,625,,,,,,,,,,67.109,25031.606,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4417656332,182079,621,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4417843115,137984,623,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4420336097,2634102,630,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4420337505,185120,626,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4420525249,140223,628,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4422972759,2650966,635,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4422973815,182207,631,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4423159286,139232,633,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4425626413,2639829,640,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4425628429,188511,636,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4425818924,138911,638,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4428268898,2637846,645,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4428269666,183808,641,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4428455586,142847,643,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4430909272,2628790,650,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4430910488,183551,646,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4431097399,140832,648,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4433540718,2033848,655,,,,,,,,,,51.380,25227.690,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4433542702,181791,651,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4433727149,138015,653,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4435576998,2673685,660,,,,,,,,,,67.109,25098.715,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4435578598,140223,656,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4435721125,96320,658,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4438253243,2593174,663,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4438254971,189567,661,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4440848977,2626102,668,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4440850705,182047,664,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4441036208,138272,666,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4443477735,2640405,673,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4443478695,185311,669,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4443666246,136223,671,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4446120572,2654774,678,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4446121660,181984,674,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4446307004,138943,676,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4448777938,2625622,683,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4448778930,188383,679,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4448971633,140992,681,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4451405992,2648565,688,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4451406952,183807,684,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4451593095,161087,686,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4454057117,2656470,693,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4454059229,183231,689,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4454245820,139744,691,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4456716179,2036600,698,,,,,,,,,,51.380,25227.690,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4456717139,181919,694,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4456901586,141599,696,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4458755243,2677621,703,,,,,,,,,,67.109,25031.606,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4458756139,139999,699,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4458898346,97408,701,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4461435296,2594358,706,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4461437184,181856,704,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4464032342,2632374,711,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4464033398,185631,707,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4464222517,139584,709,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4466667308,2646837,716,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4466668172,181759,712,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4466852459,138912,714,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4469316833,2642902,721,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4469317921,188416,717,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4469509185,141599,719,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4471962423,2637206,726,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4471963415,184127,722,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4472150582,136736,724,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4474602061,2625173,731,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4474603501,183199,727,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4474789100,137119,729,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4477229794,2030904,736,,,,,,,,,,51.380,25279.070,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4477231330,181952,732,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4477416898,141151,734,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4479263130,2631542,741,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4479264730,140096,737,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4479406842,95231,739,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4481897360,2637462,744,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4481898256,185503,742,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4484537254,2652341,749,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4484538950,182015,745,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4484725861,143167,747,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4487192027,2648374,754,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4487193723,188160,750,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4487386299,140607,752,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4489843057,2633718,759,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4489844113,183711,755,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4490031376,159296,757,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4492479239,2628917,764,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4492481095,183167,760,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4492667206,156095,762,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4495110556,2055384,769,,,,,,,,,,51.380,24970.789,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4495112668,181920,765,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4495297820,141119,767,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4497168468,2620022,774,,,,,,,,,,67.109,25568.477,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4497170068,139968,770,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4497315060,97247,772,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4499791306,2609014,777,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4499793098,182175,775,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4502402784,2643989,782,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4502403840,188383,778,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4502595135,141407,780,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4505049205,2633462,787,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4505050197,183872,783,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4505237685,139999,785,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4507685643,2663958,792,,,,,,,,,,67.109,25165.824,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4507686507,183135,788,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4507873162,140224,790,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4510352289,2036024,797,,,,,,,,,,51.380,25227.690,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4510353953,182207,793,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4510538400,139647,795,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4512390841,2606933,802,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4512391545,140031,798,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4512534296,97216,800,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4515000462,2606614,805,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4515001230,188192,803,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4517609540,2612470,810,,,,,,,,,,67.109,25635.586,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4517611172,183935,806,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4517798211,140448,808,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4520224762,2607254,815,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4520225498,183871,811,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4520411929,140352,813,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4522834640,2003480,820,,,,,,,,,,51.380,25638.732,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4522835472,182399,816,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4523021903,143263,818,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4524840584,2584630,825,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4524842248,139903,821,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4524985959,98912,823,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4527427966,2573110,828,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4527429630,183903,826,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4530003508,2593461,833,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4530005300,183359,829,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4530192979,140863,831,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4532599433,1990489,838,,,,,,,,,,51.380,25792.872,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4532600905,181952,834,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4532785929,138815,836,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4534592610,2575733,843,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4534593442,140223,839,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4534736737,97248,841,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4537170775,2563446,846,,,,,,,,,,67.109,26172.457,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4537172695,183392,844,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4539736685,1974585,851,,,,,,,,,,51.380,25998.393,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4539738573,181952,847,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4539923181,139199,849,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4541713734,2574486,856,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4541715622,140095,852,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4541858789,95808,854,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4544290652,1932344,859,,,,,,,,,,51.380,26563.576,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4544292316,182271,857,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4546229044,1489018,864,,,,,,,,,,39.338,26395.787,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4546232340,139967,860,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4546374995,97632,862,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4547720462,84928,865,392,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4547810446,416,874,,,,,,,,,,0.000,96.154,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4547812110,448,875,,,,,,,,,,0.000,178.571,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4547813966,416,876,,,,,,,,,,0.000,19.231,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4547815662,416,877,,,,,,,,,,0.000,19.231,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4547817326,416,878,,,,,,,,,,0.000,9.615,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4547819374,10784,879,157,1,1,256,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::cluster_stats_kernel(const float *, const int *, long, int, int *, double *)"
+4547830830,1824,881,1,1,1,1024,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::finalize_kernel(const int *, const double *, int, double *, double *, int *)"
+4547833422,91071,883,5000,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::argmin_kernel(const float *, const float *, const int *, int *, const double *, const double *, long, int, double *, unsigned long long *)"
+4547926861,1728,885,,,,,,,,,,0.000,4.630,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4547972301,1216,886,,,,,,,,,,0.000,6.579,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4547982893,1184,887,,,,,,,,,,0.000,3.378,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4548025837,1792,891,,,,,,,,,,1.600,892856.000,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4548040877,2603094,896,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4550646659,2597301,899,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4550647459,188127,897,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4553246392,2638742,904,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4553247448,185632,900,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4553436280,141087,902,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4555887822,2654710,909,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4555889390,181183,905,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4556073933,142848,907,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4558545092,2658037,914,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4558547044,183711,910,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4558732963,142239,912,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4561205785,2638230,919,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4561207769,180384,915,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4561392121,139167,917,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4563846703,2629206,924,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4563848719,184927,920,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4564037838,140480,922,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4566478341,2630837,929,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4566479749,178943,925,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4566661540,140863,927,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4569111706,2650422,934,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4569112698,182112,930,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4569299546,139775,932,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4571764560,2031320,939,,,,,,,,,,51.380,25279.070,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4571766672,180671,935,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4571951055,144736,937,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4573798344,2641206,944,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4573799944,138303,940,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4573943943,98144,942,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4576442206,2598165,947,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4576443006,185663,945,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4579042835,2654294,952,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4579044723,181312,948,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4579228659,142399,950,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4581699593,2641878,957,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4581700553,183391,953,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4581886760,142688,955,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4584344095,2632565,962,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4584344959,180543,958,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4584530462,139871,960,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4586979348,2674614,967,,,,,,,,,,67.109,25031.606,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4586981044,184767,963,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4587169107,139584,965,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4589656458,2630773,972,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4589657354,179103,968,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4589839785,142271,970,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4592289823,2627350,977,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4592290687,182336,973,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4592476447,140543,975,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4594919605,2060312,982,,,,,,,,,,51.380,24919.409,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4594921461,180767,978,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4595104980,140512,980,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4596982541,2621526,987,,,,,,,,,,67.109,25568.477,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4596984173,138207,983,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4597125516,97536,985,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4599606499,2598678,990,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4599608483,181375,988,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4602207769,2665429,995,,,,,,,,,,67.109,25165.824,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4602209433,183647,991,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4602396472,135647,993,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4604875790,2631318,1000,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4604876494,181631,996,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4605061357,141344,998,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4607509732,2646325,1005,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4607511364,186559,1001,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4607700227,159647,1003,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4610158649,2648822,1010,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4610160281,180736,1006,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4610343801,141503,1008,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4612809903,2633430,1015,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4612811311,183935,1011,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4612997710,140544,1013,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4615446021,2027864,1020,,,,,,,,,,51.380,25330.450,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4615447717,182175,1016,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4615634500,141695,1018,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4617476349,2627957,1025,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4617478013,139007,1021,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4617620092,96896,1023,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4620106738,2599254,1028,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4620108370,184736,1026,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4622708488,2643094,1033,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4622710184,181599,1029,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4622896551,157696,1031,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4625354078,2638453,1038,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4625355678,186431,1034,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4625547197,137696,1036,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4627994963,2637014,1043,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4627996563,180320,1039,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4628180243,141087,1041,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4630634601,2663574,1048,,,,,,,,,,67.109,25165.824,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4630635657,183551,1044,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4630823048,160672,1046,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4633300863,2062520,1053,,,,,,,,,,51.380,24868.028,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4633301855,181919,1049,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4633486558,140127,1051,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4635365975,2620053,1058,,,,,,,,,,67.109,25568.477,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4635367351,139455,1054,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4635509494,94240,1056,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4637988556,2609302,1061,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4637990252,181440,1059,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4640600546,2648214,1066,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4640602114,186079,1062,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4640792865,144064,1064,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4643251352,2637557,1071,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4643252184,180319,1067,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4643434679,143007,1069,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4645891341,2628406,1076,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4645893005,183744,1072,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4646080141,140895,1074,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4648522275,2032632,1081,,,,,,,,,,51.380,25227.690,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4648523939,181983,1077,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4648709090,139712,1079,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4650557371,2616182,1086,,,,,,,,,,67.109,25635.586,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4650558971,139135,1082,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4650700378,98656,1084,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4653176241,2603382,1089,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4653177809,186879,1087,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4655782279,2606837,1094,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4655783943,180511,1090,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4655968454,142111,1092,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4658391548,2602102,1099,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4658392956,183712,1095,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4658578972,143615,1097,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4660996210,2004088,1104,,,,,,,,,,51.380,25587.352,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4660997266,182143,1100,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4661182577,144768,1102,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4663002922,2587414,1109,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4663003786,139360,1105,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4663146954,100959,1107,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4665593024,2574614,1112,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4665594656,180799,1110,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4668170358,2588214,1117,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4668172246,183487,1113,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4668359925,140032,1115,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4670761164,2005144,1122,,,,,,,,,,51.380,25587.352,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4670762028,181855,1118,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4670947979,139136,1120,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4672768868,2591286,1127,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4672770532,139359,1123,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4672912739,99488,1125,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4675362842,2576790,1130,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4675363834,183679,1128,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4677942320,1968472,1135,,,,,,,,,,51.380,26101.154,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4677943280,182175,1131,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4678128687,143327,1133,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4679913224,2560438,1140,,,,,,,,,,67.109,26172.457,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4679914792,139295,1136,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4680056423,97504,1138,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4682476158,1933528,1143,,,,,,,,,,51.380,26563.576,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4682477182,182527,1141,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4684412182,1460379,1148,,,,,,,,,,39.338,26907.181,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4684413174,139200,1144,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4684555702,97727,1146,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4685874929,84351,1149,392,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4685964336,448,1158,,,,,,,,,,0.000,89.286,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4685966064,448,1159,,,,,,,,,,0.000,178.571,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4685967760,416,1160,,,,,,,,,,0.000,19.231,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4685969456,416,1161,,,,,,,,,,0.000,19.231,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4685971120,416,1162,,,,,,,,,,0.000,9.615,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4685973168,9824,1163,157,1,1,256,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::cluster_stats_kernel(const float *, const int *, long, int, int *, double *)"
+4685983664,1792,1165,1,1,1,1024,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::finalize_kernel(const int *, const double *, int, double *, double *, int *)"
+4685986096,91744,1167,5000,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::argmin_kernel(const float *, const float *, const int *, int *, const double *, const double *, long, int, double *, unsigned long long *)"
+4686081328,1696,1169,,,,,,,,,,0.000,4.717,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4686098416,1184,1170,,,,,,,,,,0.000,6.757,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4686107696,1248,1171,,,,,,,,,,0.000,3.205,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4686133552,1792,1175,,,,,,,,,,1.600,892856.000,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4686142480,2601429,1180,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4688746597,2610678,1183,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4688748197,189536,1181,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4691359931,2629494,1188,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4691360923,186719,1184,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4691551418,139712,1186,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4693991857,2642293,1193,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4693994001,182207,1189,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4694178448,136640,1191,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4696636934,2627606,1198,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4696637766,184608,1194,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4696824998,139167,1196,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4699267228,2656054,1203,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4699269180,181791,1199,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4699453339,138976,1201,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4701925874,2652949,1208,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4701927058,185823,1204,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4702116113,140639,1206,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4704581287,2632950,1213,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4704582279,180384,1209,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4704765479,136895,1211,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4707216669,2644758,1218,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4707218781,183615,1214,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4707406812,140320,1216,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4709863891,2039608,1223,,,,,,,,,,51.380,25176.310,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4709865875,182399,1219,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4710050514,139071,1221,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4711905931,2639189,1228,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4711907307,139391,1224,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4712048970,96800,1226,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4714547680,2613558,1231,,,,,,,,,,67.109,25635.586,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4714549600,186656,1229,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4717163734,2644822,1236,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4717165334,182687,1232,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4717350645,138144,1234,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4719811020,2629525,1241,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4719812460,184767,1237,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4719999627,139583,1239,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4722443105,2640246,1246,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4722444001,181600,1242,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4722629185,139775,1244,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4725085911,2628310,1251,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4725086935,185791,1247,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4725274742,139776,1249,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4727716685,2638517,1256,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4727718797,180511,1252,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4727902860,159967,1254,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4730357890,2645942,1261,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4730359362,183456,1257,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4730545602,140479,1259,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4733006680,2031608,1266,,,,,,,,,,51.380,25279.070,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4733008568,181791,1262,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4733192983,141760,1264,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4735040848,2648374,1271,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4735041776,139359,1267,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4735185423,96064,1269,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4737691686,2616405,1274,,,,,,,,,,67.109,25635.586,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4737693350,182687,1272,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4740310811,2632214,1279,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4740312411,184992,1275,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4740499675,137759,1277,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4742945457,2640214,1284,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4742946865,181887,1280,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4743131152,140000,1282,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4745588135,2661429,1289,,,,,,,,,,67.109,25165.824,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4745589799,185951,1285,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4745778918,138335,1287,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4748252220,2638582,1294,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4748253212,180255,1290,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4748436379,140000,1292,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4750893458,2633045,1299,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4750895026,183679,1295,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4751080753,137152,1297,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4753529191,2035864,1304,,,,,,,,,,51.380,25227.690,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4753530919,181888,1300,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4753716007,140415,1302,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4755567743,2610358,1309,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4755569439,139200,1305,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4755710847,96544,1307,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4758180533,2602710,1312,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4758182133,184896,1310,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4760785899,2681142,1317,,,,,,,,,,67.109,24964.497,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4760788139,181823,1313,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4760973642,141632,1315,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4763469729,2642133,1322,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4763471232,186464,1318,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4763661856,141151,1320,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4766114326,2653878,1327,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4766115926,180479,1323,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4766298581,140928,1325,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4768770860,2660117,1332,,,,,,,,,,67.109,25165.824,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4768771628,183583,1328,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4768957579,137631,1330,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4771434081,2057144,1337,,,,,,,,,,51.380,24970.789,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4771435041,182080,1333,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4771620129,143263,1335,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4773493689,2627478,1342,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4773494649,139200,1338,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4773639737,97983,1340,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4776123791,2602166,1345,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4776124655,182431,1343,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4778728453,2623285,1350,,,,,,,,,,67.109,25568.477,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4778730085,186015,1346,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4778918404,141023,1348,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4781354394,2643734,1355,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4781355514,180416,1351,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4781539002,139455,1353,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4784000560,2687062,1360,,,,,,,,,,67.109,24964.497,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4784002384,183615,1356,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4784188239,139712,1358,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4786690021,2040952,1365,,,,,,,,,,51.380,25124.930,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4786691717,182368,1361,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4786877285,142623,1363,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4788733437,2608278,1370,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4788735101,139712,1366,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4788878429,95712,1368,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4791344179,2596374,1373,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4791346067,186464,1371,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4793943017,2645590,1378,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4793944809,180351,1374,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4794128040,144128,1376,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4796591295,2612309,1383,,,,,,,,,,67.109,25635.586,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4796592191,183967,1379,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4796779614,142687,1381,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4799206164,2022297,1388,,,,,,,,,,51.380,25381.831,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4799206932,182400,1384,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4799391956,141215,1386,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4801230925,2612917,1393,,,,,,,,,,67.109,25635.586,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4801231949,139327,1389,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4801373740,97536,1391,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4803846658,2589654,1396,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4803847426,180256,1394,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4806438936,2593462,1401,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4806440600,184031,1397,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4806628375,159488,1399,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4809035086,1996920,1406,,,,,,,,,,51.380,25690.112,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4809037166,182271,1402,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4809222733,142560,1404,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4811034470,2575798,1411,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4811035590,139392,1407,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4811177158,98815,1409,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4813612700,2568054,1414,,,,,,,,,,67.109,26105.348,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4813614620,183551,1412,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4816183410,1974456,1419,,,,,,,,,,51.380,25998.393,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4816184338,182271,1415,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4816370353,140672,1417,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4818160522,2558454,1424,,,,,,,,,,67.109,26172.457,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4818161898,139296,1420,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4818303754,98655,1422,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4820721408,1932281,1427,,,,,,,,,,51.380,26563.576,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4820723104,182335,1425,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4822656089,1458522,1432,,,,,,,,,,39.338,26946.519,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4822657561,139295,1428,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4822799544,97824,1430,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4824116979,84415,1433,392,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4824206354,416,1442,,,,,,,,,,0.000,96.154,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4824208018,448,1443,,,,,,,,,,0.000,178.571,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4824209714,416,1444,,,,,,,,,,0.000,19.231,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4824211378,416,1445,,,,,,,,,,0.000,19.231,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4824213042,416,1446,,,,,,,,,,0.000,9.615,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4824215090,9952,1447,157,1,1,256,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::cluster_stats_kernel(const float *, const int *, long, int, int *, double *)"
+4824225746,1792,1449,1,1,1,1024,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::finalize_kernel(const int *, const double *, int, double *, double *, int *)"
+4824228178,91744,1451,5000,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::argmin_kernel(const float *, const float *, const int *, int *, const double *, const double *, long, int, double *, unsigned long long *)"
+4824322834,1696,1453,,,,,,,,,,0.000,4.717,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4824350162,1184,1454,,,,,,,,,,0.000,6.757,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4824360722,1152,1455,,,,,,,,,,0.000,3.472,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4824395058,1792,1459,,,,,,,,,,1.600,892856.000,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4824407442,2606933,1464,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4827017031,2605846,1467,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4827017895,189632,1465,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4829625597,2649078,1472,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4829626621,186975,1468,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4829817468,141920,1470,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4832277395,2674549,1477,,,,,,,,,,67.109,25031.606,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4832278355,182623,1473,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4832464306,137728,1475,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4834954408,2655062,1482,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4834955368,184576,1478,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4835143080,139967,1480,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4837612126,2638678,1487,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4837614174,181727,1483,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4837799293,143648,1485,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4840253460,2650229,1492,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4840255508,186271,1488,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4840444019,139423,1490,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4842906121,2641622,1497,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4842907497,180351,1493,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4843089960,136256,1495,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4845550431,2657653,1502,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4845552351,184287,1498,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4845739262,138048,1500,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4848210548,2061336,1507,,,,,,,,,,51.380,24919.409,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4848212532,182080,1503,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4848398004,142335,1505,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4850274316,2625046,1512,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4850275916,139008,1508,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4850417004,96831,1510,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4852901890,2601942,1515,,,,,,,,,,67.109,25769.804,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4852903554,187103,1513,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4855506392,2654485,1520,,,,,,,,,,67.109,25232.933,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4855508056,182847,1516,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4855693719,143295,1518,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4858163469,2634454,1525,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4858165101,184672,1521,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4858353229,138911,1523,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4860800483,2652310,1530,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4860802083,181727,1526,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4860986658,145696,1528,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4863455257,2629397,1535,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4863456025,186239,1531,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4863644568,140671,1533,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4866087278,2645974,1540,,,,,,,,,,67.109,25300.042,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4866088174,180480,1536,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4866271022,140959,1538,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4868735812,2630326,1545,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4868736708,183487,1541,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4868922659,140704,1543,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4871368570,2039640,1550,,,,,,,,,,51.380,25176.310,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4871370682,181919,1546,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4871555353,144735,1548,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4873410642,2641941,1555,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4873412050,139007,1551,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4873554193,96256,1553,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4876055047,2596438,1558,,,,,,,,,,67.109,25836.913,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4876056711,183072,1556,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4878654269,2634390,1563,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4878655261,184511,1559,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4878842684,139904,1561,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4881291347,2638517,1568,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4881292691,181855,1564,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4881477394,156319,1566,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4883932296,2635158,1573,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4883933960,186272,1569,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4884123016,139039,1571,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4886570078,2634902,1578,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4886571742,180255,1574,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4886754525,142368,1576,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4889207444,2667541,1583,,,,,,,,,,67.109,25098.715,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4889208372,183903,1579,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4889395219,143615,1581,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4891877577,2048216,1588,,,,,,,,,,51.380,25073.549,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4891878473,181920,1584,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4892064264,140224,1586,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4893928257,2635190,1593,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4893929921,139104,1589,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4894072033,97279,1591,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4896565911,2609462,1596,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4896566839,184671,1594,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4899177901,2663701,1601,,,,,,,,,,67.109,25165.824,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4899179597,182239,1597,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4899365228,157567,1599,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4901844066,2661878,1606,,,,,,,,,,67.109,25165.824,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4901845058,186079,1602,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4902034785,138336,1604,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4904508376,2635957,1611,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4904510200,180383,1607,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4904693559,141439,1609,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4907146733,2632438,1616,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4907148685,183520,1612,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4907334573,143967,1614,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4909781859,2060152,1621,,,,,,,,,,51.380,24919.409,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4909783811,182207,1617,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4909969506,139936,1619,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4911844443,2619734,1626,,,,,,,,,,67.109,25568.477,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4911845915,139199,1622,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4911987674,95904,1624,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4914466609,2613141,1629,,,,,,,,,,67.109,25635.586,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4914467697,181439,1627,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4917082214,2672854,1634,,,,,,,,,,67.109,25098.715,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4917083238,186624,1630,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4917272102,144959,1632,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4919757660,2637302,1639,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4919759292,180639,1635,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4919942843,141472,1637,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4922397394,2642549,1644,,,,,,,,,,67.109,25367.151,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4922398450,183743,1640,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4922585265,142879,1642,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4925042407,2028184,1649,,,,,,,,,,51.380,25330.450,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4925044007,182240,1645,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4925230279,163071,1647,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4927073055,2631318,1654,,,,,,,,,,67.109,25501.368,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4927074463,139360,1650,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4927217023,97791,1652,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4929707093,2608214,1657,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4929708821,185983,1655,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4932317771,2633301,1662,,,,,,,,,,67.109,25434.259,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4932318955,180991,1658,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4932502090,144575,1660,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4934953760,2608182,1667,,,,,,,,,,67.109,25702.695,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4934955168,183744,1663,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4935140992,140479,1665,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4937564406,2006648,1672,,,,,,,,,,51.380,25587.352,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4937566070,182239,1668,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4937751189,142464,1670,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4939573678,2586102,1677,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4939574670,139392,1673,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4939716590,98111,1675,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4942162532,2573398,1680,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4942164260,180895,1678,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4944738618,2589014,1685,,,,,,,,,,67.109,25904.022,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4944739610,183807,1681,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4944927705,141120,1683,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,15,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4947330288,1994264,1690,,,,,,,,,,51.380,25741.492,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4947332144,182015,1686,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4947516463,141216,1688,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4949327016,2576470,1695,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4949328424,139168,1691,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4949469448,96447,1693,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4951905918,2573654,1698,,,,,,,,,,67.109,26038.239,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4951906974,183583,1696,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4954482228,1968728,1703,,,,,,,,,,51.380,26049.774,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4954484116,182207,1699,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4954669171,142912,1701,128,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4956453388,2558326,1708,,,,,,,,,,67.109,26172.457,Pinned,Device,NVIDIA RTX A6000 (0),1,,15,[CUDA memcpy Host-to-Device]
+4956454796,139488,1704,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4956597484,98911,1706,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,14,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4959014146,1946776,1711,,,,,,,,,,51.380,26358.055,Pinned,Device,NVIDIA RTX A6000 (0),1,,16,[CUDA memcpy Host-to-Device]
+4959015234,182111,1709,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,15,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4960963514,1458363,1716,,,,,,,,,,39.338,26946.519,Pinned,Device,NVIDIA RTX A6000 (0),1,,14,[CUDA memcpy Host-to-Device]
+4960965402,139296,1712,512,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,16,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4961107098,98304,1714,98,4,1,32,8,1,40,0.000,0.001,,,,,NVIDIA RTX A6000 (0),1,,16,"kkm::<unnamed>::accum_cols_kernel(const float *, unsigned long, int, int, const int *, float *, int)"
+4962424405,84383,1717,392,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,14,"void kkm::<unnamed>::accum_rows_kernel<(bool)1>(const float *, unsigned long, int, int, const int *, float *, int)"
+4962513684,416,1726,,,,,,,,,,0.000,96.154,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4962515348,448,1727,,,,,,,,,,0.000,178.571,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4962517044,416,1728,,,,,,,,,,0.000,19.231,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4962518708,448,1729,,,,,,,,,,0.000,17.857,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4962520564,416,1730,,,,,,,,,,0.000,9.615,Device,,NVIDIA RTX A6000 (0),1,,13,[CUDA memset]
+4962522548,9920,1731,157,1,1,256,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::cluster_stats_kernel(const float *, const int *, long, int, int *, double *)"
+4962533076,1792,1733,1,1,1,1024,1,1,20,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::finalize_kernel(const int *, const double *, int, double *, double *, int *)"
+4962535508,91744,1735,5000,1,1,256,1,1,40,0.000,0.000,,,,,NVIDIA RTX A6000 (0),1,,13,"kkm::<unnamed>::argmin_kernel(const float *, const float *, const int *, int *, const double *, const double *, long, int, double *, unsigned long long *)"
+4962629876,1696,1737,,,,,,,,,,0.000,4.717,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4962742227,1184,1738,,,,,,,,,,0.000,6.757,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4962753811,1184,1739,,,,,,,,,,0.000,3.378,Device,Pageable,NVIDIA RTX A6000 (0),1,,13,[CUDA memcpy Device-to-Host]
+4962895251,7584,1744,,,,,,,,,,0.160,21096.960,Device,Pageable,NVIDIA RTX A6000 (0),1,,7,[CUDA memcpy Device-to-Host]

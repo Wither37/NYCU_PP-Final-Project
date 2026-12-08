@@ -1,0 +1,5 @@
+dataset data/letter.kkm1  n=10500 d=16 k=10 iters=30 strategy=inmem
+gpu NVIDIA RTX A6000 | upload 0.89 ms | setup 1.08 ms | S median 1.058 ms | iter median 1.128 ms mean 1.123 ms | total 209.69 ms
+device peak 0.412 GiB of 43.200 GiB | pinned peak 0.000 GiB of 417.624 GiB
+objective first 118489.89 last 63337.6809 | changed in last iter 51 | nonempty 10
+check vs cpu: label agreement 1.000000 | objective rel diff 1.44e-07

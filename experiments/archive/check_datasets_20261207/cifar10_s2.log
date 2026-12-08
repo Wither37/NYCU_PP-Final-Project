@@ -1,0 +1,5 @@
+dataset data/cifar10.kkm1  n=50000 d=3072 k=10 iters=30 strategy=s2
+gpu NVIDIA RTX A6000 | upload 65.98 ms | setup 2705.83 ms | S median 214.016 ms | iter median 214.205 ms mean 214.327 ms | total 10659.07 ms
+device peak 0.762 GiB of 43.200 GiB | pinned peak 5.033 GiB of 395.852 GiB
+objective first 1.93622212e+10 last 1.0878111e+10 | changed in last iter 407 | nonempty 10
+check vs cpu: label agreement 0.998900 | objective rel diff 2.51e-05

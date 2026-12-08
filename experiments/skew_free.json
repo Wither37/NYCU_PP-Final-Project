@@ -1,0 +1,11 @@
+{
+  "name": "skew_free",
+  "reps": 3,
+  "timeout_s": 1800,
+  "base": {"n": 40000, "d": 50, "budget_gb": 48, "record_sizes": 1},
+  "grid": {
+    "strategy": ["inmem", "s1", "s2", "s3"],
+    "k": [10, 100],
+    "init_skew": [0, 1, 1.5]
+  }
+}

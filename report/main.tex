@@ -1,0 +1,913 @@
+%% Parallel Programming (NYCU, PP-f26) -- final report, group 6.
+%% Compile with XeLaTeX (the author names need xeCJK):  make
+%% Numbers come from experiments/SUMMARY_2026-12-06.md and
+%% experiments/RESULTS.md (2026-12-06 sections, "final candidate").
+\documentclass[sigconf]{acmart}
+
+%% ---- class report, not a real submission ---------------------------------
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\acmConference{}{}{}
+\acmBooktitle{}
+\settopmatter{printfolios=true}
+
+%% ---- packages ------------------------------------------------------------
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK TC}
+\setCJKsansfont{Noto Sans CJK TC}
+\setCJKmonofont{Noto Sans Mono CJK TC}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{decorations.pathreplacing, positioning}
+\usepackage{xcolor}
+\input{figures/style.tex}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\setlength{\emergencystretch}{1em}
+
+\begin{document}
+
+\title{Memory-Scalable Exact Kernel K-means on a Single GPU}
+
+%% ---- Participants --------------------------------------------------------
+\author{112550009 賴邑城}
+\affiliation{\department{Dept.\ of Computer Science}\institution{NYCU}
+  \city{Hsinchu}\country{Taiwan}}
+\author{112550013 周廷威}
+\affiliation{\department{Dept.\ of Computer Science}\institution{NYCU}
+  \city{Hsinchu}\country{Taiwan}}
+\author{112550205 張程翔}
+\affiliation{\department{Dept.\ of Computer Science}\institution{NYCU}
+  \city{Hsinchu}\country{Taiwan}}
+\renewcommand{\shortauthors}{Lai, Chou and Chang}
+
+%% ---- Abstract (<= 100 words) ---------------------------------------------
+\begin{abstract}
+Exact Kernel K-means needs the $n \times n$ kernel matrix $K$. GPU
+implementations such as Popcorn keep $K$ resident, so GPU memory caps $n$. On
+one RTX~A6000, under an enforced memory budget, we implement four hand-written
+CUDA strategies: resident $K$, symmetric tiles, streaming from host memory,
+and fused recomputation that never stores $K$. Profiling guided three
+redesigns of the fused kernel. At $n = 100$k it comes within 2.2\% of
+Popcorn's iteration time in 0.07\,GiB instead of 37\,GiB, and it clusters $10^6$ points in
+0.7\,GiB. Recomputation beats the fastest stored $K$ below $d \approx 55$
+($k = 10$) and streaming below $d \approx 600$.
+\end{abstract}
+
+\maketitle
+\pagestyle{plain}
+\thispagestyle{plain}
+\raggedbottom
+
+%% ==========================================================================
+\section{Introduction}
+
+Kernel K-means maps points into a feature space through a kernel function, so
+it finds clusters that are not linearly separable and that Lloyd's
+K-means~\cite{lloyd1982} misses~\cite{dhillon2004}. The price is the
+$n \times n$ kernel matrix $K$: $O(n^2 d)$ work to build it and $O(n^2)$ work
+in every iteration. Popcorn~\cite{popcorn2025}, the state of the art on a
+single GPU, rewrites an iteration as sparse linear algebra (SpMM and SpMV in
+cuSPARSE) and reports up to $123.8\times$ over a CPU implementation. It keeps
+all of $K$ in GPU memory and re-reads it every iteration, so GPU memory caps
+$n$, since $K$ needs $4n^2$ bytes. Acoustic ($n = 78{,}823$), the largest dataset in its
+evaluation, already needs 23.15\,GiB for $K$ alone. The authors' route to
+larger inputs is multi-GPU~\cite{bellavita2026}, which does not help someone
+with one card.
+
+We ask how exact Kernel K-means should run on \emph{one} GPU when $K$ does not
+fit, and what each approach costs in memory and in time. \emph{Exact} means
+that $K$ is not approximated (no sampling, no low rank): every strategy
+computes the same quantity in FP32 and differs from a double-precision
+reference only by rounding. We implement four
+strategies behind one interface, enforce a fixed memory budget so that results
+do not depend on what other users of a shared server have allocated, and
+measure them on an RTX~A6000 (48\,GB). Most of our effort went into the
+fused-recomputation kernel: it moves the problem from memory capacity to
+arithmetic throughput, and we used profiling to understand and remove its
+bottlenecks one at a time.
+
+Our contributions are:
+(1)~a common framework with four strategies (resident $K$, symmetric tiles,
+out-of-core streaming, fused recomputation), all in hand-written CUDA and all
+validated against a double-precision OpenMP reference;
+(2)~a fused kernel that never stores $K$, sustains 16\,TFLOP/s, comes
+within 2.5\% of Popcorn's iteration time at $d = 50$ and $n \ge 76$k with
+about $1/500$ of its memory, and runs
+$n = 10^6$ in 0.70\,GiB;
+(3)~measured capacity limits and crossover dimensions against the fastest
+stored-$K$ option, and a cost model that, calibrated on one sweep, picks the
+fastest strategy to within 2.5\% on average in held-out configurations, Popcorn
+included;
+(4)~a profiling account of why each kernel runs at the speed it does;
+(5)~a comparison with Popcorn itself and with its recomputing variant,
+FlashKKM, on four real datasets.
+
+\textbf{Changes since the proposal.} S1 (a stretch goal) and an offline
+strategy selector are implemented. The assumed fused throughput
+($F_{\mathrm{eff}} = 19.35$\,TFLOP/s) is replaced by measurements, which moves
+the predicted crossovers. Letter has $d = 16$, not the $d = 26$ the proposal
+quoted from Popcorn (26 is its number of classes). The proposal's atomic-based
+fused kernel turned out to be bound by its accumulation, so we replaced it
+(Section~\ref{sec:s3}). CIFAR-10, briefly dropped, is back, and Popcorn and
+FlashKKM now run as baselines on the same machine and inputs. The promised
+roofline, S2 overlap fraction and construction and end-to-end times are
+reported in Section~\ref{sec:results}. The single-GPU sliding-window baseline
+of Bellavita et al.~\cite{bellavita2026}, planned ``where feasible'', was not
+run; FlashKKM covers single-GPU recomputation instead.
+
+%% ==========================================================================
+\section{Proposed Solution}
+\label{sec:solution}
+
+\subsection{One quantity for all strategies}
+
+Let $c(i)$ be the cluster of point $i$ and $L_j$ the members of cluster $j$.
+Each iteration computes the $n \times k$ matrix
+\begin{equation}
+  S[i][j] = \textstyle\sum_{l \,:\, c(l) = j} K[i][l],
+  \qquad K[i][l] = (x_i^{\mathsf{T}} x_l + 1)^2,
+  \label{eq:S}
+\end{equation}
+and from it, in $O(nk)$ work, the centroid norms, distances and new labels
+\begin{equation}
+  \begin{gathered}
+  \lVert c_j \rVert^2 = \frac{\sum_{i \in L_j} S[i][j]}{\lvert L_j\rvert^{2}},
+  \qquad
+  c(i) = \arg\min_j D[i][j],\\
+  D[i][j] = K[i][i] - \frac{2 S[i][j]}{\lvert L_j \rvert} + \lVert c_j\rVert^2,
+  \end{gathered}
+  \label{eq:assign}
+\end{equation}
+where $K[i][i]$ is constant per point. Eq.~\eqref{eq:S} is
+Popcorn's $-2KV^{\mathsf{T}}$ with the sparse selection matrix $V$ replaced by
+the labels used as accumulation indices. All of the memory problem lies in
+Eq.~\eqref{eq:S}. The strategies differ only there and share one assignment
+module.
+
+\subsection{Four strategies}
+
+\begin{table}[t]
+  \caption{The four strategies. Memory is for $K$ only. Leading-order cost
+    per iteration, with $B$ a bandwidth and $F$ a flop rate.}
+  \label{tab:strategies}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    & where $K$ lives (bytes) & cost & bound by \\
+    \midrule
+    In-mem & GPU, full ($4n^2$)        & $4n^2/B_{\mathrm{gpu}}$   & GPU memory \\
+    S1     & GPU, triangle ($2n^2$)    & $4n^2/B_{\mathrm{gpu}}$   & GPU memory \\
+    S2     & host, triangle ($2n^2$)   & $2n^2/B_{\mathrm{pcie}}$  & PCIe, host RAM \\
+    S3     & nowhere ($0$)             & $2n^2 d/F_{\mathrm{eff}}$ & FP32 rate \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:strategies} summarises the strategies. \textbf{In-memory}
+stores the full $K$ as Popcorn does, but with our own kernels; it is the
+reference that the others trade against. \textbf{S1} stores only the upper
+triangular tiles: each off-diagonal tile contributes to $S$ twice, once by
+rows and once mirrored by columns, so it reads half the bytes but does twice
+the accumulation work per byte. \textbf{S2} keeps the same triangle in pinned
+host memory and streams it to the GPU every iteration. \textbf{S3}
+recomputes each tile of $K$ from $X$ every iteration and folds it straight
+into $S$. Its footprint is $O(n(d+k))$, so the limit moves from memory
+capacity to arithmetic. Equating the costs gives two crossovers: S3 beats S2
+when $d < F_{\mathrm{eff}}/B_{\mathrm{pcie}}$ and beats in-memory when
+$d < 2F_{\mathrm{eff}}/B_{\mathrm{gpu}}$.
+
+\textbf{Framework.} A strategy implements two calls: \texttt{setup} (build or
+stage $K$) and \texttt{compute\_S} (fill $S$ on a given CUDA stream). The
+driver owns $X$, $S$ and the labels, runs 30 iterations, and times every
+phase with CUDA events. Every device and pinned host allocation goes through
+a budget object that throws when the configured budget would be exceeded. The
+budget is $0.9\times$ a nominal 24 or 48\,GB on the GPU and $0.8\times$ the
+available RAM on the host, never what happens to be free at the moment.
+Running out of budget is reported as a result, not as a crash, so a 48\,GB
+card can stand in for a 24\,GB one. A cost-model script predicts each
+strategy's memory and time and picks the fastest strategy that fits (the
+selector).
+
+%% ==========================================================================
+\section{How Parallelization Is Done}
+\label{sec:parallel}
+
+Computing $S$ is a reduction over $l$ with a data-dependent output column
+$c(l)$. Parallelising over output rows $i$ needs no synchronisation.
+Parallelising over $l$, or over tiles that share rows of $S$, creates write
+conflicts on the $k$ entries of a row. Each strategy below handles those
+conflicts differently.
+
+\subsection{In-memory and S1: bandwidth-bound accumulation}
+
+One warp handles one row of $K$. Its lanes read the row coalesced, four loads
+in flight, and add each value into a $k$-entry accumulator in shared memory at
+index $c(l)$ with a shared-memory atomic. They then write the row of $S$ with
+plain stores, since only that warp owns the row. Building $K$ uses a classic
+shared-memory tiled $XX^{\mathsf{T}}$ kernel (64$\times$64 tiles, 4$\times$4
+outputs per thread). S1 adds a column kernel for the mirrored contribution:
+32 columns by 8 row groups, where all lanes of a warp read the same row of
+the tile and so add into different column slots of a $k \times 32$
+shared-memory accumulator without conflicts. Both kernels flush to $S$ with
+global atomics, because different tiles update the same rows of $S$.
+
+\subsection{S2: overlapping PCIe transfers with accumulation}
+
+The triangle is cut into $4096 \times 4096$ tiles packed into 1\,GiB pinned
+chunks (pinned memory is needed for full-speed, asynchronous copies). Three
+device tile buffers form a ring, each with its own non-blocking stream. Tile
+$t$ goes to buffer $t \bmod 3$ as host-to-device copy, then row
+accumulation, then column accumulation, all on that buffer's stream. Stream
+order alone guarantees that a buffer is not overwritten while a kernel still
+reads it, while copies on one stream overlap kernels on the other two. The
+GPU has a single host-to-device copy engine, so the copies serialise anyway;
+three buffers keep the next copy queued despite kernel jitter, which keeps the
+link busy. The caller's stream forks into the three streams through an event
+and joins them again with one event per stream. Setup builds each tile on the
+GPU and copies it to the pinned triangle through the same ring, so building
+one tile overlaps copying the previous one out.
+
+\subsection{S3: fused recomputation}
+\label{sec:s3}
+
+\begin{figure}[t]
+  \centering
+  \input{figures/s3_dataflow.tex}
+  \Description{Diagram of S3: a block owns a row tile of the virtual kernel
+    matrix and sweeps column tiles that are cut at cluster boundaries; the
+    sweep is split into P pieces; inside a tile, data is staged in shared
+    memory, multiplied in registers and reduced per cluster without atomics.}
+  \caption{S3 (v3). Columns are sorted by cluster, so every column tile has a
+    single label and its contribution to $S$ is a plain row sum.}
+  \label{fig:s3}
+\end{figure}
+
+S3 never stores $K$. A thread block owns a row tile of $S$, sweeps the
+column tiles, forms each tile of $XX^{\mathsf{T}}$ in registers, applies the
+kernel function, and adds the result into $S$ (Figure~\ref{fig:s3}). It
+computes $K[i][l]$ and $K[l][i]$ separately, so it does $2n^2d$ flops, twice
+the minimum; all S3 flop rates below count these $2n^2d$. We built it in four
+steps, each prompted by a measurement:
+
+\textbf{v0, atomics (the proposal's design).} 64$\times$64 tiles, 4$\times$4
+outputs per thread, and every $K$ entry added with a shared-memory atomic into
+a $64 \times k$ accumulator at index $c(l)$. It reached 1.1--8.5\,TFLOP/s
+(Table~\ref{tab:ablation}); at $d = 50$ it was \emph{twice as slow as reading
+a stored $K$} (28.1 vs.\ 13.4\,ms). The atomics, not the arithmetic, set the
+time, and above $k \approx 192$ the accumulator no longer fits in shared
+memory, so the kernel falls back to global atomics and collapses (279\,ms at
+$k = 1000$).
+
+\textbf{v1, cluster-sorted columns.} Once per iteration we stably
+counting-sort the points by cluster ($O(n + nd)$: per-chunk histograms, a
+prefix sum in one block, a one-warp-per-chunk scatter, and a gather of $X$
+into sorted order). Column tiles are then cut so that none straddles a
+cluster boundary. Every tile has one label, so its contribution is a plain
+row sum: register adds, a 16-lane shuffle reduction, and one store per (row,
+cluster). There are no atomics, any $k$ works, and $S$ is bitwise
+deterministic. Every row block still sweeps all $n$ columns, so its work does
+not depend on how the points are spread over the clusters. The sort costs a few per cent of padding (partial tiles at
+cluster boundaries), which grows when $k$ is large and clusters are small.
+
+\textbf{v2, a register-tiled core.} 128$\times$128 tiles with 8$\times$8
+outputs per thread (256 threads), laid out so that each thread reads shared
+memory as conflict-free \texttt{float4}, and $d$ staged eight dimensions at a
+time with double buffering, so the next slab is loaded while the current one
+is multiplied. Larger tiles reuse each loaded value 8 times instead of 4. The
+cost is 127--128 registers per thread, which limits the SM to 2 blocks (33\%
+occupancy). When there are too few row blocks to fill the GPU (wave
+quantisation: 313 row blocks at $n = 40$k against 168 resident slots on the
+A6000), the column sweep of each row block is split into $P$ pieces. The
+pieces write private partial buffers that a second kernel sums in a fixed
+order, so the result stays deterministic.
+
+\textbf{v3, L2-aware block order (default).} Profiling v2 at high $d$
+(Section~\ref{sec:profiling}) showed L2 thrashing: concurrently resident blocks
+each hold a different $128 \times d$ row tile, and together they overflow the
+L2. v3 launches the $P$ pieces of a row block next to each other, so they are
+resident together and share one row tile in L2. It picks the smallest $P$
+whose co-resident working set fits 70\% of the L2 size, read with
+\texttt{cudaDeviceGetAttribute}, so the choice adapts to each GPU. v3 also
+zero-pads $X$ once to a multiple of 4 dimensions. Padding is exact, since
+zeros do not change any dot product, and it puts every $d$ on the
+\texttt{float4} load path.
+
+\subsection{Assignment module and CPU reference}
+
+The assignment uses one warp per point. Lanes scan the clusters, and a
+shuffle reduction keeps the smallest $D$, breaking ties towards the smaller
+index so that every strategy assigns identically. $D$ is formed in double
+precision. Centroid norms and cluster sizes are reduced per block in shared
+memory before one global atomic per block. The OpenMP CPU version uses
+\texttt{parallel for} over rows: each thread owns its rows of $S$, so no
+synchronisation is needed. It uses \texttt{schedule(dynamic,16)} to build the
+triangular $K$ (row $i$ has $n - i$ entries, so static chunks would be
+imbalanced) and accumulates in double. It is both the correctness reference
+and the CPU baseline.
+
+\subsection{Challenges and how we met them}
+\label{sec:challenges}
+
+\textbf{Accumulation, not arithmetic, bounded the first S3.} Recomputation
+was expected to be FLOP-bound, but v0 was bound by shared-memory atomics. We
+removed the conflict rather than optimise the atomics: sorting the columns
+turns a scatter into a segmented reduction (v1).
+
+\textbf{A performance cliff at high $d$.} v2 fell from 20 to 7\,TFLOP/s
+between $d = 512$ and $1024$ on an RTX~4070\,Ti, and on an RTX~4090 above
+$d = 512$. Timings alone could not tell clock, power and memory effects
+apart. Hardware counters located it: L2 hit rate fell from 98\% to 49\%, and
+the dominant stall changed from \emph{not selected} to \emph{long
+scoreboard}. A working-set model (resident blocks $\times$ row-tile bytes vs.\
+L2 size) placed the cliff where it occurred on both GPUs and led to v3.
+
+\textbf{Limited profiling on the measurement machine.} The shared server
+forbids non-root access to performance counters (\texttt{ncu}), and its
+installed Nsight Systems (2022.1) fails to start. We took counters on a team
+member's RTX~4070\,Ti and did all timing on the A6000. For the A6000 we built a
+roofline from our own microbenchmarks (FP32 FMA, L2 and DRAM read, PCIe), and
+traced S2 with a newer Nsight Systems (2025.6) from NVIDIA's redistributable
+packages, which runs without root.
+
+\textbf{A shared, noisy machine.} Other users' jobs claimed GPUs
+mid-session; in one sweep 137 of 150 runs had to be discarded. Every run
+records the GPU utilisation right before and after itself; a run that starts
+at $\ge 10\%$ foreign utilisation is flagged and rerun, and the budget object
+makes memory limits independent of other users' allocations. We used one GPU
+at a time, as the course requires.
+
+\textbf{Correctness under reordering.} Different summation orders give
+different fp32 results. We test every strategy against the double-precision
+reference with stated tolerances (5214 checks, covering empty clusters,
+ragged tiles, $d \bmod 4 \ne 0$ and $k$ up to 1024) and ran
+\texttt{compute-sanitizer} memcheck, racecheck, synccheck and initcheck on
+S3: 32 of 32 runs clean.
+
+\textbf{An S2 host-memory hazard.} S2 first checked the host budget per
+1\,GiB chunk, so an over-budget run at $n = 500$k pinned 293\,GiB of the shared
+host before we stopped it. S2 now checks the total before pinning anything and
+exits as over budget within a second; a test covers it.
+
+\textbf{A baseline that silently used the wrong library.} Popcorn must be
+built with CUDA~12.9: its authors report that cuSPARSE's SpMV in 12.4 fails.
+Our first Popcorn run still crashed with that failure, because the login
+environment's \texttt{LD\_LIBRARY\_PATH} took precedence over the binary's
+embedded library path and loaded 12.4's cuSPARSE. Running Popcorn with that
+variable unset fixed it; the sweep script now does so, and a smoke test
+requires Popcorn's objective to match our in-memory path ($1.5 \times 10^{-7}$).
+Comparing objectives later exposed a second problem, a wrong objective above
+$n = 65{,}536$, which we traced to a 32-bit index in Popcorn
+(Section~\ref{sec:baselines}).
+
+\begin{figure*}[t]
+  \centering
+  \input{figures/overview.tex}
+  \Description{Three panels. (a) Time per kernel-matrix entry against n: flat
+    lines; S3 and Popcorn overlap near 6 ps, in-memory near 8, S1 and FlashKKM
+    near 9 to 10, S2 near 80; stored-K lines end at their budget walls while S3
+    continues to one million points. (b) Peak memory against n with budget
+    lines. (c) Ratio of S3's time to other strategies against d, crossing 1
+    near d=55 against the best stored K and near d=600 against S2; grey
+    dashed model curves lie on the measured ones.}
+  \caption{What fits and how fast (48\,GB budget, iteration time). (a)~Time
+    per entry of $K$ per iteration ($T / n^2$): an $O(n^2)$ cost is a flat
+    line, so heights compare directly; $\times$ marks the first $n$ that does
+    not fit. (b)~Peak memory. (c)~S3's time over each alternative; S3 is
+    faster below 1. ``Best stored $K$'' is the faster of our in-memory path
+    and Popcorn (Popcorn at every $d$ but 26); FlashKKM is TF32 (solid) and FP16
+    (dotted); grey dashed: the calibrated model against Popcorn and S2; grey
+    verticals: the real datasets' $d$.}
+  \label{fig:overview}
+\end{figure*}
+
+%% ==========================================================================
+\section{Experimental Methodology}
+\label{sec:method}
+
+\textbf{Platform.} One NVIDIA RTX~A6000 (48\,GB, 84 SMs, 6\,MB L2, PCIe~4.0
+$\times$16) in a shared server with 2$\times$ Xeon Gold 6448Y (64 cores) and
+1007\,GiB RAM; CUDA~12.4, \texttt{sm\_86}. Profiling counters come from an
+RTX~4070\,Ti (60 SMs, 48\,MB L2, Nsight Compute 2026.1). Our microbenchmarks
+give the A6000's roofs: 33.77\,TFLOP/s FP32 FMA (87\% of the nominal 38.71),
+713\,GB/s DRAM read, 2.0--2.35\,TB/s L2 read, and 26.25\,GB/s pinned
+host-to-device copy.
+
+\textbf{Inputs.} Synthetic Gaussian blobs with controlled $n$, $d$, $k$
+(seed~1), and the four scaled libSVM datasets of Popcorn's evaluation:
+Letter ($10{,}500 \times 16$), Acoustic ($78{,}823 \times 50$), MNIST
+($60{,}000 \times 780$) and CIFAR-10 ($50{,}000 \times 3072$). Kernel
+$(x^{\mathsf{T}}y + 1)^2$, fixed initial labels, $k = 10$ unless stated. The
+synthetic clusters have equal sizes; to test load balance we also start from
+Zipf-distributed initial labels (Section~\ref{sec:contention}).
+
+\textbf{Baselines.} Popcorn~\cite{popcorn2025} at commit
+\texttt{78dc203}~\cite{popcornrepo}, unmodified, built with CUDA~12.9: its
+cuSPARSE path (full $K$ stored) and FlashKKM (recomputation in TF32 and FP16).
+A driver feeds it our inputs and initial labels and imposes the same budget
+with a ballast allocation. Our OpenMP version runs on 64 threads.
+
+\textbf{Protocol.} Every run does 30 iterations, as Popcorn's evaluation does.
+We use two times. The \emph{iteration time} is the run time divided by 30,
+warm-up included; it is the only time Popcorn reports, so every comparison
+between strategies uses it. The \emph{S time} is the median over iterations
+2--30 of the time to compute $S$ alone; profiling uses it. \emph{End to end}
+is setup (building or staging $K$) plus the 30 iterations, data upload
+excluded. Each configuration has 3 repetitions, interleaved across
+configurations so that drift does not hit one, and we report the median.
+Ours spread by less than 2\%. About 10\% of Popcorn's runs land in a slow
+mode 40--60\% above its median, on an idle GPU and uncorrelated with the
+repetition, clocks, temperature or host load, so for Popcorn we ran 10
+repetitions at every point quoted in the text. Peak memory is the budget object's high-water mark. Budgets are 24
+and 48\,GB ($21.6$ and $43.2$\,GiB usable). We ran on GPUs idle at launch (0\%
+foreign utilisation before every reported run), and no flagged run is
+reported. Our in-memory and S3 runs, repeated on the day of the baseline runs,
+match the earlier sweeps within 2.6\%.
+
+\textbf{Sweeps.} $n$ from 10k to 1M at $d = 50$; $d$ from 2 to 3072 at
+$n = 40$k; $k \in \{10, 50, 100\}$; finer sweeps around each crossover; the
+four datasets at $k \in \{10, 50, 100\}$; Zipf-skewed initial labels;
+OpenMP threads 1--64. All specifications are in the
+repository. To validate the cost model, we calibrate it on one sweep
+($d$, at $n = 40$k) and test it on another ($n$), never on the runs it was
+fitted to.
+
+%% ==========================================================================
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{What fits, and how fast}
+\label{sec:fits}
+
+\begin{table}[t]
+  \caption{At $n = 100$k, $d = 50$, $k = 10$, 48\,GB: peak GPU memory, largest
+    $n$ that fits (24 / 48\,GB), setup, iteration time, and end to end (setup
+    + 30 iterations).}
+  \label{tab:main}
+  \small
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    & GPU GiB & max $n$ & setup s & iter.\ ms & total s \\
+    \midrule
+    In-memory & 37.3  & 76k / 107k  & 0.18 & 80.2  & 2.59 \\
+    S1        & 19.4  & 100k / 150k & 0.07 & 95.0  & 2.92 \\
+    S2        & 0.21$^\ast$ & 479k$^\ddagger$ & 8.88 & 819.7 & 33.5 \\
+    S3        & 0.074 & none$^\S$ & 0.00 & 60.7 & 1.82 \\
+    Popcorn   & 37.3  & 76k / 107k  & 0.32 & 59.7  & 2.11 \\
+    FlashKKM  & 0.066 & none$^\S$ & 0.01 & 98.5  & 2.97 \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\footnotesize $^\ast$Plus 19.4\,GiB pinned host memory.
+  $^\ddagger$Set by the host budget (428.6\,GiB); 300k ran.
+  $^\S$Not reached: S3 ran $10^6$, FlashKKM 215k (largest tried).}
+\end{table}
+
+Figure~\ref{fig:overview}(a,b) and Table~\ref{tab:main} show the main result.
+The capacity limits match the budget arithmetic: in-memory and Popcorn run up
+to $n = 76$k and 107k at the 24 and 48\,GB budgets (predicted 76{,}145 and
+107{,}686). S1 halves the bytes but gains only $\sqrt{2}$ in $n$ (100k and
+150k). Acoustic's 23.15\,GiB $K$ does not fit the 24\,GB budget, exactly as
+predicted. S2 needs only 0.2\,GiB on the GPU and moves the $n^2$ term to
+pinned host memory. S3 grows linearly: $10^6$ points take 0.70\,GiB.
+
+Dividing by $n^2$ makes every line in Figure~\ref{fig:overview}(a) flat, so
+the strategies compare by height. From $n = 40$k on, S3 (6.0--6.4\,ps per
+entry) and Popcorn (6.0--6.6\,ps) are within 4\% of each other. At
+$n = 100$k, S3 does this in 0.074\,GiB against Popcorn's 37.3\,GiB, about
+$500\times$ less, and it keeps the same rate up to $10^6$ points, where every
+stored-$K$ line has stopped. Below $n = 40$k Popcorn's fixed per-iteration
+costs show (14.5\,ps at $n = 10$k). Our in-memory path (7.4--8.5\,ps), S1 and
+FlashKKM (9--10.5\,ps) and S2 (80--87\,ps) follow. End to end
+(Table~\ref{tab:main}) adds the setup, which favours S3 further: S3 has no
+setup to speak of, while S2 must build and pin its triangle, 8.9\,s at
+$n = 100$k, 40\,s at 215k and 105\,s at 300k. A whole 30-iteration clustering
+of $10^6$ points with S3 takes 192\,s.
+
+\subsection{The time price of each saving}
+
+Each saving has a time price, and the bottleneck explains it (iteration
+times unless noted). S1 is 18--23\%
+slower than in-memory for $n \ge 40$k. It reads half the bytes but runs both
+a row and a mirrored column accumulation over each, with global atomics on
+the flush, so it attains only 206--232\,GB/s of the bytes it stores. S2 is
+$10\times$ slower and is bound by PCIe exactly as modelled: $2n^2$ bytes per
+iteration move at up to 24.9\,GB/s, 95\% of the measured link, and its time
+does not depend on $d$ (137--142\,ms at $n = 40$k for every $d$) or on $k$.
+An Nsight Systems trace ($n = 40$k, Figure~\ref{fig:s2timeline}) shows that
+the stream ring does its job:
+99.5\% of the accumulation kernels' time runs under a tile copy, and the copy
+engine is busy 99.8\% of each iteration. The remaining 5--6\% over a copy-only
+run is not idle time: copies slow from 27.0 to 25.5\,GB/s while kernels run
+beside them. With a single buffer, no kernel overlaps a copy and the copy
+engine idles 11\% of the time (1.12$\times$ the copy-only time); three
+buffers are 5.7\% faster at $n = 100$k.
+The proposal's worked
+example ($n = 215$k, $d = 50$) predicted S times of 3534\,ms for S2 and
+240\,ms for S3; we measure 3714 and 278\,ms, a $13.4\times$ ratio against the
+predicted $14.7\times$.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/s2_timeline.tex}
+  \Description{Two timelines of 15 ms each. With three buffers the grey copy
+    bar is continuous and short red kernel bars sit under it. With one buffer
+    the copy bar has a gap at every tile, and each red kernel bar fills one
+    gap.}
+  \caption{S2 on the A6000, 15\,ms of one iteration ($n = 40$k, $d = 50$,
+    $k = 10$; Nsight Systems). (a)~Three buffers: tile copies run back to
+    back, and every accumulation kernel runs under the next copy. (b)~One
+    buffer: copies and kernels alternate.}
+  \label{fig:s2timeline}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \input{figures/profiling.tex}
+  \Description{Three panels. (a) Roofline of the A6000 with in-memory and S1
+    on the DRAM roof, S2 on the PCIe roof and S3 far right of the ridge points
+    but near half the FMA roof. (b) S3 TFLOP/s against d for variants v0 to v3:
+    v0 4 to 8.5, v1 near 10, v2 near 16 to 17, v3 up to 18.7, all falling
+    above d=512. (c) OpenMP speedup against threads, reaching 19.3 at 64 threads.}
+  \caption{Profiling. (a)~Roofline of the RTX~A6000 with our measured roofs;
+    one point per configuration of the $n$ and $d$ sweeps (S time, byte model
+    of each strategy). (b)~S3 design steps on the A6000, $n = 40$k, $k = 10$:
+    flop rate ($2n^2d$ / S time); v2 and v3 stage $d$ in slabs of 8, so
+    $d = 50$ is computed as 56 and its rate understated by 12\%; v0 from a
+    later run of the same kernel. (c)~OpenMP version, $n = 20$k, $d = 50$,
+    labelled with parallel efficiency.}
+  \label{fig:profiling}
+\end{figure*}
+
+\subsection{Where recomputation stops paying}
+\label{sec:xover}
+
+\begin{table}[t]
+  \caption{Crossover dimensions ($n = 40$k): S3 is faster below $d^\ast$.
+    Each row compares the model and the measurement against the same
+    alternative. The model is calibrated at this $n$ and does not depend on
+    $k$.}
+  \label{tab:xover}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    S3 vs.\ & proposal & calibrated model & measured \\
+    \midrule
+    Popcorn, $k = 10^\ast$   & --  & 51  & 55--57 \\
+    in-memory, $k = 10$      & 57  & 74  & 64--80 \\
+    in-memory, $k = 50^\ast$ & 57  & 74  & $\approx 43$ \\
+    S2                       & 737 & 577 & $\approx 597$ \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\footnotesize $^\ast$The fastest stored $K$ at this $k$. Popcorn: median
+  of 10 repetitions.}
+\end{table}
+
+Figure~\ref{fig:overview}(c) and Table~\ref{tab:xover} show where S3 stops
+paying. Against the fastest stored $K$, the crossover lies between $d = 55$
+and 57 at $k = 10$, set by Popcorn. S3's time steps up at $d = 56$, where it
+adds a slab of 8 dimensions; the model interpolates $F_{\mathrm{eff}}$ across
+the step and puts the crossover at 51. At $k = 50$ it is $d \approx 43$, set
+by our in-memory path, which overtakes Popcorn once its bins stop colliding
+(Section~\ref{sec:contention}). Against our in-memory path alone it lies
+between $d = 64$ and 80 at $k = 10$, a band rather than a point, because
+in-memory's time moves by $\pm 15\%$ with the label pattern. Acoustic
+($d = 50$) sits just below the $k = 10$ crossover. Against S2 the crossover
+($\approx 597$) comes earlier than the proposal's 737, because S3 attains
+16\,TFLOP/s rather than the assumed 19.35 and its throughput falls above
+$d = 512$ (Section~\ref{sec:profiling}). FlashKKM's tensor cores take over
+from $d \approx 100$ (FP16) or 256 (TF32).
+
+\begin{figure}[t]
+  \centering
+  \input{figures/regime.tex}
+  \Description{Map over n and d of the fastest strategy that fits in 24 GB
+    according to the calibrated model, with Popcorn as a candidate: S3 below
+    d=51 for small n, below 74 where only S1 fits, below 577 where only S2
+    fits, and everywhere beyond the host limit; Popcorn above d=51 for small
+    n, a sliver of in-memory where Popcorn's build needs twice the memory, S1,
+    then S2. Markers show held-out measured configurations at 24 GB; two
+    misses lie on the d=50 line at the S3/Popcorn boundary, one at Letter.}
+  \caption{Regime map: the fastest strategy that fits a 24\,GB budget
+    (Figure~\ref{fig:overview} uses 48\,GB) according to the calibrated
+    model, $k = 10$. Dashed: the 48\,GB walls. Dots: held-out $k = 10$
+    configurations ($n \neq 40$k, 24\,GB runs), hollow where
+    the selector missed the measured fastest; stars: the real datasets.
+    Dotted: the measured crossover at $k = 50$, where our in-memory path is
+    the fastest stored $K$.}
+  \label{fig:regime}
+\end{figure}
+
+\textbf{Cost model and selector.} We calibrated the model on the $d$ sweep at
+$n = 40$k. Popcorn enters as one more constant, an effective bandwidth of
+619\,GB/s ($4n^2$ bytes over its median iteration time), with its memory
+doubled when it builds $K$ by SYRK ($n/d \le 100$). The crossovers in
+Table~\ref{tab:xover} are measured at the calibration $n$, so their agreement
+with the model is not an out-of-sample test. The held-out tests use other
+$n$. On the $n$ sweep, predicted times are within a median factor of 0.96
+(in-memory), 1.13 (S1), 1.00 (S2), 0.96 (S3) and 0.97 (Popcorn) of the
+measurements (1.35, 1.60, 1.03 and 1.17 for ours with the proposal's
+constants), and predicted feasibility is right in 120 of 120 configurations.
+For the selector, the held-out set is the 39 configurations of the $n$, large-$n$
+and dataset sweeps. Choosing among our strategies, it picks the measured
+fastest in 37 (mean regret 0.5\%). With Popcorn as a candidate it is right in
+26, but its mean regret is only 2.5\%. Six of the 13 misses are S3 against
+Popcorn at $d = 50$ and $n \ge 60$k, a near tie that Popcorn wins by 1--3\%. One
+is Letter, where Popcorn's fixed costs dominate at $n = 10$k. The other six
+are at $k \ge 50$, where the model uses the $k = 10$ bandwidth and misses that
+our in-memory path gets faster with $k$. The 43 configurations at $n = 40$k
+($k$ and crossover sweeps) test only interpolation in $d$. There the selector
+is within 4.2\% at $k = 10$ but up to 50\% off at $k \ge 50$, for the same
+reason. Figure~\ref{fig:regime} shows the conclusion in one picture: $d$
+decides between recomputing and storing, and $n$ only decides which stored
+form fits.
+
+\subsection{Profiling S3}
+\label{sec:profiling}
+
+\begin{table}[t]
+  \caption{S3 design steps on the A6000: S time (ms), $n = 40$k, one build,
+    median of 3 (spread $\le 2.4\%$).}
+  \label{tab:ablation}
+  \small
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $d$ & $k$ & v0 atomics & v1 sorted & v2 core & v3 L2 order \\
+    \midrule
+    4   & 10   & 11.8 & 5.02 & 1.79 & 1.80 \\
+    16  & 10   & 12.9 & 5.14 & 3.12 & 3.11 \\
+    50  & 10   & 28.1 & 19.8 & 10.8 & 10.1 \\
+    256 & 10   & 96.3 & 86.9 & 50.4 & 45.8 \\
+    50  & 1000 & 279  & 33.6 & 29.6 & 29.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \caption{Nsight Compute counters, RTX~4070\,Ti, $n = 40$k, $d = 1024$.}
+  \label{tab:ncu}
+  \small
+  \begin{tabular}{@{}lrrrl@{}}
+    \toprule
+    & L2 hit & DRAM GB & FMA pipe & top stall \\
+    \midrule
+    v2 & 49.3\% & 61.0 & 18.7\% & long scoreboard \\
+    v3 & 97.0\% & 3.3  & 60.9\% & not selected \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Figure~\ref{fig:profiling}(b) and Table~\ref{tab:ablation} trace the S3 design
+steps. Sorting removed the accumulation bottleneck ($2.4\times$ at $d = 4$,
+$8.3\times$ at $k = 1000$); from v0 to v3 the kernel became 2.1--9.6$\times$
+faster. On the A6000, v1 runs at 8--11\,TFLOP/s; the
+register-tiled core (v2) raises this to 15--17.5 for $d \le 512$. The L2-aware order (v3)
+mattered most where the cache was overrun. On the 4070\,Ti
+(Table~\ref{tab:ncu}) it restored a 97\% L2 hit rate, cut DRAM traffic
+$18\times$, and made the kernel issue-bound again (\emph{not selected} means
+that ready warps are waiting their turn, the healthy case), $3.1\times$
+faster. Our working-set model predicted an A6000 cliff near $d \approx 70$
+(6\,MB L2). It did not occur: v2 held 16--17\,TFLOP/s up to $d = 256$, and v3
+gained up to 16\% ($d = 192$). So an L2 miss costs this card much less, and the
+model is not a sufficient predictor across GPUs. All three variants still
+fall above $d = 512$, to 8--10\,TFLOP/s at $d \ge 1024$. Padding to a multiple
+of 4 moved $d = 50$ (Acoustic) onto the vector load path, 6.6--10.1\% faster.
+
+\textbf{Roofline.} Under our byte model (Figure~\ref{fig:profiling}a), S3's
+arithmetic intensity is 64\,flop/byte when its row tiles miss L2 and
+1300--6700\,flop/byte when they hit. That is right of both ridge points (47
+for DRAM, $\approx 15$ for L2), so S3 is compute-bound everywhere. Yet it
+attains about 50\% of the 33.77\,TFLOP/s FMA roof, and 25\% at
+$d \ge 1024$. The gap lies inside the SM, in latency hiding with only 2
+resident blocks, not in memory bandwidth; the natural next step is a
+\texttt{cp.async} multi-stage pipeline. S3's time is linear in $d$ rounded up
+to a multiple of 8 (the slab width): $0.38 + 0.175\cdot\lceil d\rceil_8$\,ms at
+$n = 40$k, within 2\%. At $d \le 8$ the per-pair kernel function and
+reduction, which the flop count ignores, dominate. In-memory (0.25\,flop/B)
+and S1 sit just below the DRAM roof, and S2 on the PCIe roof.
+
+\subsection{Atomic contention and skewed clusters}
+\label{sec:contention}
+
+In-memory gets \emph{faster} with more clusters: 13.4\,ms at $k = 10$ and
+9.1\,ms at $k = 50$ and 100 (S time, $n = 40$k, $d = 50$). Its warp-per-row kernel
+adds into $k$ shared-memory bins. With 10 clusters, many lanes of a warp hit
+the same bin and serialise; with 50 they rarely collide, and the kernel
+reaches 98\% of DRAM bandwidth. This lowers the S3 crossover at large $k$
+(Table~\ref{tab:xover}), and it shows why S3 sorts its columns instead of
+using atomics. S3 itself slows by 17\% from $k = 10$ to 100, from padding
+partial tiles at the boundaries of more clusters.
+
+\begin{table}[t]
+  \caption{Skewed clusters, $n = 40$k, $d = 50$: S time relative to equal
+    sizes, with labels held at a Zipf($s$) start. Top row: the largest
+    cluster's share of the points.}
+  \label{tab:skew}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{$k = 10$} & \multicolumn{3}{c}{$k = 100$} \\
+    \cmidrule(lr){2-4}\cmidrule(l){5-7}
+    $s$ & 1 & 1.5 & 3 & 1 & 1.5 & 3 \\
+    \midrule
+    largest   & 35\% & 51\% & 84\% & 20\% & 42\% & 83\% \\
+    in-memory & 1.60 & 2.23 & 3.50 & 1.23 & 2.13 & 3.94 \\
+    S1        & 1.31 & 1.66 & 2.40 & 1.07 & 1.45 & 2.26 \\
+    S2        & 1.01 & 1.01 & 1.02 & 1.01 & 1.02 & 1.02 \\
+    S3 v0     & 1.07 & 1.17 & 1.39 & 1.06 & 1.22 & 1.62 \\
+    S3 (v3)   & 1.00 & 0.99 & 0.99 & 0.97 & 1.00 & 0.92 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Skewed clusters.} K-means dissolves a Zipf-distributed start within
+one iteration (at $s = 1.5$,
+$k = 10$ the largest cluster falls from 51\% to 20\% of the points), so we
+also hold the labels fixed and time $S$ at a fixed size distribution
+(Table~\ref{tab:skew}, 3 repetitions, spread $\le 1.4\%$). The kernels that
+add into per-cluster bins slow down as one cluster dominates: in-memory up to
+$3.9\times$, S1 up to $2.4\times$, and v0's atomics up to $1.6\times$; we infer
+this from which kernels slow down and did not profile it. S2 stays bound by
+PCIe (+2\%). S3 stays within 8\% of its balanced time, because each row block
+sweeps all columns whatever the labels and only the padding moves. With
+free-running labels the skew is gone after the first iteration for every
+strategy, and so is its cost.
+
+\subsection{Real datasets and the baselines}
+\label{sec:baselines}
+
+\begin{table}[t]
+  \caption{Real datasets, 48\,GB budget: iteration time (ms). Pop.\ =
+    Popcorn (full $K$, cuSPARSE); Flash = FlashKKM TF32 (recomputes $K$);
+    medians; Popcorn of 10 repetitions. -- = $d$ above FlashKKM's limit.}
+  \label{tab:datasets}
+  \small
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    $n \times d$ & $k$ & in-mem & S1 & S2 & S3 & Pop. & Flash \\
+    \midrule
+    Letter    & 10 & 1.13 & 1.35 & 11.6 & \textbf{0.31} & 1.50 & 1.73 \\
+    $10.5\text{k} \times 16$ & 50 & 0.73 & 1.04 & 11.5 & \textbf{0.40} & 1.65 & 1.73 \\
+    Acoustic  & 10 & 44.5$^\dagger$ & 56.1 & 511 & \textbf{37.9} & 39.3$^\dagger$ & 62.0 \\
+    $78.8\text{k} \times 50$ & 50 & \textbf{36.9}$^\dagger$ & 55.6 & 508 & 39.3 & 39.0$^\dagger$ & 80.3 \\
+    MNIST     & 10 & 37.2 & 40.1 & 302 & 502 & \textbf{23.0}$^\dagger$ & -- \\
+    $60\text{k} \times 780$ & 50 & \textbf{21.2} & 32.2 & 299 & 500 & 23.0$^\dagger$ & -- \\
+    CIFAR-10  & 10 & 20.2 & 24.4 & 212 & 1917 & \textbf{16.4} & -- \\
+    $50\text{k} \times 3072$ & 50 & \textbf{15.3} & 23.0 & 210 & 1952 & 16.2 & -- \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  {\footnotesize $^\dagger$Does not fit the 24\,GB budget. S1, S2 and S3 fit
+  every dataset at 24\,GB.}
+\end{table}
+
+Table~\ref{tab:datasets} shows that the datasets follow the crossovers. Our
+S3 is fastest on Letter at every $k$ and on Acoustic at $k = 10$. At
+$k = 50$, in-memory overtakes it on Acoustic, as the $k = 50$ crossover
+($d \approx 43 < 50$) predicts. On MNIST and CIFAR-10, storing $K$ wins by
+13--126$\times$, and S3 is even slower than S2 there, consistent with the
+$d \approx 600$ crossover. The memory side matters as much: at the 24\,GB
+budget, neither our in-memory path nor Popcorn can hold Acoustic. There, S3
+(37.9\,ms) is the fastest exact option; S1, the next fastest that fits,
+takes 56.1\,ms. After 30 iterations, all four strategies agree with the
+double-precision reference on $\ge 99.95\%$ of labels for Letter, Acoustic
+and MNIST, and on 99.43--99.97\% for CIFAR-10 (more near-ties at $d = 3072$), with objectives within
+$2.5 \times 10^{-5}$; the differing points are near-equidistant ones
+decided by fp32 rounding.
+
+\textbf{Popcorn vs.\ our in-memory path.} Both store the full $K$ and have
+the same capacity at $d = 50$ (peak memory within 10\,MiB). At $k = 10$,
+Popcorn's SpMM is 19--27\% faster for $n \ge 60$k (59.7 vs.\ 81.4\,ms at
+$n = 100$k, medians of 10 runs in one session): this is the price of our atomic contention
+(Section~\ref{sec:contention}). At $k \ge 50$, where our bins stop colliding,
+ours is faster (iteration time 9.3 vs.\ 10.2\,ms at $n = 40$k). When
+$n/d \le 100$, Popcorn builds $K$ with SYRK into a second $n \times n$ buffer, so MNIST needs 27.0\,GiB for Popcorn
+against 13.6\,GiB for ours and does not fit 24\,GB. For $n > 65{,}536$
+Popcorn prints a wrong objective. We traced this to a 32-bit index that wraps
+when it reads $K$'s diagonal; the diagonal only enters the constant
+$\sum_i K_{ii}$ of the printed objective, and recomputing the wrapped reads
+reproduces Popcorn's values. Its timings and clustering are unaffected; we
+quote our objective (details in the repository).
+
+\textbf{FlashKKM vs.\ S3.} Both recompute $K$. At $d = 50$, S3 is
+$1.6\times$ faster than FlashKKM-TF32 at every $n$ from 40k to 215k (60.7
+vs.\ 98.5\,ms at $n = 100$k), and $2.3\times$ at 10k. FlashKKM's time stays
+flat ($\approx 15.6$\,ms at $n = 40$k) up to $d = 64$, so its tensor cores
+pay off only at larger $d$: FP16 overtakes S3 from $d = 100$, TF32 from
+$d = 256$. On \texttt{sm\_86} it refuses $d > 256$ (TF32) or $d > 512$
+(FP16), so it cannot run MNIST or CIFAR-10. Its reduced precision also leads
+the iterations to a different clustering in some cases, not consistently a
+worse one: its final objective (lower is better) is $5.27 \times 10^5$
+against $7.47 \times 10^5$ for every FP32 strategy at $d = 8$, but
+$3.14 \times 10^6$ against $2.49 \times 10^6$ on Acoustic and
+$4.17 \times 10^7$ against $3.94 \times 10^7$ at $n = 40$k, $k = 50$. Its result
+therefore depends on the precision, while all our strategies agree with the
+double-precision reference. S3 trades FlashKKM's peak throughput for that
+reproducibility and for any $d$.
+
+\textbf{CPU.} The OpenMP version runs on the same shared server as the GPU,
+where other users' jobs cannot be stopped, so every CPU result states the
+host load (of 128 hardware threads) during its runs. At $n = 20$k, $d = 50$
+and a load of 5--9 (Figure~\ref{fig:profiling}c), it takes 243.5\,ms per
+iteration on 1 thread and 12.6\,ms on 64 ($19.3\times$). Efficiency is 99\%
+at 2 threads, 86\% at 4, then 52--57\% from 8 to 32 and 30\% at 64, where the
+threads span both sockets; we have not explained the drop at 8 threads. A
+second set of runs, at a load of 41--51, compared pinned threads
+(\texttt{OMP\_PROC\_BIND=close}) and $K$'s pages interleaved over both
+sockets (\texttt{numactl}). Interleaving changed the 64-thread time by at most
+6\%, so placing $K$ on one socket is not the main limit. Pinning was 25\%
+faster at 64 threads (10.3 vs.\ 13.7\,ms) and the only variant still scaling
+past 32 threads, which suggests that threads migrating under the foreign load,
+not memory placement, flatten the curve. On the
+datasets, the best GPU strategy is 3.0--9.5$\times$ faster per iteration
+than 64 CPU threads, and 2.6--37$\times$ faster end to end, because the CPU
+spends 14.5--87.2\,s building $K$ (host load $\approx 30$ of 128 threads
+during those runs; spread 7--24\%).
+
+%% ==========================================================================
+\section{Related Work}
+
+\textbf{Popcorn}~\cite{popcorn2025} is our starting point. Its
+sparse-linear-algebra formulation makes each iteration fast, but it keeps the
+full $K$ resident and re-reads it. Our in-memory path uses its layout with our
+own kernels, and our results quantify what that layout costs: below
+$d \approx 55$, recomputing $K$ is as fast as reading Popcorn's stored $K$
+with $1/500$ of the memory, and at 24\,GB
+Popcorn cannot hold Acoustic or MNIST (it allocates a second $n \times n$
+buffer when $n/d \le 100$). Its cuSPARSE SpMM beats our label-indexed accumulation
+at small $k$, where our atomics contend, and loses at $k \ge 50$. \textbf{FlashKKM}, added to Popcorn's repository
+in September 2026~\cite{popcornrepo}, independently adopts recomputation: it
+rebuilds kernel blocks on tensor cores in TF32 or FP16 with CUTLASS. Our S3
+is hand-written FP32 on CUDA cores and exact up to fp32 rounding, so it
+is faster at low $d$ ($1.6\times$ at $d = 50$) and runs any $d$ in full
+precision, while FlashKKM's tensor cores win from $d \approx 100$ and its
+reduced precision can change the clustering (Section~\ref{sec:baselines}).
+\textbf{Bellavita et al.}~\cite{bellavita2026} scale exact Kernel K-means
+across many GPUs with communication-avoiding distributed algorithms and use a
+single-GPU sliding-window baseline that recomputes kernel blocks. We stay on
+one GPU and characterise when storing, streaming or recomputing wins, which
+their multi-GPU setting does not need to answer.
+\textbf{Baydoun et al.}~\cite{baydoun2018} parallelise Kernel K-means on
+CPU and GPU with a dense formulation that, as Popcorn notes, scales poorly
+beyond $k = 2$. Our sorted-column design handles any $k$ (tested to 1024)
+without atomics.
+\textbf{Kruli\v{s} and Kratochv\'{\i}l}~\cite{krulis2020} optimise
+classical K-means on GPUs, where the cost is $O(nkd)$ and there is no $K$.
+Their bottleneck differs from ours, though their treatment of the
+assignment step informed our warp-per-point argmin.
+\textbf{Approximate methods}~\cite{chitta2011} fit $K$ in memory by sampling
+it and change the answer. We keep the algorithm exact and change where the
+data lives. The \textbf{roofline model}~\cite{williams2009} frames our
+analysis. Our crossovers compare whole strategies and are not ridge points.
+
+%% ==========================================================================
+\section{Contributions of Each Member}
+
+\textbf{賴邑城 (112550009):} the S3 fused-recomputation strategy and its
+design steps; the roofline and profiling analysis; the measurement campaigns
+on the A6000 and the experiment log; the report.
+\textbf{周廷威 (112550013):} the shared framework (strategy interface, driver,
+budgets, assignment) with the CPU reference and the in-memory, S1 and S2
+strategies; the hardware microbenchmarks; the S2 overlap analysis.
+\textbf{張程翔 (112550205):} the experiment pipeline (sweep, collection,
+plots); the dataset conversion; the cost model and selector; the Popcorn and
+FlashKKM baselines.
+
+%% ==========================================================================
+\section{Conclusions}
+
+When the kernel matrix does not fit, there is no single best strategy, but
+one parameter mostly decides it: $d$. Storing $K$ (whole or as a triangle)
+caps $n$ near 107k or 150k on a 48\,GB card. Streaming it from the host lifts
+that cap to host memory but costs $10\times$ in time, because PCIe sets the
+pace. Recomputing it removes the memory limit, $10^6$ points in 0.7\,GiB, and
+below $d \approx 55$ it is as fast as the fastest stored $K$ (Popcorn's) with
+about $1/500$ of the memory, and $1.6\times$ faster than Popcorn's tensor-core
+recomputation at $d = 50$. Two lessons came from profiling rather than from
+planning. First, the label-indexed accumulation, not the arithmetic, is the
+hard part of this algorithm: it throttled our first fused kernel, and it still
+costs our stored-$K$ path a third of its bandwidth at small $k$, enough to put
+it 19--27\% behind Popcorn's SpMM there. Second, a cost model with the right
+form but assumed constants missed the crossovers; calibrated on one sweep, it
+predicts held-out runs within 13\% (median, per strategy), and its choices
+are on average within 2.5\% of the measured fastest, Popcorn included; most
+misses are near-ties, and the rest are where $k$ changes the bandwidth.
+
+\textbf{Future work.} A \texttt{cp.async} pipeline could close part of S3's
+gap to the FMA roof. Exploiting the symmetry of $K$ in S3 would halve its
+flops. Tensor-core variants would add a precision trade-off to the
+memory/time one. A contention-free accumulation for the stored-$K$ path
+(sorting, as in S3) and a $k$-aware selector are small, concrete next steps.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

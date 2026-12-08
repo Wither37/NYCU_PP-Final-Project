@@ -1,0 +1,71 @@
+% Profiling: (a) roofline (A6000 roofs from our microbenchmarks; byte model of
+% scripts/roofline.py), (b) S3 variants v0-v3 on the A6000 (a6000_v3_cliff; v0 from a6000_v0,
+% n = 40k, k = 10), (c) OpenMP scaling (cpu_threads, n = 20k, d = 50, k = 10).
+% Data: figures/data/*.dat from figures/make_data.py.
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=1.2cm},
+  width=0.345\textwidth, height=0.26\textwidth, kkm,
+]
+%% (a) roofline ------------------------------------------------------------
+\nextgroupplot[
+  xmode=log, ymode=log, xmin=0.05, xmax=2e4, ymin=0.004, ymax=90,
+  ytick={0.01,0.1,1,10}, yticklabels={0.01,0.1,1,10},
+  xlabel={arithmetic intensity (flop/byte)}, ylabel={TFLOP/s},
+  title={\footnotesize (a) roofline, RTX A6000}, title style={yshift=-4pt},
+  grid=none,
+]
+\addplot[black!60, thin, domain=0.05:2e4, samples=2] {33.77};
+\addplot[black!60, thin, domain=0.05:47.4, samples=2] {0.713*x};
+\addplot[black!40, thin, dashed, domain=0.05:15.35, samples=2] {2.2*x};
+\addplot[cStwo!70, thin, domain=0.05:2e4, samples=2] {0.02625*x};
+\node[font=\tiny, anchor=south west, inner sep=1pt] at (axis cs:0.06,33.77) {FMA 33.8\,TF/s};
+\node[font=\tiny, rotate=41, anchor=north, inner sep=1.5pt] at (axis cs:6,4.28) {DRAM 713\,GB/s};
+\node[font=\tiny, rotate=41, anchor=south, inner sep=1.5pt, black!60] at (axis cs:0.4,0.88) {L2};
+\node[font=\tiny, rotate=41, anchor=north, inner sep=1.5pt, cStwo] at (axis cs:30,0.79) {PCIe 26\,GB/s};
+\addplot[sInmem, only marks] table[x=ai, y=tflops] {figures/data/roofline_inmem.dat};
+\addplot[sSone,  only marks] table[x=ai, y=tflops] {figures/data/roofline_s1.dat};
+\addplot[sStwo,  only marks] table[x=ai, y=tflops] {figures/data/roofline_s2.dat};
+\addplot[sSthree, only marks] table[x=ai, y=tflops] {figures/data/roofline_s3.dat};
+\node[endlabel=cInmem, anchor=north] at (axis cs:0.25,0.072) {in-mem};
+\node[endlabel=cSone,  anchor=west] at (axis cs:0.62,0.1) {S1};
+\node[endlabel=cStwo,  anchor=west] at (axis cs:0.62,0.011) {S2};
+\node[endlabel=cSthree, anchor=west, align=left] at (axis cs:85,11) {S3\\L2 miss};
+\node[endlabel=cSthree, anchor=north] at (axis cs:3000,2.6) {S3, L2 hit};
+%% (b) S3 variants ---------------------------------------------------------
+\nextgroupplot[
+  xmode=log, log basis x=2, xmin=12, xmax=2800, ymin=0, ymax=36,
+  xtick={16,32,64,128,256,512,1024,2048}, xticklabels={16,32,64,128,256,512,1k,2k},
+  xlabel={$d$}, ylabel={TFLOP/s ($2n^2d$ / time)},
+  title={\footnotesize (b) S3 design steps ($n = 40$k)}, title style={yshift=-4pt},
+]
+\draw[black!60, thin] (axis cs:12,33.77) -- (axis cs:2800,33.77)
+  node[pos=0.02, anchor=north west, font=\tiny] {FMA roof};
+\draw[black!35, thin, dashed] (axis cs:12,16.9) -- (axis cs:2800,16.9)
+  node[pos=0.98, anchor=south east, font=\tiny, black!60] {50\%};
+\addplot[black!55, densely dotted, semithick, mark=x, mark size=2pt, unbounded coords=discard] table[x=d, y=v0] {figures/data/s3_variants_vs_d.dat};
+\addplot[cSthree!55, densely dotted, mark=o, mark size=1.2pt] table[x=d, y=v1] {figures/data/s3_variants_vs_d.dat};
+\addplot[cSthree!75, dashed, mark=triangle, mark size=1.4pt] table[x=d, y=v2] {figures/data/s3_variants_vs_d.dat};
+\addplot[sSthree] table[x=d, y=v3] {figures/data/s3_variants_vs_d.dat};
+\node[endlabel=black!60, anchor=north] at (axis cs:40,4.3) {v0 atomics};
+\node[endlabel=cSthree!70!black, anchor=north] at (axis cs:760,7.4) {v1 sorted};
+\node[endlabel=cSthree!70!black, anchor=north] at (axis cs:128,14.2) {v2 core};
+\node[endlabel=cSthree!70!black, anchor=south] at (axis cs:192,19.6) {v3 L2 order};
+%% (c) OpenMP --------------------------------------------------------------
+\nextgroupplot[
+  xmode=log, ymode=log, log basis x=2, log basis y=2,
+  xmin=0.8, xmax=80, ymin=0.6, ymax=80,
+  xtick={1,2,4,8,16,32,64}, xticklabels={1,2,4,8,16,32,64},
+  ytick={1,2,4,8,16,32,64}, yticklabels={1,2,4,8,16,32,64},
+  xlabel={OpenMP threads}, ylabel={speedup over 1 thread},
+  title={\footnotesize (c) CPU version ($n = 20$k)}, title style={yshift=-4pt},
+]
+\addplot[black!40, thin, dashed, domain=1:64, samples=2] {x};
+\node[font=\tiny, black!60, rotate=38, anchor=south] at (axis cs:12,12.5) {ideal};
+\addplot[black, mark=*, mark size=1.1pt,
+  nodes near coords={\pgfmathprintnumber[fixed, precision=0]{\pgfplotspointmeta}\%},
+  nodes near coords style={font=\tiny, anchor=north west, inner sep=1pt},
+  point meta={100*\thisrow{efficiency}}]
+  table[x=threads, y=speedup] {figures/data/omp_threads.dat};
+\end{groupplot}
+\end{tikzpicture}

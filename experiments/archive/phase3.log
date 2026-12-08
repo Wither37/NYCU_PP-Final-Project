@@ -1,0 +1,25 @@
+##### phase3 start 2026-12-06T03:10:15+08:00 load 3.71 4.36 7.43
+               total        used        free      shared  buff/cache   available
+Mem:            1007         470         112         386         823         537
+# 2026-12-06T03:10:16+08:00 host gpu7.cplab.cs.nycu.edu.tw load 3.71 4.36 7.43 GPU 3, specs: experiments/xover_inmem.json experiments/xover_s2.json experiments/large_n.json, sweep args: 
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 0 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 0 %, 25777 MiB
+# 5, 0 %, 18 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 0 %, 24788 MiB
+=== experiments/xover_inmem.json 03:10:16
+gpu_hold: holding 256 MiB (pid 444520, parent 444491, max 8.0 h)
+# sweep xover_inmem: 40 configurations x 3 reps = 120 runs -> /home/yclai/NYCU_PP-Final-Project/results/xover_inmem
+# done: ok 120
+=== experiments/xover_s2.json 03:20:42
+# sweep xover_s2: 16 configurations x 3 reps = 48 runs -> /home/yclai/NYCU_PP-Final-Project/results/xover_s2
+# done: ok 48
+=== experiments/large_n.json 03:29:28
+# sweep large_n: 6 configurations x 3 reps = 18 runs -> /home/yclai/NYCU_PP-Final-Project/results/large_n
+Terminated
+gpu_hold: released

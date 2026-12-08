@@ -13,6 +13,8 @@ struct IterStats {
   double objective = 0;  // sum_i min_j D[i][j] after the assignment
   int64_t changed = 0;   // points whose label changed
   int nonempty = 0;      // clusters with |L_j| > 0 entering the iteration
+  std::vector<int64_t> sizes;  // |L_j| entering the iteration (CPU: always;
+                               // GPU: only with GpuRunOptions::record_sizes)
 };
 
 // Shared assignment math (Eqs. 2-4 of the proposal), double precision.

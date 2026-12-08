@@ -1,0 +1,108 @@
+# 2026-12-06T01:48:25+08:00 phase1 on GPU 3, load 45.11 58.16 58.94
+# 0, 100 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 100 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 100 %, 25777 MiB
+# 5, 0 %, 3065 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 100 %, 24954 MiB
+=== sanitizers (v3 with padding) 01:48:25
+gpu_hold: holding 256 MiB (pid 172034, parent 171902, max 8.0 h)
+v3 memcheck k=10 d=20 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 memcheck k=10 d=20 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 memcheck k=10 d=21 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 memcheck k=10 d=21 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 memcheck k=300 d=20 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 memcheck k=300 d=20 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 memcheck k=300 d=21 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 memcheck k=300 d=21 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 racecheck k=10 d=20 P=0 exit=0 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+v3 racecheck k=10 d=20 P=3 exit=0 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+v3 racecheck k=10 d=21 P=0 exit=0 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+v3 racecheck k=10 d=21 P=3 exit=0 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+v3 racecheck k=300 d=20 P=0 exit=0 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+v3 racecheck k=300 d=20 P=3 exit=0 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+v3 racecheck k=300 d=21 P=0 exit=0 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+v3 racecheck k=300 d=21 P=3 exit=0 ========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+v3 synccheck k=10 d=20 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 synccheck k=10 d=20 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 synccheck k=10 d=21 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 synccheck k=10 d=21 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 synccheck k=300 d=20 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 synccheck k=300 d=20 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 synccheck k=300 d=21 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 synccheck k=300 d=21 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 initcheck k=10 d=20 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 initcheck k=10 d=20 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 initcheck k=10 d=21 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 initcheck k=10 d=21 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 initcheck k=300 d=20 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 initcheck k=300 d=20 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 initcheck k=300 d=21 P=0 exit=0 ========= ERROR SUMMARY: 0 errors
+v3 initcheck k=300 d=21 P=3 exit=0 ========= ERROR SUMMARY: 0 errors
+=== hwbench 01:49:34
+visible devices: 1
+--- device 0 ---
+name                 : NVIDIA RTX A6000
+compute capability   : 8.6
+SM count             : 84
+FP32 cores per SM    : 128
+boost clock          : 1.800 GHz
+memory clock         : 8001 MHz
+memory bus width     : 384 bit
+total global memory  : 48539 MiB
+L2 cache             : 6144 KiB
+shared mem per block : 49152 B
+shared mem per SM    : 102400 B
+warp size            : 32
+async engine count   : 2
+ECC enabled          : 0
+theoretical FP32 peak: 38.71 TFLOP/s  (SM x cores x 2 x clock)
+theoretical mem BW   : 768.1 GB/s  (2 x memclk x bus/8)
+--- bw_gpu
+# bytes_moved_per_trial 2147483648 (read+write), blocks 2688 threads 256
+GPU trial 0     3.160 ms   679.57 GB/s
+GPU trial 1     3.161 ms   679.35 GB/s
+GPU trial 2     3.158 ms   680.01 GB/s
+GPU trial 3     3.161 ms   679.35 GB/s
+GPU trial 4     3.158 ms   680.01 GB/s
+--- fma
+device NVIDIA RTX A6000, 84 SMs, 504 blocks x 256 threads, 2.16e+12 flops per trial
+trial 0: 65.327 ms  33.136 TFLOP/s
+trial 1: 64.118 ms  33.761 TFLOP/s
+trial 2: 64.098 ms  33.771 TFLOP/s
+trial 3: 64.080 ms  33.781 TFLOP/s
+trial 4: 64.091 ms  33.775 TFLOP/s
+F_fma median 33.771 TFLOP/s (min 33.136, max 33.781)
+1635 MHz, 2100 MHz, 82.11 W, 300.00 W
+--- bw_cache
+device NVIDIA RTX A6000, L2 6291456 bytes, 84 SMs
+size_MiB  reps  median_GB/s  min  max
+       1  4096       2352.4  2349.8  2353.7
+       2  2048       2010.7  2004.0  2014.6
+       4  1024       2245.3  2242.9  2245.3
+       8   512       1662.4  1498.0  1671.7
+      16   256        718.7   718.7   718.8
+      32   128        715.4   715.4   715.6
+      64    64        713.0   712.8   713.2
+     128    32        712.2   711.6   712.3
+     256    16        712.7   712.6   713.0
+     512     8        713.0   712.7   713.2
+    1024     4        713.0   712.7   713.0
+=== nsys test (S2, CUDA trace only) 01:49:50
+Failed to write CUDA config file
+total 0
+drwxrwxrwx 1 yclai users   0 Dec  6 01:49 .
+drwxrwxrwx 1 yclai users 324 Dec  6 01:49 ..
+ERROR: Specified input file (/home_nfs/yclai/kkm_nsys/s2_n40k_d50.qdrep) does not exist.
+
+usage: nsys stats [<args>] <input-file>
+Try 'nsys stats --help' for more information.
+=== padding check 01:49:50
+[150/150] s3_variant-3_d-57_n-120000_rep4: ok (6.4 s)  [CONTENDED: GPU busy before the run]
+# done: ok 150
+=== phase1 done 02:04:44
+gpu_hold: released

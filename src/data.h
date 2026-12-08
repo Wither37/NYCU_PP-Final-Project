@@ -29,8 +29,11 @@ Dataset load_binary(const std::string& path);
 void save_binary(const Dataset& ds, const std::string& path);
 
 // Fixed initial labels, identical for every implementation:
-// label[i] = splitmix64(seed + i) mod k.
-std::vector<int> initial_labels(int64_t n, int k, uint64_t seed);
+// label[i] = splitmix64(seed + i) mod k (skew = 0, roughly equal sizes).
+// skew > 0: label j drawn with probability proportional to (j + 1)^-skew
+// (Zipf; cluster 0 largest) from the same per-point splitmix64 draw, by
+// inverting the cumulative weights. Deterministic on any platform.
+std::vector<int> initial_labels(int64_t n, int k, uint64_t seed, double skew = 0.0);
 
 uint64_t splitmix64(uint64_t x);
 

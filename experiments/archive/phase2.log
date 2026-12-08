@@ -1,0 +1,113 @@
+##### phase2 start 2026-12-06T02:20:53+08:00
+# 2026-12-06T02:20:53+08:00 host gpu7.cplab.cs.nycu.edu.tw load 22.13 39.15 47.21 GPU 3, specs: experiments/vs_k.json experiments/vs_d.json experiments/vs_n.json, sweep args: --only strategy=s3
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 66 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 99 %, 40715 MiB
+# 5, 89 %, 17956 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 0 %, 15889 MiB
+=== experiments/vs_k.json 02:20:53
+gpu_hold: holding 256 MiB (pid 304884, parent 304858, max 8.0 h)
+# sweep vs_k: 3 configurations x 3 reps = 9 runs -> /home/yclai/NYCU_PP-Final-Project/results/vs_k
+# done: ok 9
+=== experiments/vs_d.json 02:21:37
+# sweep vs_d: 17 configurations x 3 reps = 51 runs -> /home/yclai/NYCU_PP-Final-Project/results/vs_d
+# done: ok 51
+=== experiments/vs_n.json 02:30:02
+# sweep vs_n: 24 configurations x 3 reps = 72 runs -> /home/yclai/NYCU_PP-Final-Project/results/vs_n
+# done: ok 72
+=== done 02:38:16
+gpu_hold: released
+# 2026-12-06T02:38:16+08:00 host gpu7.cplab.cs.nycu.edu.tw load 10.54 14.46 25.05 GPU 8, specs: experiments/vs_k.json experiments/vs_d.json experiments/vs_n.json, sweep args: --only strategy=s3 --rerun-contended
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 0 %, 25777 MiB
+# 3, 12 %, 19 MiB
+# 4, 100 %, 40715 MiB
+# 5, 99 %, 14910 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 81 %, 24788 MiB
+=== experiments/vs_k.json 02:38:16
+# sweep vs_k: 3 configurations x 3 reps = 9 runs -> /home/yclai/NYCU_PP-Final-Project/results/vs_k
+# done: skipped 9
+=== experiments/vs_d.json 02:38:16
+# sweep vs_d: 17 configurations x 3 reps = 51 runs -> /home/yclai/NYCU_PP-Final-Project/results/vs_d
+# done: skipped 51
+=== experiments/vs_n.json 02:38:16
+# sweep vs_n: 24 configurations x 3 reps = 72 runs -> /home/yclai/NYCU_PP-Final-Project/results/vs_n
+# done: skipped 72
+=== done 02:38:16
+# 2026-12-06T02:38:17+08:00 host gpu7.cplab.cs.nycu.edu.tw load 10.54 14.46 25.05 GPU 3, specs: experiments/datasets.json, sweep args: --only budget_gb=24
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 100 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 100 %, 40715 MiB
+# 5, 100 %, 14910 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 9 %, 18 MiB
+# 9, 100 %, 24788 MiB
+=== experiments/datasets.json 02:38:18
+gpu_hold: holding 256 MiB (pid 355222, parent 355199, max 8.0 h)
+# sweep datasets: 12 configurations x 3 reps = 36 runs -> /home/yclai/NYCU_PP-Final-Project/results/datasets
+# done: ok 33, over_budget 3
+=== done 02:44:07
+gpu_hold: released
+# 2026-12-06T02:44:07+08:00 host gpu7.cplab.cs.nycu.edu.tw load 6.74 10.47 20.06 GPU 8, specs: experiments/datasets.json, sweep args: --only budget_gb=24 --rerun-contended
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 0 %, 25777 MiB
+# 3, 7 %, 19 MiB
+# 4, 100 %, 40715 MiB
+# 5, 88 %, 14910 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 0 %, 24788 MiB
+=== experiments/datasets.json 02:44:08
+# sweep datasets: 12 configurations x 3 reps = 36 runs -> /home/yclai/NYCU_PP-Final-Project/results/datasets
+# done: skipped 36
+=== done 02:44:08
+# 2026-12-06T02:44:09+08:00 host gpu7.cplab.cs.nycu.edu.tw load 6.84 10.43 19.99 GPU 3, specs: experiments/datasets.json, sweep args: --only budget_gb=48
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 0 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 100 %, 40715 MiB
+# 5, 97 %, 14910 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 8 %, 18 MiB
+# 9, 0 %, 24788 MiB
+=== experiments/datasets.json 02:44:09
+gpu_hold: holding 256 MiB (pid 370424, parent 370387, max 8.0 h)
+# sweep datasets: 12 configurations x 3 reps = 36 runs -> /home/yclai/NYCU_PP-Final-Project/results/datasets
+# done: ok 36
+=== done 02:50:07
+gpu_hold: released
+# 2026-12-06T02:50:08+08:00 host gpu7.cplab.cs.nycu.edu.tw load 5.72 7.75 15.75 GPU 3, specs: experiments/datasets.json, sweep args: --only budget_gb=48 --rerun-contended
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 0 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 0 %, 25777 MiB
+# 5, 94 %, 14910 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 0 %, 24788 MiB
+=== experiments/datasets.json 02:50:08
+# sweep datasets: 12 configurations x 3 reps = 36 runs -> /home/yclai/NYCU_PP-Final-Project/results/datasets
+# done: skipped 36
+=== done 02:50:08
+##### cpu_threads 2026-12-06T02:50:08+08:00 load 5.58 7.69 15.68
+# sweep cpu_threads: 7 configurations x 3 reps = 21 runs -> /home/yclai/NYCU_PP-Final-Project/results/cpu_threads
+# done: ok 21
+##### phase2 done 2026-12-06T02:52:51+08:00 load 6.57 7.50 14.35

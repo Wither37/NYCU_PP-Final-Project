@@ -34,6 +34,11 @@ void usage() {
     --k K                 clusters, 1..1024              (default 10)
     --iters I             fixed iteration count          (default 30)
     --seed S              data and initial-label seed    (default 1)
+    --init-skew S         Zipf exponent of the initial label sizes;
+                          0 = uniform (default 0)
+    --record-sizes B      1: report cluster sizes every iteration (default 0)
+    --freeze-labels B     1: GPU load-balance benchmark, every iteration uses
+                          the initial labels (no clustering)   (default 0)
   memory:
     --budget-gb G         nominal GPU budget; 90% usable (default 24)
     --host-budget-gb G    host budget (default 0.8 * MemAvailable)
@@ -101,6 +106,8 @@ int main(int argc, char** argv) {
   uint64_t seed = 1;
   double budget_gb = 24, host_budget_gb = 0;
   bool check = false;
+  double init_skew = 0;
+  bool record_sizes = false, freeze_labels = false;
   StrategyOptions sopts;
 
   for (int a = 1; a < argc; ++a) {
@@ -119,6 +126,9 @@ int main(int argc, char** argv) {
     else if (o == "--k") { need(1); k = std::stoi(argv[++a]); }
     else if (o == "--iters") { need(1); iters = std::stoi(argv[++a]); }
     else if (o == "--seed") { need(1); seed = std::stoull(argv[++a]); }
+    else if (o == "--init-skew") { need(1); init_skew = std::stod(argv[++a]); }
+    else if (o == "--record-sizes") { need(1); record_sizes = std::stoi(argv[++a]) != 0; }
+    else if (o == "--freeze-labels") { need(1); freeze_labels = std::stoi(argv[++a]) != 0; }
     else if (o == "--budget-gb") { need(1); budget_gb = std::stod(argv[++a]); }
     else if (o == "--host-budget-gb") { need(1); host_budget_gb = std::stod(argv[++a]); }
     else if (o == "--tile") { need(1); sopts.tile = std::stoi(argv[++a]); }
@@ -134,6 +144,14 @@ int main(int argc, char** argv) {
     else { std::cerr << "unknown option " << o << "\n"; usage(); return 1; }
   }
   if (k < 1 || k > kMaxK) { std::cerr << "--k must be in [1, 1024]\n"; return 1; }
+  if (freeze_labels && strategy == "cpu") {
+    std::cerr << "--freeze-labels needs a GPU strategy\n";
+    return 1;
+  }
+  if (!(init_skew >= 0) || init_skew > 10) {
+    std::cerr << "--init-skew must be in [0, 10]\n";
+    return 1;
+  }
   if (threads > 0) omp_set_num_threads(threads);
 
   Dataset ds;
@@ -153,7 +171,7 @@ int main(int argc, char** argv) {
   }
 
   // Labels use a seed stream separate from the data generator's.
-  const std::vector<int> init = initial_labels(ds.n, k, seed ^ 0x5eedull);
+  const std::vector<int> init = initial_labels(ds.n, k, seed ^ 0x5eedull, init_skew);
   const size_t dev_budget = static_cast<size_t>(budget_gb * kGiB);
   const size_t host_budget = host_budget_gb > 0
                                  ? static_cast<size_t>(host_budget_gb * kGiB)
@@ -166,7 +184,9 @@ int main(int argc, char** argv) {
   js << std::setprecision(kJsonDigits);
   js << "{\n  \"dataset\": \"" << json_escape(ds.name) << "\", \"n\": " << ds.n
      << ", \"d\": " << ds.d << ", \"k\": " << k << ", \"iters\": " << iters
-     << ", \"seed\": " << seed << ",\n  \"strategy\": \"" << strategy << "\""
+     << ", \"seed\": " << seed << ", \"init_skew\": " << init_skew
+     << ", \"freeze_labels\": " << (freeze_labels ? "true" : "false")
+     << ",\n  \"strategy\": \"" << strategy << "\""
      // Nominal budgets are recorded even when the run ends over_budget.
      << ", \"budget_bytes\": " << dev_budget << ", \"host_budget_bytes\": " << host_budget;
 
@@ -194,6 +214,8 @@ int main(int argc, char** argv) {
       opt.device_budget = dev_budget;
       opt.host_budget = host_budget;
       opt.sopts = sopts;
+      opt.record_sizes = record_sizes;
+      opt.freeze_labels = freeze_labels;
       int dev = 0;
       CUDA_CHECK(cudaGetDevice(&dev));
       cudaDeviceProp prop;
@@ -233,6 +255,23 @@ int main(int argc, char** argv) {
     std::vector<double> obj;
     for (auto& s : its) obj.push_back(s.objective);
     js << ",\n  \"objective\": " << json_array(obj);
+    if (record_sizes) {
+      // Sizes entering each iteration (iteration 1 = the initial labels),
+      // then the sizes of the final labels.
+      auto ints = [](const std::vector<int64_t>& v) {
+        std::ostringstream o;
+        o << "[";
+        for (size_t j = 0; j < v.size(); ++j) o << (j ? "," : "") << v[j];
+        o << "]";
+        return o.str();
+      };
+      js << ",\n  \"cluster_sizes\": [";
+      for (size_t t = 0; t < its.size(); ++t)
+        js << (t ? ",\n    " : "\n    ") << ints(its[t].sizes);
+      std::vector<int64_t> fin(k, 0);
+      for (int l : labels) ++fin[l];
+      js << "],\n  \"final_sizes\": " << ints(fin);
+    }
     if (!its.empty())
       std::printf("objective first %.9g last %.9g | changed in last iter %lld | nonempty %d\n",
                   its.front().objective, its.back().objective,

@@ -253,6 +253,42 @@ void test_gpu_S() {
   }
 }
 
+void test_init_skew() {
+  std::puts("cpu: initial labels, uniform and Zipf-skewed (--init-skew)");
+  const int64_t n = 200000;
+  for (int k : {1, 10, 100}) {
+    // skew 0 is the original rule, bit for bit.
+    auto u = initial_labels(n, k, 77);
+    auto u0 = initial_labels(n, k, 77, 0.0);
+    bool same = u == u0;
+    for (int64_t i = 0; i < n && same; ++i)
+      same = u[i] == static_cast<int>(splitmix64(77 + static_cast<uint64_t>(i)) % k);
+    EXPECT(same, "k=%d: skew 0 differs from splitmix64 mod k", k);
+    for (double s : {1.0, 1.5}) {
+      auto a = initial_labels(n, k, 77, s), b = initial_labels(n, k, 77, s);
+      EXPECT(a == b, "k=%d s=%g: not deterministic", k, s);
+      std::vector<int64_t> cnt(k, 0);
+      bool in_range = true;
+      for (int l : a) {
+        in_range = in_range && l >= 0 && l < k;
+        if (l >= 0 && l < k) ++cnt[l];
+      }
+      EXPECT(in_range, "k=%d s=%g: label out of range", k, s);
+      double z = 0;
+      for (int j = 0; j < k; ++j) z += std::pow(j + 1.0, -s);
+      // Each count within 5 binomial standard deviations (+1) of n p_j.
+      int bad = -1;
+      for (int j = 0; j < k && bad < 0; ++j) {
+        double p = std::pow(j + 1.0, -s) / z, sd = std::sqrt(n * p * (1 - p));
+        if (std::fabs(cnt[j] - n * p) > 5 * sd + 1) bad = j;
+      }
+      EXPECT(bad < 0, "k=%d s=%g: cluster %d has %lld, expected %.0f", k, s, bad,
+             bad < 0 ? 0LL : (long long)cnt[bad],
+             bad < 0 ? 0.0 : n * std::pow(bad + 1.0, -s) / z);
+    }
+  }
+}
+
 void test_gpu_full_run() {
   std::puts("gpu: 30-iteration runs agree with the CPU reference");
   Dataset ds = make_blobs(3000, 10, 10, 42, 1.0f, 0.4f);
@@ -282,6 +318,40 @@ void test_gpu_full_run() {
     EXPECT(a >= 0.999, "%s agreement %.5f", strat, a);
     EXPECT(rel < 1e-5, "%s objective rel %.3g", strat, rel);
     EXPECT(std::abs(first_changed_diff) <= 1, "%s first-iteration changes differ", strat);
+  }
+}
+
+void test_gpu_record_sizes() {
+  std::puts("gpu: recorded cluster sizes equal the CPU reference's (skewed start)");
+  Dataset ds = make_blobs(3000, 10, 10, 42, 1.0f, 0.4f);
+  const int k = 10, iters = 5;
+  auto init = initial_labels(ds.n, k, 9, 1.5);
+  CpuRunResult ref = cpu_run(ds, k, iters, init, kHostBudget);
+  for (const char* name : {"inmem", "s3"}) {
+    GpuRunOptions o;
+    o.strategy = name;
+    o.k = k;
+    o.iters = iters;
+    o.device_budget = kBigBudget;
+    o.host_budget = kHostBudget;
+    o.record_sizes = true;
+    GpuRunResult r = gpu_run(ds, init, o);
+    bool ok = r.iters.size() == ref.iters.size();
+    for (size_t t = 0; ok && t < r.iters.size(); ++t) {
+      int64_t sum = 0;
+      for (int64_t c : r.iters[t].sizes) sum += c;
+      ok = r.iters[t].sizes == ref.iters[t].sizes && sum == ds.n;
+    }
+    EXPECT(ok, "%s: GPU cluster sizes differ from the CPU's", name);
+    o.record_sizes = false;
+    GpuRunResult r2 = gpu_run(ds, init, o);
+    EXPECT(r2.iters[0].sizes.empty(), "%s: sizes recorded although off", name);
+    o.record_sizes = true;
+    o.freeze_labels = true;
+    GpuRunResult r3 = gpu_run(ds, init, o);
+    bool frozen = true;
+    for (const IterStats& s : r3.iters) frozen = frozen && s.sizes == ref.iters[0].sizes;
+    EXPECT(frozen, "%s: frozen labels changed the cluster sizes", name);
   }
 }
 
@@ -389,10 +459,12 @@ int main(int argc, char** argv) {
   test_tiles();
   test_cpu_reference();
   test_cpu_assign_rules();
+  test_init_skew();
   if (!cpu_only) {
     test_gpu_assign();
     test_gpu_S();
     test_gpu_full_run();
+    test_gpu_record_sizes();
     test_s3_deterministic();
     test_s3_v3_matches_v2();
     test_budget();

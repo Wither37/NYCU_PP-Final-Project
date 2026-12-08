@@ -25,6 +25,10 @@ class GpuAssign {
   IterStats run(const float* S, const float* diag, const int* labels_old,
                 int* labels_new, cudaStream_t stream);
 
+  // Also return the k cluster sizes (IterStats::sizes): one extra k-int copy
+  // per iteration, so off by default.
+  void set_record_sizes(bool on) { record_sizes_ = on; }
+
  private:
   int64_t n_;
   int k_;
@@ -37,6 +41,7 @@ class GpuAssign {
   double* objective_ = nullptr;
   unsigned long long* changed_ = nullptr;
   int* nonempty_ = nullptr;
+  bool record_sizes_ = false;
 };
 
 }  // namespace kkm

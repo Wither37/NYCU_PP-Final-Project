@@ -1,0 +1,10 @@
+{
+  "name": "popcorn10_vs_n",
+  "reps": 10,
+  "timeout_s": 1800,
+  "base": {"d": 50, "k": 10, "budget_gb": 48},
+  "grid": {
+    "strategy": ["popcorn", "inmem", "s3"],
+    "n": [40000, 60000, 76000, 80000, 100000, 107000]
+  }
+}

@@ -1,0 +1,15 @@
+# 2026-12-08T22:30:03+08:00 host gpu7.cplab.cs.nycu.edu.tw load 32.95 31.69 29.80 GPU 8 before: 0 %, 18 MiB
+dataset blobs(n=40000,d=50,c=10,seed=1)  n=40000 d=50 k=10 iters=5 strategy=s2
+gpu NVIDIA RTX A6000 | upload 2.60 ms | setup 1898.47 ms | S median 146.453 ms | iter median 146.744 ms mean 146.849 ms | total 3458.29 ms
+device peak 0.072 GiB of 21.600 GiB | pinned peak 3.280 GiB of 368.285 GiB
+objective first 87870843.5 last 32815238.8 | changed in last iter 252 | nonempty 8
+Collecting data...
+Generating '/home_nfs/twchou/tmp/nsys-report-1a57.qdstrm'
+[1/1] [0%                          ] a6000_s2_n40000_nbuf1.nsys-rep[1/1] [0%                          ] a6000_s2_n40000_nbuf1.nsys-rep[1/1] [====28%                     ] a6000_s2_n40000_nbuf1.nsys-rep[1/1] [===========53%              ] a6000_s2_n40000_nbuf1.nsys-rep[1/1] [=================73%        ] a6000_s2_n40000_nbuf1.nsys-rep[1/1] [=======================94%  ] a6000_s2_n40000_nbuf1.nsys-rep[1/1] [=======================95%  ] a6000_s2_n40000_nbuf1.nsys-rep[1/1] [========================100%] a6000_s2_n40000_nbuf1.nsys-rep[1/1] [========================100%] a6000_s2_n40000_nbuf1.nsys-rep
+Generated:
+	/home/twchou/NYCU_PP-Final-Project/results/nsys/a6000_s2_n40000_nbuf1.nsys-rep
+# 2026-12-08T22:30:30+08:00 GPU 8 after: 0 %, 18 MiB load 30.95 31.34 29.73
+-rw-r--r-- 1 twchou users 155019 Dec  8 22:30 results/nsys/a6000_s2_n40000_nbuf1_cuda_gpu_trace.csv
+-rw-r--r-- 1 twchou users   1341 Dec  8 22:30 results/nsys/a6000_s2_n40000_nbuf1.log
+-rw-rw-r-- 1 twchou users 822439 Dec  8 22:30 results/nsys/a6000_s2_n40000_nbuf1.nsys-rep
+-rw-r--r-- 1 twchou users 954368 Dec  8 22:30 results/nsys/a6000_s2_n40000_nbuf1.sqlite

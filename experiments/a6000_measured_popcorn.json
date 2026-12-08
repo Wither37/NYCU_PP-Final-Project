@@ -1,0 +1,84 @@
+{
+  "a6000_measured_popcorn": {
+    "B_gpu_GBps": 481.3258,
+    "B_pcie_GBps": 25.5132,
+    "B_popcorn_GBps": 618.9124,
+    "F_eff_TFLOPs": [
+      [
+        2,
+        3.5465
+      ],
+      [
+        4,
+        7.0966
+      ],
+      [
+        8,
+        14.0736
+      ],
+      [
+        16,
+        16.1394
+      ],
+      [
+        26,
+        14.1723
+      ],
+      [
+        32,
+        16.9125
+      ],
+      [
+        50,
+        15.8851
+      ],
+      [
+        57,
+        15.9689
+      ],
+      [
+        64,
+        17.8796
+      ],
+      [
+        100,
+        17.4539
+      ],
+      [
+        128,
+        18.2668
+      ],
+      [
+        256,
+        18.1747
+      ],
+      [
+        512,
+        15.7738
+      ],
+      [
+        737,
+        12.5402
+      ],
+      [
+        1024,
+        10.2327
+      ],
+      [
+        2048,
+        8.5305
+      ],
+      [
+        3072,
+        8.1209
+      ]
+    ],
+    "description": "a6000_measured: calibrated from /home/yclai/kkm_20261208/prev_results/vs_d/runs.csv (n=40000), s_ms_med, 2026-12-08; B_popcorn from results/popcorn10_vs_d (10 reps, iter_ms_mean, median over d=32..100)",
+    "status": {
+      "B_gpu_GBps": "calibrated from /home/yclai/kkm_20261208/prev_results/vs_d/runs.csv (n=40000), s_ms_med, 2026-12-08: median of 17 configs",
+      "B_pcie_GBps": "calibrated from /home/yclai/kkm_20261208/prev_results/vs_d/runs.csv (n=40000), s_ms_med, 2026-12-08: median of 17 configs",
+      "B_popcorn_GBps": "calibrated from /home/yclai/kkm_20261208/prev_results/vs_d/runs.csv (n=40000), s_ms_med, 2026-12-08: median of 17 configs (Popcorn timed by iter_ms_mean)",
+      "F_eff_TFLOPs": "calibrated from /home/yclai/kkm_20261208/prev_results/vs_d/runs.csv (n=40000), s_ms_med, 2026-12-08: median per d over n"
+    }
+  }
+}

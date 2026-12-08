@@ -1,0 +1,7 @@
+{
+  "name": "a6000_v0",
+  "reps": 3,
+  "timeout_s": 1800,
+  "base": {"strategy": "s3", "n": 40000, "d": 50, "k": 1000, "seed": 1, "budget_gb": 24},
+  "grid": {"s3_variant": [0, 1, 2, 3]}
+}

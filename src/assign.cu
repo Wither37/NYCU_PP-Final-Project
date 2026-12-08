@@ -2,6 +2,8 @@
 #include <cfloat>
 
 #include "assign.h"
+
+#include <vector>
 #include "common.h"
 
 namespace kkm {
@@ -168,8 +170,15 @@ IterStats GpuAssign::run(const float* S, const float* diag, const int* labels_ol
                              stream));
   CUDA_CHECK(cudaMemcpyAsync(&st.nonempty, nonempty_, sizeof(int),
                              cudaMemcpyDeviceToHost, stream));
+  std::vector<int> sz;
+  if (record_sizes_) {
+    sz.resize(k_);
+    CUDA_CHECK(cudaMemcpyAsync(sz.data(), size_, k_ * sizeof(int),
+                               cudaMemcpyDeviceToHost, stream));
+  }
   CUDA_CHECK(cudaStreamSynchronize(stream));
   st.changed = static_cast<int64_t>(chg);
+  st.sizes.assign(sz.begin(), sz.end());
   return st;
 }
 

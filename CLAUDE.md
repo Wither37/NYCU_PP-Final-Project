@@ -76,6 +76,12 @@ tests/test_kkm.cu   strategies vs CPU reference, assignment rules, budgets
 baselines/popcorn/  the real Popcorn (pinned commit, unmodified): build.sh builds it
                     and the driver popcorn_bench.cpp into .popcorn/ (gitignored, with
                     a private CUDA 12.9); README.md: requirements and caveats
+experiments/archive/  committed summaries (runs.csv, batch scripts/logs, profiler CSV)
+                    of the results the report and RESULTS.md cite; results/<name>
+                    there = archive/<name>; full detail stays in results/; README.md
+report/             final report (ACM sigconf, XeLaTeX, `make`); figure data from
+                    report/figures/make_data.py (runs.csv from experiments/archive,
+                    roofline from the JSON reports in results/)
 experiments/        sweep specs (*.json) + README.md: how to run, every parameter
                     vs_n, vs_d, vs_k, cpu_threads (gpu7); smoke, cpu_threads_local (laptop)
                     machines.json: cost-model constants per GPU (a6000 = proposal's)
@@ -90,10 +96,13 @@ scripts/costmodel.py  cost model + selector: limits, predict, calibrate, validat
 scripts/fetch_datasets.sh  Acoustic, Letter, MNIST, CIFAR-10 from libSVM -> data/*.kkm1
                     (checksums in scripts/datasets.sha256); spec experiments/datasets*.json
 scripts/gpu7.sh     sync + build on gpu7, pick the idlest GPU, run one command
+                    (syncs into gpu7's ~/NYCU_PP-Final-Project; working on gpu7 itself,
+                    use the git clone /home_nfs/yclai/NYCU_PP-Final-Project, results/ there)
 scripts/s2_timeline.py  S2 copy/compute overlap from an nsys cuda_gpu_trace CSV
                     (+ --plot timeline). gpu7's installed nsys 2022.1 fails; use 2025.6
                     from NVIDIA's CUDA redist (gpu7: /home_nfs/twchou/nsys, with
                     TMPDIR on /home_nfs; experiments/RESULTS.md has the command)
+scripts/kkm_interleave.sh  bin/kkm under numactl --interleave=all (OpenMP NUMA sweep)
 scripts/run_sweeps.sh  several specs back to back on one free GPU, detached,
                     with a small placeholder allocation (tools/gpu_hold.cu)
 scripts/sanitize_s3.sh compute-sanitizer x4 on small S3 cases (gpu7; not WSL)
@@ -152,8 +161,10 @@ python3 scripts/plot.py results/vs_n/runs.csv --x n --filter p_budget_gb=24 \
 - Cost model vs measurements: `scripts/costmodel.py` (stdlib; section in
   `experiments/README.md`). Calibrate on one sweep, validate on another;
   never check a fit on the runs it was fitted to.
-- `results/`, `plots/` and `*.csv` are git-ignored. Copy the figures the
-  report uses into the report directory.
+- `results/`, `plots/` and `*.csv` are git-ignored. For results the report or
+  a *final* RESULTS.md entry cites, commit the summary into
+  `experiments/archive/` (`runs.csv`, batch scripts and logs, profiler CSV
+  exports); the per-run reports stay in `results/`.
 - Python 3.8+ stdlib for `sweep.py`/`collect.py`; `plot.py` needs matplotlib.
 
 ### Contract for a strategy (S3 plugs in here)
@@ -225,8 +236,12 @@ job on one card. Before any GPU work:
   Popcorn baseline we compare against (`baselines/popcorn/`, Popcorn's own code).
 - **Build Popcorn with CUDA 12.9, never gpu7's 12.4**: its authors report an
   illegal memory access in the cuSPARSE SpMV on 12.4. `baselines/popcorn/build.sh
-  --fetch-cuda` installs 12.9 into `.popcorn/`; it needs network access, cmake >= 3.24
-  and GCC <= 14, none of it verified on gpu7 yet. Compare Popcorn on
+  --fetch-cuda` installs 12.9 into `.popcorn/`; on gpu7 it was built against the
+  system `/usr/local/cuda-12.9` with g++-13 (2026-12-07). **Run it with
+  `LD_LIBRARY_PATH` unset**: gpu7's login profile points it at 12.4's lib64, which
+  overrides Popcorn's RUNPATH and brings the crash back. `sweep.py` unsets it for
+  the `popcorn*` strategies; do it yourself (`env -u LD_LIBRARY_PATH`) when you
+  call `popcorn_bench` directly. Compare Popcorn on
   `iter_ms_mean` (it has no per-iteration times); its budget is imposed by a
   ballast allocation. Details: `baselines/popcorn/README.md`.
 - **Do not invent numbers.** Measured, derived and assumed quantities are

@@ -1,0 +1,26 @@
+% One fixed colour and marker per strategy, used by every figure.
+\definecolor{cInmem}{HTML}{222222}
+\definecolor{cSone}{HTML}{3B6FB6}
+\definecolor{cStwo}{HTML}{C0392B}
+\definecolor{cSthree}{HTML}{1E8449}
+\definecolor{cPop}{HTML}{E08A00}
+\definecolor{cFlash}{HTML}{8E44AD}
+\pgfplotsset{
+  sInmem/.style={cInmem, mark=square*, mark size=1.1pt},
+  sSone/.style={cSone, mark=triangle*, mark size=1.4pt},
+  sStwo/.style={cStwo, mark=*, mark size=1.1pt},
+  sSthree/.style={cSthree, mark=diamond*, mark size=1.6pt},
+  sPop/.style={cPop, mark=pentagon*, mark size=1.3pt},
+  sFlash/.style={cFlash, mark=x, mark size=1.6pt},
+  kkm/.style={
+    label style={font=\footnotesize}, tick label style={font=\scriptsize},
+    every axis plot/.append style={thick},
+    unbounded coords=jump,
+    grid=major, grid style={black!7},
+  },
+}
+% direct label: coloured text on a thin white halo (endlabel=<colour>)
+\tikzset{endlabel/.style={font=\scriptsize, inner sep=1pt, fill=white,
+                          fill opacity=0.8, text opacity=1, text=#1},
+         endlabel/.default=black,
+         leader/.style={#1, very thin}, leader/.default=black!60}
