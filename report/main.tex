@@ -500,16 +500,32 @@ the flush, so it attains only 206--232\,GB/s of the bytes it stores. S2 is
 $10\times$ slower and is bound by PCIe exactly as modelled: $2n^2$ bytes per
 iteration move at up to 24.9\,GB/s, 95\% of the measured link, and its time
 does not depend on $d$ (137--142\,ms at $n = 40$k for every $d$) or on $k$.
-An Nsight Systems trace ($n = 40$k) shows that the stream ring does its job:
+An Nsight Systems trace ($n = 40$k, Figure~\ref{fig:s2timeline}) shows that
+the stream ring does its job:
 99.5\% of the accumulation kernels' time runs under a tile copy, and the copy
 engine is busy 99.8\% of each iteration. The remaining 5--6\% over a copy-only
 run is not idle time: copies slow from 27.0 to 25.5\,GB/s while kernels run
-beside them. With a single buffer, copy and compute serialise (1.12$\times$
-the copy-only time); three buffers are 5.7\% faster at $n = 100$k.
+beside them. With a single buffer, no kernel overlaps a copy and the copy
+engine idles 11\% of the time (1.12$\times$ the copy-only time); three
+buffers are 5.7\% faster at $n = 100$k.
 The proposal's worked
 example ($n = 215$k, $d = 50$) predicted S times of 3534\,ms for S2 and
 240\,ms for S3; we measure 3714 and 278\,ms, a $13.4\times$ ratio against the
 predicted $14.7\times$.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/s2_timeline.tex}
+  \Description{Two timelines of 15 ms each. With three buffers the grey copy
+    bar is continuous and short red kernel bars sit under it. With one buffer
+    the copy bar has a gap at every tile, and each red kernel bar fills one
+    gap.}
+  \caption{S2 on the A6000, 15\,ms of one iteration ($n = 40$k, $d = 50$,
+    $k = 10$; Nsight Systems). (a)~Three buffers: tile copies run back to
+    back, and every accumulation kernel runs under the next copy. (b)~One
+    buffer: copies and kernels alternate.}
+  \label{fig:s2timeline}
+\end{figure}
 
 \begin{figure*}[t]
   \centering

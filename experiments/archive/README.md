@@ -30,14 +30,14 @@ RESULTS.md uses +08.
 | `datasets`, `datasets_24g` | gpu7, A6000 | Table 7, selector (held-out set) |
 | `datasets_cpu` | gpu7, CPU | CPU vs GPU on the datasets; `datasets_cpu_hostload_20261207` is the discarded run under host load |
 | `same_session_20261207/{vs_n,vs_d,vs_k}` | gpu7, A6000 | in-memory / S3 rerun beside the baselines (within 2.6%) |
-| `popcorn10_vs_n`, `popcorn10_vs_d`, `popcorn10_datasets` | gpu7, A6000 | Popcorn medians of 10 runs (Figs. 2, 4, Tables 2, 3, 7) |
-| `a6000_v3_cliff`, `a6000_v0` | gpu7, A6000 | Fig. 3b, Table 4 (S3 v0-v3) |
+| `popcorn10_vs_n`, `popcorn10_vs_d`, `popcorn10_datasets` | gpu7, A6000 | Popcorn medians of 10 runs (Figs. 2, 5, Tables 2, 3, 7) |
+| `a6000_v3_cliff`, `a6000_v0` | gpu7, A6000 | Fig. 4b, Table 4 (S3 v0-v3) |
 | `a6000_v3_lowd`, `a6000_v3_psweep`, `a6000_v3pad` | gpu7, A6000 | S3 at low d, split factor P, padding to a multiple of 4 |
 | `skew_frozen`, `skew_free` | gpu7, A6000 | Table 6, skewed clusters |
-| `cpu_threads` | gpu7, CPU | Fig. 3c (host load 5-9) |
+| `cpu_threads` | gpu7, CPU | Fig. 4c (host load 5-9) |
 | `cpu_threads_default`, `_close`, `_interleave` | gpu7, CPU | OpenMP pinning / interleave comparison (host load 41-51) |
 | `4070ti_v3_*` | RTX 4070 Ti | S3 v3 development timings |
-| `nsys_a6000` | gpu7, A6000 | S2 copy/compute overlap: `cuda_gpu_trace` CSV exports for `scripts/s2_timeline.py` |
+| `nsys_a6000` | gpu7, A6000 | Fig. 3, S2 copy/compute overlap: `cuda_gpu_trace` CSV exports for `scripts/s2_timeline.py` (nbuf = 3, copies only, and nbuf = 1 with its run log) |
 | `ncu_4070ti` | RTX 4070 Ti | Table 5: Nsight Compute CSV exports, `stalls.txt` |
 | `campaign_20261208` | gpu7 | batch scripts, logs, build diffs, analysis scripts and calibrated profile of the 2026-12-08 campaign |
 | `phase*.sh`, `phase*.log`, `batch_*.log`, `plots.sh` | gpu7 | batch scripts and logs of the 2026-12-05..07 campaigns |

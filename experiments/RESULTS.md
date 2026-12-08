@@ -628,14 +628,25 @@ alongside them.
 |---|---|---|---|---|---|---|
 | full pipeline | 138.04 | 137.82 | 15.59 | **0.995** | 99.8% | 25.55 |
 | copies only (`--s2-mode 1`) | 130.65 | 130.60 | – | – | 99.9% | 26.97 |
+| nbuf=1 (added 2026-12-08) | 146.40 | 130.51 | 15.50 | 0.000 | 89.2% | 26.99 |
 
+- nbuf=1 run (2026-12-08, for the report's timeline figure): gpu7 GPU 8,
+  22:30 (+08), foreign utilization 0% / 18 MiB before and after, host load
+  29–33. Same binary as the nbuf=3 runs (gpu7 `bin/kkm` of 2026-12-07
+  12:14, build `076bdec2`), same nsys and flags, `--nbuf 1`. Log:
+  `results/nsys_a6000/a6000_s2_n40000_nbuf1.log`. With one buffer nothing
+  overlaps: span = copy busy + kernel busy (146.40 ≈ 130.51 + 15.50), the
+  copy engine idles 10.8% of the S phase, and each copy runs at the
+  undisturbed 27.0 GB/s. The ablation's nbuf=1 full / copies-only ratio at
+  n=40k (1.121) matches 146.40 / 130.65 = 1.121.
 - In the full pipeline the copies are back to back: gaps total 0.14 ms per
   iteration, median 2.6 µs.
 - Each copy runs at 25.0–26.6 GB/s (median 25.5) when kernels run next to
   it, against 27.0 GB/s with no kernels.
 - The cause of the slowdown (device-memory or interconnect contention from
   the kernels) is not established; we have no counters for it.
-- Figure: `plots/s2_timeline_a6000_nbuf3.png`.
+- Figure: `plots/s2_timeline_a6000_nbuf3.png`; in the report, Fig. 3
+  (pgfplots, nbuf=3 vs nbuf=1, `report/figures/s2_timeline.tex`).
 - Raw: `results/gpu7/nsys/` on dev-01, and gpu7
   `~/NYCU_PP-Final-Project/results/nsys/`.
 
