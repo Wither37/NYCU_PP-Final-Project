@@ -70,6 +70,9 @@ FLAGS = {
     "s3_variant": "--s3-variant",
     "s3_split": "--s3-split",
     "threads": "--threads",
+    "init_skew": "--init-skew",
+    "record_sizes": "--record-sizes",
+    "freeze_labels": "--freeze-labels",
     "input": "--input",
     "libsvm": "--libsvm",
 }
@@ -136,20 +139,32 @@ def kkm_command(kkm: str, cfg: dict, json_path: Path, popcorn: str = "") -> list
     return cmd
 
 
+def run_env(cfg: dict) -> dict:
+    """Environment for one run. Popcorn finds CUDA 12.9 through its RUNPATH, but
+    an LD_LIBRARY_PATH (gpu7's login profile sets /usr/local/cuda-12.4/lib64)
+    wins over RUNPATH and loads 12.4's cuSPARSE, whose SpMV crashes with an
+    illegal address. So the popcorn* strategies run without it."""
+    env = dict(os.environ)
+    if cfg.get("strategy") in POPCORN:
+        env.pop("LD_LIBRARY_PATH", None)
+    return env
+
+
 def gpu_probe() -> dict | None:
     """Utilization and memory of the GPU this process will use, or None."""
     dev = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")[0].strip() or "0"
     try:
         out = subprocess.run(
             ["nvidia-smi", "-i", dev,
-             "--query-gpu=index,name,utilization.gpu,memory.used,memory.total",
+             "--query-gpu=index,name,utilization.gpu,memory.used,memory.total,"
+             "clocks.sm,clocks.mem,pstate,temperature.gpu,power.draw",
              "--format=csv,noheader,nounits"],
             capture_output=True, text=True, timeout=30, check=True).stdout
     except (OSError, subprocess.SubprocessError):
         return None
     lines = out.strip().splitlines()
     fields = [f.strip() for f in lines[0].split(",")] if lines else []
-    if len(fields) != 5:
+    if len(fields) != 10:
         return None
 
     def num(s):
@@ -159,7 +174,10 @@ def gpu_probe() -> dict | None:
             return None
 
     return {"index": fields[0], "name": fields[1], "util_pct": num(fields[2]),
-            "mem_used_mib": num(fields[3]), "mem_total_mib": num(fields[4])}
+            "mem_used_mib": num(fields[3]), "mem_total_mib": num(fields[4]),
+            # clock/power state, to tell boost-state effects from contention
+            "sm_clock_mhz": num(fields[5]), "mem_clock_mhz": num(fields[6]),
+            "pstate": fields[7], "temp_c": num(fields[8]), "power_w": num(fields[9])}
 
 
 def host_load() -> list[float] | None:
@@ -264,7 +282,8 @@ def main() -> int:
             log.flush()
             try:
                 exit_code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT,
-                                           timeout=timeout).returncode
+                                           timeout=timeout,
+                                           env=run_env(cfg)).returncode
             except subprocess.TimeoutExpired:
                 exit_code = None
         wall_s = time.monotonic() - t0

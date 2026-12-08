@@ -18,6 +18,11 @@ struct GpuRunOptions {
   size_t device_budget = size_t(24) << 30;  // nominal; 10% headroom applied
   size_t host_budget = 0;                   // 0 -> 0.8 * MemAvailable
   StrategyOptions sopts;
+  bool record_sizes = false;  // IterStats::sizes every iteration
+  // Load-balance benchmark: every iteration computes S (and the assignment)
+  // from the initial labels again instead of the previous iteration's, so all
+  // iterations time the same label distribution. Not a clustering run.
+  bool freeze_labels = false;
 };
 
 struct GpuRunResult {

@@ -57,6 +57,7 @@ IterStats cpu_assign(const double* S, const double* diag, const int* labels_old,
   }
   st.objective = obj;
   st.changed = changed;
+  st.sizes = size;
   return st;
 }
 

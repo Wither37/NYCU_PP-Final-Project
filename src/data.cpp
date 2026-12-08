@@ -1,5 +1,6 @@
 #include "data.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -135,10 +136,25 @@ void save_binary(const Dataset& ds, const std::string& path) {
   if (!f) throw std::runtime_error("write failed: " + path);
 }
 
-std::vector<int> initial_labels(int64_t n, int k, uint64_t seed) {
+std::vector<int> initial_labels(int64_t n, int k, uint64_t seed, double skew) {
   std::vector<int> labels(n);
-  for (int64_t i = 0; i < n; ++i)
-    labels[i] = static_cast<int>(splitmix64(seed + static_cast<uint64_t>(i)) % k);
+  if (!(skew > 0)) {  // the original rule, bit for bit
+    for (int64_t i = 0; i < n; ++i)
+      labels[i] = static_cast<int>(splitmix64(seed + static_cast<uint64_t>(i)) % k);
+    return labels;
+  }
+  // Cumulative Zipf weights, normalised; the last entry is forced to 1.
+  std::vector<double> cdf(k);
+  double acc = 0;
+  for (int j = 0; j < k; ++j) cdf[j] = (acc += std::pow(j + 1.0, -skew));
+  for (int j = 0; j < k; ++j) cdf[j] /= acc;
+  cdf[k - 1] = 1.0;
+  for (int64_t i = 0; i < n; ++i) {
+    // Top 53 bits -> uniform double in [0, 1).
+    const double u = static_cast<double>(splitmix64(seed + static_cast<uint64_t>(i)) >> 11) *
+                     (1.0 / 9007199254740992.0);
+    labels[i] = static_cast<int>(std::upper_bound(cdf.begin(), cdf.end(), u) - cdf.begin());
+  }
   return labels;
 }
 

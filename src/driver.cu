@@ -68,6 +68,7 @@ GpuRunResult gpu_run(const Dataset& ds, const std::vector<int>& init_labels,
   WallTimer tu;
   DeviceInputs in(dev, ds, opt.k, init_labels, stream);
   GpuAssign assign(ds.n, opt.k, dev);
+  assign.set_record_sizes(opt.record_sizes);
   r.upload_ms = tu.ms();
 
   // Declared after the budgets, so it is destroyed (and frees) before them.
@@ -92,7 +93,7 @@ GpuRunResult gpu_run(const Dataset& ds, const std::vector<int>& init_labels,
     float sms = 0;
     CUDA_CHECK(cudaEventElapsedTime(&sms, e0, e1));
     r.s_ms.push_back(sms);
-    cur = 1 - cur;
+    if (!opt.freeze_labels) cur = 1 - cur;
   }
   CUDA_CHECK(cudaEventDestroy(e0));
   CUDA_CHECK(cudaEventDestroy(e1));
