@@ -239,12 +239,14 @@ const Problem: Page = () => (
 
 const StrategyCard = ({
   color,
+  tag,
   name,
   where,
   bytes,
   bound,
 }: {
   color: string;
+  tag: string;
   name: string;
   where: string;
   bytes: string;
@@ -261,7 +263,8 @@ const StrategyCard = ({
       gap: 18,
     }}
   >
-    <div style={{ fontSize: 38, fontWeight: 800, color }}>{name}</div>
+    <div style={{ fontSize: 52, fontWeight: 800, color, lineHeight: 1 }}>{tag}</div>
+    <div style={{ fontSize: 32, fontWeight: 700, marginTop: -6 }}>{name}</div>
     <div style={{ fontSize: 28, lineHeight: 1.4, minHeight: 118 }}>{where}</div>
     <div style={{ fontFamily: mono, fontSize: 30 }}>{bytes}</div>
     <div style={{ fontSize: 26, color: muted }}>bound by</div>
@@ -275,10 +278,10 @@ const Strategies: Page = () => (
       All four compute <Code>S[i][j] = Σ K[i][l] over l in cluster j</Code>; the rest is shared.
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 32, marginTop: 36 }}>
-      <StrategyCard color={c.resident} name="Resident K" where="Full K on the GPU, like Popcorn, with our own kernels" bytes="4n² on GPU" bound="GPU memory" />
-      <StrategyCard color={c.sym} name="Symmetric tiles" where="Upper-triangle tiles on the GPU, each used twice" bytes="2n² on GPU" bound="GPU memory (√2 more n)" />
-      <StrategyCard color={c.stream} name="Host streaming" where="Triangle in pinned host RAM, streamed over PCIe every iteration" bytes="2n² on host" bound="PCIe bandwidth" />
-      <StrategyCard color={c.recompute} name="Fused recompute" where="K never stored: tiles rebuilt from X and folded into S" bytes="O(n(d + k))" bound="FP32 throughput" />
+      <StrategyCard color={c.resident} tag="In-memory" name="Full K" where="Full K on the GPU, like Popcorn, with our own kernels" bytes="4n² on GPU" bound="GPU memory" />
+      <StrategyCard color={c.sym} tag="S1" name="Symmetric tiles" where="Upper-triangle tiles on the GPU, each used twice" bytes="2n² on GPU" bound="GPU memory (√2 more n)" />
+      <StrategyCard color={c.stream} tag="S2" name="Host streaming" where="Triangle in pinned host RAM, streamed over PCIe every iteration" bytes="2n² on host" bound="PCIe bandwidth" />
+      <StrategyCard color={c.recompute} tag="S3" name="Fused recompute" where="K never stored: tiles rebuilt from X and folded into S" bytes="O(n(d + k))" bound="FP32 throughput" />
     </div>
     <div style={{ fontSize: 28, color: muted, marginTop: 32, lineHeight: 1.5 }}>
       One interface (<Code>setup</Code> / <Code>compute_S</Code>) · every allocation through a budget object (0.9 × 24 or
@@ -288,7 +291,7 @@ const Strategies: Page = () => (
 );
 
 const StoredK: Page = () => (
-  <Frame eyebrow="How parallelization is done · stored K" title="One warp per row, k bins in shared memory">
+  <Frame eyebrow="How parallelization is done · in-memory and S1" title="One warp per row, k bins in shared memory">
     <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr', gap: 80 }}>
       <Bullets size={32}>
         <Li>
@@ -299,7 +302,7 @@ const StoredK: Page = () => (
           bin c(l) with a shared-memory atomic
         </Li>
         <Li>
-          <b>Symmetric tiles:</b> a mirrored column kernel (32 columns × 8 row groups) reuses each tile, conflict-free
+          <b>S1:</b> a mirrored column kernel (32 columns × 8 row groups) reuses each tile, conflict-free
         </Li>
         <Li>
           <b>Assignment:</b> one warp per point, shuffle argmin, distances in double, ties to the smaller index
@@ -396,7 +399,7 @@ const StatLine = ({ value, label }: { value: string; label: string }) => (
 );
 
 const Streaming: Page = () => (
-  <Frame eyebrow="How parallelization is done · host streaming" title="A ring of 3 buffers keeps PCIe busy">
+  <Frame eyebrow="How parallelization is done · S2 host streaming" title="A ring of 3 buffers keeps PCIe busy">
     <div style={{ fontSize: 30, color: muted, marginTop: -16, lineHeight: 1.45 }}>
       4096² tiles in 1 GiB pinned chunks · tile t → buffer t mod 3, each with its own stream: copy, then row + column
       kernels
@@ -413,7 +416,7 @@ const Streaming: Page = () => (
       <div style={{ paddingTop: 12 }}>
         <StatLine value="99.5%" label="of kernel time runs under a copy" />
         <StatLine value="99.8%" label="copy engine busy" />
-        <StatLine value="10×" label="slower than resident K anyway: PCIe 25 GB/s vs DRAM 713 GB/s" />
+        <StatLine value="10×" label="slower than in-memory anyway: PCIe 25 GB/s vs DRAM 713 GB/s" />
       </div>
     </div>
   </Frame>
@@ -443,9 +446,9 @@ const Bar = ({
 );
 
 const Recompute: Page = () => (
-  <Frame eyebrow="How parallelization is done · fused recompute" title="Four designs, each prompted by a measurement">
+  <Frame eyebrow="How parallelization is done · S3 fused recompute" title="Four designs, each prompted by a measurement">
     <div style={{ fontSize: 28, color: muted, marginTop: -16 }}>
-      S time on the A6000, n = 40k, d = 50, k = 10 · resident K reads its stored K in 13.4 ms
+      S time on the A6000, n = 40k, d = 50, k = 10 · in-memory reads its stored K in 13.4 ms
     </div>
     <div style={{ marginTop: 40 }}>
       <Bar label="v0" ms={28.1} max={28.1} color="#9fbfa9" note="atomics into 64 × k bins (proposal): atomic-bound" />
@@ -498,7 +501,7 @@ const Profiling: Page = () => (
         </div>
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
           <tbody>
-            <Row head cells={['', 'v2', 'v3 (L2 order)']} />
+            <Row head cells={['', 'S3 v2', 'S3 v3 (L2 order)']} />
             <Row cells={['L2 hit rate', '49.3%', '97.0%']} />
             <Row cells={['DRAM traffic', '61.0 GB', '3.3 GB']} />
             <Row cells={['FMA pipe', '18.7%', '60.9%']} />
@@ -530,11 +533,11 @@ const Fits: Page = () => (
         <table style={{ borderCollapse: 'collapse', width: '100%' }}>
           <tbody>
             <Row head cells={['', 'GPU GiB', 'iter. ms', 'max n, 24 / 48 GB']} />
-            <Row size={28} cells={[<><Dot color={c.resident} />Resident K</>, '37.3', '80.2', '76k / 107k']} />
+            <Row size={28} cells={[<><Dot color={c.resident} />In-memory</>, '37.3', '80.2', '76k / 107k']} />
             <Row size={28} cells={[<><Dot color={c.popcorn} />Popcorn</>, '37.3', '59.7', '76k / 107k']} />
-            <Row size={28} cells={[<><Dot color={c.sym} />Symmetric tiles</>, '19.4', '95.0', '100k / 150k']} />
-            <Row size={28} cells={[<><Dot color={c.stream} />Host streaming</>, '0.21*', '820', '479k (host)']} />
-            <Row size={28} cells={[<><Dot color={c.recompute} /><b>Fused recompute</b></>, <b>0.074</b>, <b>60.7</b>, <b>no limit</b>]} />
+            <Row size={28} cells={[<><Dot color={c.sym} />S1 symmetric tiles</>, '19.4', '95.0', '100k / 150k']} />
+            <Row size={28} cells={[<><Dot color={c.stream} />S2 host streaming</>, '0.21*', '820', '479k (host)']} />
+            <Row size={28} cells={[<><Dot color={c.recompute} /><b>S3 fused recompute</b></>, <b>0.074</b>, <b>60.7</b>, <b>no limit</b>]} />
             <Row size={28} cells={[<><Dot color={c.flash} />FlashKKM (TF32)</>, '0.066', '98.5', 'no limit']} />
           </tbody>
         </table>
@@ -573,7 +576,7 @@ const RatioChart = () => {
     <svg width={L + W + 30} height={T + H + 70} style={{ display: 'block' }}>
       <rect x={L} y={ly(1)} width={W} height={ly(0.01) - ly(1)} fill="#eef6f0" />
       <text x={lx(1400)} y={ly(0.01) - 20} fontSize={26} fill={c.recompute} fontWeight={700} textAnchor="end">
-        recompute faster
+        S3 faster
       </text>
       {[0.01, 0.1, 1, 10, 100].map((r) => (
         <g key={r}>
@@ -592,7 +595,7 @@ const RatioChart = () => {
         dimension d
       </text>
       <text x={24} y={T + H / 2} fontSize={24} fill={muted} textAnchor="middle" transform={`rotate(-90 24 ${T + H / 2})`}>
-        time of recompute / time of alternative
+        time of S3 / time of alternative
       </text>
       <DatasetMark x={lx(16)} top={T} bottom={T + H} label="Letter" />
       <DatasetMark x={lx(50)} top={T} bottom={T + H} label="Acoustic" />
@@ -622,25 +625,25 @@ const DatasetMark = ({
 );
 
 const Crossover: Page = () => (
-  <Frame eyebrow="Results" title="The dimension d decides: recompute wins below d ≈ 55">
+  <Frame eyebrow="Results" title="The dimension d decides: S3 wins below d ≈ 55">
     <div style={{ display: 'grid', gridTemplateColumns: '1180px 1fr', gap: 40, marginTop: -8 }}>
       <RatioChart />
       <div style={{ paddingTop: 20 }}>
         <div style={{ fontSize: 30, lineHeight: 1.45 }}>
           <Dot color={c.popcorn} />
-          vs fastest stored K
+          S3 vs fastest stored K
         </div>
         <div style={{ fontSize: 52, fontWeight: 800, margin: '4px 0 34px 32px' }}>d* ≈ 55</div>
         <div style={{ fontSize: 30, lineHeight: 1.45 }}>
           <Dot color={c.stream} />
-          vs host streaming
+          S3 vs S2
         </div>
         <div style={{ fontSize: 52, fontWeight: 800, margin: '4px 0 34px 32px' }}>d* ≈ 600</div>
         <div style={{ fontSize: 27, color: muted, lineHeight: 1.45 }}>
           Proposal predicted 57 and 737 with an assumed 19.35 TFLOP/s; we measure 16.
         </div>
         <div style={{ fontSize: 27, color: muted, lineHeight: 1.45, marginTop: 22 }}>
-          Real data follows: recompute is fastest on Letter and Acoustic, stored K on MNIST and CIFAR-10.
+          Real data follows: S3 is fastest on Letter and Acoustic, stored K on MNIST and CIFAR-10.
         </div>
       </div>
     </div>
@@ -657,11 +660,11 @@ const Challenge = ({ title, body }: { title: string; body: string }) => (
 const Challenges: Page = () => (
   <Frame eyebrow="Challenges" title="What went wrong, and how we found out">
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 }}>
-      <Challenge title="Atomics, not FLOPs, bound the first fused kernel" body="It was 2× slower than reading a stored K. Sorting the columns removed the conflict instead of tuning atomics." />
+      <Challenge title="Atomics, not FLOPs, bound the first S3 kernel" body="It was 2× slower than reading a stored K. Sorting the columns removed the conflict instead of tuning atomics." />
       <Challenge title="A cliff at high d" body="20 → 7 TFLOP/s on a 4070 Ti. Timings could not tell clock, power and memory apart; counters showed L2 thrashing." />
       <Challenge title="No counters on the shared server" body="ncu needs root there and its nsys is broken: counters on a 4070 Ti, nsys 2025.6 from NVIDIA's redist, own microbenchmarks." />
       <Challenge title="A busy, shared machine" body="GPUs got claimed mid-run; once 137 of 150 runs were discarded. Every run records the GPU load before and after." />
-      <Challenge title="A host-memory hazard" body="An over-budget streaming run pinned 293 GiB of the shared host. Now the whole triangle is checked before pinning." />
+      <Challenge title="A host-memory hazard" body="An over-budget S2 run pinned 293 GiB of the shared host. Now the whole triangle is checked before pinning." />
       <Challenge title="Baselines that lie quietly" body="Popcorn loaded CUDA 12.4's cuSPARSE via LD_LIBRARY_PATH and crashed; a 32-bit index broke its printed objective." />
     </div>
   </Frame>
@@ -671,13 +674,13 @@ const Changes: Page = () => (
   <Frame eyebrow="Changes since the proposal" title="What changed, and why">
     <Bullets size={33}>
       <Li>
-        <b>Done beyond plan:</b> symmetric tiles and the strategy selector (both stretch goals)
+        <b>Done beyond plan:</b> S1 and the strategy selector (both stretch goals)
       </Li>
       <Li>
         <b>Measured, not assumed:</b> 16 TFLOP/s instead of 19.35, so the crossovers moved (57 → 55, 737 → ≈ 600)
       </Li>
       <Li>
-        <b>Redesigned:</b> the proposal's atomic fused kernel became sorted columns, in four steps
+        <b>Redesigned:</b> the proposal's atomic S3 kernel became sorted columns, in four steps
       </Li>
       <Li>
         <b>Added:</b> Popcorn and FlashKKM run as real baselines on the same GPU and inputs
@@ -708,7 +711,7 @@ const Contributions: Page = () => (
         id="112550009"
         items={
           <>
-            <Li>Fused recompute and its four design steps</Li>
+            <Li>S3 fused recompute and its four design steps</Li>
             <Li>Roofline and profiling analysis</Li>
             <Li>A6000 measurement campaigns, experiment log</Li>
             <Li>Final report</Li>
@@ -721,9 +724,9 @@ const Contributions: Page = () => (
         items={
           <>
             <Li>Shared framework: interface, driver, budgets, assignment</Li>
-            <Li>CPU reference, resident K, symmetric tiles, host streaming</Li>
+            <Li>CPU reference, in-memory, S1, S2</Li>
             <Li>Hardware microbenchmarks</Li>
-            <Li>Nsight timeline analysis of streaming</Li>
+            <Li>Nsight timeline analysis of S2</Li>
           </>
         }
       />
@@ -755,9 +758,9 @@ const Takeaway = ({ n, title, body }: { n: string; title: string; body: string }
 
 const Conclusion: Page = () => (
   <Frame eyebrow="Conclusions" title="No single best strategy, but one parameter decides">
-    <Takeaway n="1" title="Below d ≈ 55, recompute K" body="As fast as Popcorn's stored K with 1/500 of the memory, and no limit on n (10⁶ points in 0.7 GiB)." />
-    <Takeaway n="2" title="Storing caps n; streaming costs 10×" body="107k (full) or 150k (triangle) on 48 GB; host RAM lifts the cap, PCIe sets the pace." />
-    <Takeaway n="3" title="Accumulation is the hard part" body="Label-indexed sums, not arithmetic, throttled our first fused kernel and still cost stored K at small k." />
+    <Takeaway n="1" title="Below d ≈ 55, recompute K (S3)" body="As fast as Popcorn's stored K with 1/500 of the memory, and no limit on n (10⁶ points in 0.7 GiB)." />
+    <Takeaway n="2" title="Storing caps n; streaming (S2) costs 10×" body="107k (full) or 150k (triangle) on 48 GB; host RAM lifts the cap, PCIe sets the pace." />
+    <Takeaway n="3" title="Accumulation is the hard part" body="Label-indexed sums, not arithmetic, throttled our first S3 kernel and still cost stored K at small k." />
     <div style={{ fontSize: 44, fontWeight: 800, marginTop: 16 }}>Thank you · Questions?</div>
   </Frame>
 );
@@ -768,7 +771,7 @@ const BackupDatasets: Page = () => (
   <Frame eyebrow="Backup" title="Real datasets: iteration time (ms), k = 10, 48 GB">
     <table style={{ borderCollapse: 'collapse', width: '100%' }}>
       <tbody>
-        <Row head cells={['n × d', 'resident K', 'sym. tiles', 'streaming', 'recompute', 'Popcorn', 'FlashKKM']} />
+        <Row head cells={['n × d', 'In-memory', 'S1', 'S2', 'S3', 'Popcorn', 'FlashKKM']} />
         <Row cells={['Letter 10.5k × 16', '1.13', '1.35', '11.6', <b>0.31</b>, '1.50', '1.73']} />
         <Row cells={['Acoustic 78.8k × 50', '44.5†', '56.1', '511', <b>37.9</b>, '39.3†', '62.0']} />
         <Row cells={['MNIST 60k × 780', '37.2', '40.1', '302', '502', <b>23.0†</b>, '–']} />
@@ -785,7 +788,7 @@ const BackupDatasets: Page = () => (
 const BackupSelector: Page = () => (
   <Frame eyebrow="Backup" title="Cost model and selector, tested on held-out runs">
     <div style={{ fontFamily: mono, fontSize: 32, background: panel, padding: '28px 36px', borderRadius: 'var(--osd-radius)' }}>
-      T_resident ≈ 4n²/B_gpu · T_stream ≈ 2n²/B_pcie · T_recompute ≈ 2n²d/F_eff(d)
+      T_in-mem ≈ 4n²/B_gpu · T_S2 ≈ 2n²/B_pcie · T_S3 ≈ 2n²d/F_eff(d)
     </div>
     <Bullets size={32}>
       <div style={{ height: 32 }} />
@@ -797,7 +800,7 @@ const BackupSelector: Page = () => (
         With Popcorn as a candidate: <b>26 / 39</b>, mean regret 2.5% (misses are near-ties)
       </Li>
       <Li>Predicted feasibility right in 120 / 120 configurations</Li>
-      <Li>Weak spot: k ≥ 50, where resident K's bandwidth rises with k</Li>
+      <Li>Weak spot: k ≥ 50, where in-memory's bandwidth rises with k</Li>
     </Bullets>
   </Frame>
 );
@@ -811,11 +814,11 @@ const BackupSkew: Page = () => (
       <tbody>
         <Row head cells={['', 'k=10, s=1', 's=1.5', 's=3', 'k=100, s=1', 's=1.5', 's=3']} />
         <Row cells={['largest cluster', '35%', '51%', '84%', '20%', '42%', '83%']} />
-        <Row cells={['resident K', '1.60', '2.23', '3.50', '1.23', '2.13', '3.94']} />
-        <Row cells={['symmetric tiles', '1.31', '1.66', '2.40', '1.07', '1.45', '2.26']} />
-        <Row cells={['host streaming', '1.01', '1.01', '1.02', '1.01', '1.02', '1.02']} />
-        <Row cells={['recompute v0 (atomics)', '1.07', '1.17', '1.39', '1.06', '1.22', '1.62']} />
-        <Row cells={[<b>recompute v3</b>, '1.00', '0.99', '0.99', '0.97', '1.00', '0.92']} />
+        <Row cells={['in-memory', '1.60', '2.23', '3.50', '1.23', '2.13', '3.94']} />
+        <Row cells={['S1', '1.31', '1.66', '2.40', '1.07', '1.45', '2.26']} />
+        <Row cells={['S2', '1.01', '1.01', '1.02', '1.01', '1.02', '1.02']} />
+        <Row cells={['S3 v0 (atomics)', '1.07', '1.17', '1.39', '1.06', '1.22', '1.62']} />
+        <Row cells={[<b>S3 v3</b>, '1.00', '0.99', '0.99', '0.97', '1.00', '0.92']} />
       </tbody>
     </table>
   </Frame>
@@ -841,7 +844,7 @@ const BackupCpu: Page = () => (
 // 講稿：正式 13 頁合計約 2600 字，以每分鐘 260 字計約 10 分鐘。
 export const notes: (string | undefined)[] = [
   // 01 封面（約 20 秒）
-  `大家好，我們是第 6 組，我是 ___。
+  `大家好，我們是第 6 組。
 我們的題目是：kernel matrix 大到放不進 GPU 時，能不能在一張卡上做精確的 Kernel K-means，又要付出什麼代價。`,
 
   // 02 問題（約 50 秒）
@@ -851,24 +854,24 @@ Popcorn 作者的解法是多張 GPU。我們想問的是：只有一張卡時�
 
   // 03 四種方法（約 60 秒）
   `每一輪真正需要的只有一個 n×k 的矩陣 S，也就是每個點對每個 cluster 的 kernel 值加總。四種方法只差在 S 怎麼算、K 放在哪裡。
-Resident K：整個 K 放 GPU，跟 Popcorn 一樣，但用我們自己的 kernel。
-Symmetric tiles：只存上三角，記憶體減半，但 n 只多根號 2 倍。
-Host streaming：上三角放在主機記憶體，每輪透過 PCIe 傳上 GPU。
-Fused recompute：完全不存 K，每輪從原始資料重算，算完直接累加進 S。
+In-memory：整個 K 放 GPU，跟 Popcorn 一樣，但用我們自己的 kernel。
+S1，symmetric tiles：只存上三角，記憶體減半，但 n 只多根號 2 倍。
+S2，host streaming：上三角放在主機記憶體，每輪透過 PCIe 傳上 GPU。
+S3，fused recompute：完全不存 K，每輪從原始資料重算，算完直接累加進 S。
 四種方法共用同一個介面，記憶體由預算物件強制控管，並用 double 精度的 CPU 版驗證。`,
 
   // 04 存 K 的平行化（約 45 秒）
-  `先講存 K 的方法怎麼平行化。建 K 是用 shared memory tiling 的矩陣乘法。
-累加時一個 warp 負責一列：32 個 lane 連續讀取，依 label 用 shared memory atomic 加進 k 個 bin。Symmetric tiles 多一個 column 方向的 kernel，讓每塊 tile 用兩次。
+  `先講存 K 的 in-memory 和 S1 怎麼平行化。建 K 是用 shared memory tiling 的矩陣乘法。
+累加時一個 warp 負責一列：32 個 lane 連續讀取，依 label 用 shared memory atomic 加進 k 個 bin。S1 多一個 column 方向的 kernel，讓每塊 tile 用兩次。
 代價是 k 小時很多 lane 搶同一個 bin，所以 k=10 時 Popcorn 的 SpMM 比我們快 19 到 27%；k 大於等於 50 時反而是我們快。`,
 
-  // 05 Host streaming（約 55 秒）
-  `Host streaming 的重點是讓 PCIe 不要停。上三角切成 4096 見方的 tile，GPU 上有 3 個 buffer、各有一條 stream：一條在算的時候，另外兩條繼續傳下一塊。
+  // 05 S2（約 55 秒）
+  `S2 的重點是讓 PCIe 不要停。上三角切成 4096 見方的 tile，GPU 上有 3 個 buffer、各有一條 stream：一條在算的時候，另外兩條繼續傳下一塊。
 上面是 A6000 的 Nsight 時間軸：灰色傳輸幾乎完全連續，紅色 kernel 都藏在底下，99.5% 被蓋掉。下面只用 1 個 buffer，傳和算只能輪流，每輪慢 12%。
-但即使重疊這麼好，它還是比 Resident K 慢 10 倍，因為 PCIe 只有 25 GB/s。它換到的是容量，不是速度。`,
+但即使重疊這麼好，它還是比 in-memory 慢 10 倍，因為 PCIe 只有 25 GB/s。它換到的是容量，不是速度。`,
 
-  // 06 Fused recompute 演進（約 60 秒）
-  `Fused recompute 是我們花最多力氣的地方，改了四版，每一版都是量測後才決定的。
+  // 06 S3 演進（約 60 秒）
+  `S3 是我們花最多力氣的地方，改了四版，每一版都是量測後才決定的。
 v0 是 proposal 的設計，用 atomic 累加，結果比直接讀存好的 K 還慢一倍，瓶頸是 atomic，不是運算。
 v1 每輪先把點依 cluster 排序，這樣每塊 tile 只有一個 label，累加變成單純的列加總，不用 atomic，結果也是 deterministic 的；k=1000 時從 279 降到 29 ms。
 v2 換成 128×128 的 register tiling 加 double buffering；v3 調整 block 順序讓 L2 不被擠爆。d=50 從 28 ms 降到 10 ms。`,
@@ -876,41 +879,41 @@ v2 換成 128×128 的 register tiling 加 double buffering；v3 調整 block �
   // 07 Profiling（約 45 秒）
   `v3 是 profiling 找出來的。4070 Ti 上 d 一大，效能從 20 掉到 7 TFLOP/s，光看時間分不出原因。
 Nsight Compute 顯示 v2 的 L2 hit rate 只剩 49%，主要在等記憶體。原因是同時跑的 block 各拿不同資料，把 L2 擠爆了。v3 讓共用資料的 block 一起跑，hit rate 回到 97%，快 3.1 倍。
-在 A6000 上，recompute 是 compute-bound，跑到 16 TFLOP/s，約峰值一半；下一步是用 cp.async 改善 latency hiding。`,
+在 A6000 上，S3 是 compute-bound，跑到 16 TFLOP/s，約峰值一半；下一步是用 cp.async 改善 latency hiding。`,
 
   // 08 結果：容量與速度（約 45 秒）
-  `看結果：n=10 萬、d=50。Resident K 和 Popcorn 都要 37 GiB；Host streaming 只用 0.2 GiB GPU，但慢 10 倍。
-Fused recompute 只要 0.074 GiB，每輪 60.7 ms，跟 Popcorn 只差 2% 左右，記憶體卻是五百分之一。
+  `看結果：n=10 萬、d=50。In-memory 和 Popcorn 都要 37 GiB；S2 只用 0.2 GiB GPU，但慢 10 倍。
+S3 只要 0.074 GiB，每輪 60.7 ms，跟 Popcorn 只差 2% 左右，記憶體卻是五百分之一。
 而且 n 沒有上限：一百萬個點只用 0.7 GiB。在 d=50 時，也比 Popcorn 用 tensor core 重算的 FlashKKM 快 1.6 倍。`,
 
   // 09 交叉點（約 45 秒）
-  `重算什麼時候不划算？關鍵是維度 d，因為重算成本跟 d 成正比。
-縱軸是重算時間除以其他方法，低於 1 就是重算比較快。橘線是跟最快的存 K 方法比，在 d 約 55 穿過 1；紅線是跟 streaming 比，在約 600。
+  `S3 什麼時候不划算？關鍵是維度 d，因為重算成本跟 d 成正比。
+縱軸是 S3 時間除以其他方法，低於 1 就是 S3 比較快。橘線是跟最快的存 K 方法比，在 d 約 55 穿過 1；紅線是跟 S2 比，在約 600。
 proposal 預測的是 57 和 737，差別來自實測運算速度 16 而非假設的 19.35 TFLOP/s。
-真實資料也符合：Letter、Acoustic 重算最快；MNIST、CIFAR-10 存 K 較快。`,
+真實資料也符合：Letter、Acoustic 是 S3 最快；MNIST、CIFAR-10 存 K 較快。`,
 
   // 10 困難（約 50 秒）
   `遇到的困難挑幾個講。
-第一個 fused kernel 卡在 atomic，我們用排序把衝突整個消掉。
+第一版 S3 卡在 atomic，我們用排序把衝突整個消掉。
 高維度的效能懸崖，最後是靠 counter 才找到是 L2。
 學校伺服器不能用 ncu，內建的 nsys 也壞掉，所以 counter 在組員的 4070 Ti 上量，時間軸用 NVIDIA 官方新版 nsys。
 共用機器很吵，有一次 150 個 run 丟掉 137 個，所以每個 run 都記錄前後的 GPU 負載。
-另外 streaming 曾經一次 pin 了 293 GiB 主機記憶體，現在會先檢查。`,
+另外 S2 曾經一次 pin 了 293 GiB 主機記憶體，現在會先檢查。`,
 
   // 11 跟 proposal 的差異（約 35 秒）
-  `跟 proposal 比：Symmetric tiles 和 selector 原本是 stretch goal，都完成了；運算速度改用實測值，交叉點跟著移動；atomic 版的 kernel 換成排序版；另外把 Popcorn 和 FlashKKM 跑起來當 baseline；Letter 的維度更正為 16；sliding-window baseline 沒做，改由 FlashKKM 涵蓋。`,
+  `跟 proposal 比：S1 和 selector 原本是 stretch goal，都完成了；運算速度改用實測值，交叉點跟著移動；S3 從 atomic 版換成排序版；另外把 Popcorn 和 FlashKKM 跑起來當 baseline；Letter 的維度更正為 16；sliding-window baseline 沒做，改由 FlashKKM 涵蓋。`,
 
   // 12 分工（約 20 秒）
-  `分工：賴邑城負責 fused recompute、profiling 和報告；周廷威負責共用框架、CPU 版、存 K 和 streaming，以及 Nsight 分析；張程翔負責實驗流程、cost model、selector 和 baseline。`,
+  `分工：賴邑城負責 S3、profiling 和報告；周廷威負責共用框架、CPU 版、in-memory、S1、S2，以及 Nsight 分析；張程翔負責實驗流程、cost model、selector 和 baseline。`,
 
   // 13 結論（約 30 秒）
-  `總結三點：第一，d 小於 55 左右就該重算 K，一樣快，記憶體只要五百分之一。第二，存 K 會限制 n，放主機記憶體要多付 10 倍時間。第三，真正困難的是依 label 的累加，不是運算。
+  `總結三點：第一，d 小於 55 左右就該用 S3 重算 K，一樣快，記憶體只要五百分之一。第二，存 K 會限制 n，S2 放主機記憶體要多付 10 倍時間。第三，真正困難的是依 label 的累加，不是運算。
 謝謝大家，歡迎提問。`,
 
   // 14–17 備用頁（Q&A 用）
   `備用：真實資料集的完整時間。† 代表在 24 GB 預算下放不下。所有方法的 label 跟 double 精度參考版的一致率都在 99.4% 以上。`,
   `備用：cost model 只用 n=40k 的 d sweep 校正，再拿其他 n 的 39 組設定測試。只在我們的方法裡選：37 組選對，平均多花 0.5%；加入 Popcorn：26 組選對，平均也只多 2.5%，選錯的多半是幾乎打平。`,
-  `備用：cluster 大小很不平均時，存 K 的方法因為 atomic 搶同一個 bin，最多慢 3.9 倍；重算的 v3 每個 block 都掃完所有 column，幾乎不受影響。`,
+  `備用：cluster 大小很不平均時，in-memory 和 S1 因為 atomic 搶同一個 bin，最多慢 3.9 倍；S3 v3 每個 block 都掃完所有 column，幾乎不受影響。`,
   `備用：OpenMP CPU 版本，n=20k 時 64 執行緒加速 19.3 倍；在真實資料集上，最快的 GPU 方法每輪快 3 到 9.5 倍。`,
 ];
 
