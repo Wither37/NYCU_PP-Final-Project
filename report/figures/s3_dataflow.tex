@@ -1,0 +1,42 @@
+% S3 (v3) dataflow: one block owns a 128-row tile and sweeps column tiles of
+% the (never stored) K, with columns sorted by cluster so every tile has one
+% label; the sweep of a row tile is split into P pieces launched adjacently.
+\begin{tikzpicture}[font=\scriptsize, >=stealth,
+  box/.style={draw, rounded corners=1.5pt, align=center, inner sep=2pt,
+              fill=white, text width=2.55cm},
+  ]
+% ---- the virtual K ------------------------------------------------------
+\def\W{3.3}
+% cluster bands along the top (columns sorted by cluster)
+\fill[cSone!30]  (0,\W) rectangle (1.15,\W+0.22);
+\fill[cPop!35]   (1.15,\W) rectangle (2.2,\W+0.22);
+\fill[cSthree!30](2.2,\W) rectangle (\W,\W+0.22);
+\node at (0.575,\W+0.11) {$c{=}0$};
+\node at (1.675,\W+0.11) {$c{=}1$};
+\node at (2.75,\W+0.11) {$c{=}2$};
+\draw[black!25, fill=black!3] (0,0) rectangle (\W,\W);
+% column tiles, cut at cluster boundaries (ragged tiles at 1.15 and 2.2)
+\foreach \x in {0.45,0.9,1.15,1.6,2.05,2.2,2.65,3.1}
+  \draw[black!25] (\x,0) -- (\x,\W);
+% row tile owned by one block
+\fill[cSthree!15] (0,2.1) rectangle (\W,2.55);
+\draw[cSthree!70!black, thick] (0,2.1) rectangle (\W,2.55);
+\fill[cSthree!55] (0.45,2.1) rectangle (0.9,2.55);
+\draw[->, thick, cSthree!70!black] (0.1,1.95) -- (1.55,1.95);
+\draw[->, thick, cSthree!70!black] (1.75,1.95) -- (3.2,1.95);
+\draw[decorate, decoration={brace, mirror, amplitude=3pt}] (0,1.8) -- (1.65,1.8)
+  node[midway, below=2pt] {piece 1};
+\draw[decorate, decoration={brace, mirror, amplitude=3pt}] (1.65,1.8) -- (\W,1.8)
+  node[midway, below=2pt] {piece 2};
+\node[align=center, anchor=north] at (\W/2,1.15)
+  {$P$ pieces of one row tile run\\as adjacent blocks: they share\\its $128\times d$ slab of $X$ in L2};
+\node[anchor=east, align=right] at (-0.05,2.33) {row tile\\(128 pts)};
+\node[anchor=south] at (\W/2,\W+0.25) {$K$, never stored; columns sorted by cluster};
+% ---- inside one tile ----------------------------------------------------
+\node[box] (a) at (5.35,3.2) {$X$ rows + $X$ columns,\\8 dims per slab, double-buffered in shared memory};
+\node[box, below=0.22cm of a] (b) {256 threads $\times$ $8{\times}8$ outputs in registers: $x_i\!\cdot\!x_l$, then $(\cdot+1)^2$};
+\node[box, below=0.22cm of b] (c) {one label per tile $\Rightarrow$ row sums, 16-lane shuffle, one store per (row, cluster), no atomics};
+\node[box, below=0.22cm of c] (e) {second kernel sums the $P$ partial $S$ in a fixed order (deterministic)};
+\draw[->] (a) -- (b); \draw[->] (b) -- (c); \draw[->] (c) -- (e);
+\draw[->, black!50] (0.9,2.33) to[out=10, in=180] (b.west);
+\end{tikzpicture}

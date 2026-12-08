@@ -1,0 +1,58 @@
+% Regime map: the fastest strategy that fits, from the calibrated cost model
+% (experiments/a6000_measured_popcorn.json; scripts/costmodel.py), 24 GB, k = 10,
+% candidates in-memory, S1, S2, S3 and Popcorn.
+%   S3 vs Popcorn: d* = 51.4 (measured 55-57); vs in-memory / S1: 73.7; vs S2: 576.8
+%   max n at 24 GB: in-memory and Popcorn 76.1k; S1 105.5k; S2 (host) ~479k;
+%   Popcorn builds K with SYRK when n/d <= 100 and then needs 8 n^2 bytes:
+%   it fits only up to n = 53.7k there (GEMM_THRESHOLD in Popcorn's common.h)
+%   48 GB walls: in-memory / Popcorn 107.6k, S1 150.2k
+% Markers: held-out k = 10 configurations (n != 40k; figures/data/selector_k10.dat),
+% 24 GB runs only; filled = selector picked the measured fastest.
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=0.62\columnwidth, kkm, grid=none,
+  xmode=log, ymode=log, log basis y=2,
+  xmin=8e3, xmax=1.25e6, ymin=1.6, ymax=4200,
+  ytick={2,8,32,128,512,2048}, yticklabels={2,8,32,128,512,2048},
+  xlabel={$n$}, ylabel={$d$}, axis on top,
+]
+% regions
+\fill[cSthree!22] (axis cs:8e3,1.6) -- (axis cs:1.25e6,1.6) -- (axis cs:1.25e6,4200)
+  -- (axis cs:4.79e5,4200) -- (axis cs:4.79e5,576.8) -- (axis cs:1.055e5,576.8)
+  -- (axis cs:1.055e5,73.7) -- (axis cs:7.61e4,73.7) -- (axis cs:7.61e4,51.4)
+  -- (axis cs:8e3,51.4) -- cycle;
+\fill[cPop!25] (axis cs:8e3,51.4) -- (axis cs:7.61e4,51.4) -- (axis cs:7.61e4,761)
+  -- (axis cs:5.37e4,537) -- (axis cs:5.37e4,4200) -- (axis cs:8e3,4200) -- cycle;
+\fill[cInmem!22] (axis cs:5.37e4,537) -- (axis cs:7.61e4,761) -- (axis cs:7.61e4,4200)
+  -- (axis cs:5.37e4,4200) -- cycle;
+\fill[cSone!25]  (axis cs:7.61e4,73.7) rectangle (axis cs:1.055e5,4200);
+\fill[cStwo!20]  (axis cs:1.055e5,576.8) rectangle (axis cs:4.79e5,4200);
+\node[font=\footnotesize, cSthree!60!black] at (axis cs:2.4e4,5) {S3};
+\node[font=\footnotesize, cSthree!60!black] at (axis cs:2.2e5,200) {S3};
+\node[font=\footnotesize, cSthree!60!black] at (axis cs:7.8e5,600) {S3};
+\node[font=\footnotesize, cPop!70!black] at (axis cs:2.2e4,800) {Popcorn};
+\node[font=\tiny, rotate=90] at (axis cs:6.5e4,2000) {in-mem};
+\node[font=\footnotesize, cSone, rotate=90] at (axis cs:8.95e4,1000) {S1};
+\node[font=\footnotesize, cStwo] at (axis cs:2.2e5,1500) {S2};
+% 48 GB walls
+\draw[black!60, dashed] (axis cs:1.076e5,73.7) -- (axis cs:1.076e5,4200);
+\draw[cSone, dashed] (axis cs:1.502e5,576.8) -- (axis cs:1.502e5,4200);
+\node[font=\tiny, black!70, rotate=90, anchor=south west] at (axis cs:1.076e5,90) {48\,GB};
+% k = 50: measured crossover against our in-memory path (only where it fits)
+\draw[black!70, densely dotted, thick] (axis cs:8e3,43) -- (axis cs:7.61e4,43);
+\node[font=\tiny, anchor=north west, inner sep=1pt] at (axis cs:8.5e3,42) {$k = 50$, measured};
+% held-out configurations
+\addplot[only marks, mark=*, mark size=1.1pt, black]
+  table[x=n, y=d, restrict expr to domain={\thisrow{hit}}{1:1}] {figures/data/selector_k10.dat};
+\addplot[only marks, mark=o, mark size=2.2pt, semithick, black]
+  table[x=n, y=d, restrict expr to domain={\thisrow{hit}}{0:0}] {figures/data/selector_k10.dat};
+% real datasets
+\addplot[only marks, mark=star, mark size=3pt, very thick, cPop!60!black] coordinates
+  {(10500,16) (78823,50) (60000,780) (50000,3072)};
+\node[font=\tiny, anchor=west] at (axis cs:12500,16) {Letter};
+\node[font=\tiny, anchor=north] at (axis cs:78823,30) {Acoustic};
+\draw[black!60, thin] (axis cs:78823,31) -- (axis cs:78823,45);
+\node[font=\tiny, anchor=north east] at (axis cs:57000,760) {MNIST};
+\node[font=\tiny, anchor=east] at (axis cs:44000,3072) {CIFAR};
+\end{axis}
+\end{tikzpicture}
