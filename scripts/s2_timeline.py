@@ -103,7 +103,7 @@ def plot(it: list[Ev], out: str, title: str) -> None:
 
     t0 = min(v.start for v in it)
     streams = sorted({v.stream for v in it}, key=int)
-    fig, ax = plt.subplots(figsize=(7.0, 0.9 + 0.5 * len(streams)))
+    fig, ax = plt.subplots(figsize=(7.0, 1.2 + 0.5 * len(streams)))
     colors = {"h2d": "#4C78A8", "accum": "#F58518"}
     for row, s in enumerate(streams):
         for kind in ("h2d", "accum"):
@@ -118,8 +118,8 @@ def plot(it: list[Ev], out: str, title: str) -> None:
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(color=colors["h2d"], label="H2D tile copy"),
                        Patch(color=colors["accum"], label="accum kernels")],
-              loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2,
-              frameon=False, fontsize=8)
+              loc="upper right", bbox_to_anchor=(1.0, -0.32), ncol=2,
+              frameon=False, fontsize=8)  # below the axis, clear of the title
     fig.tight_layout()
     fig.savefig(out)
     print(f"wrote {out}")

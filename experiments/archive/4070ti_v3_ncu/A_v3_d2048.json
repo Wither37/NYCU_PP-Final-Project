@@ -1,0 +1,10 @@
+{
+  "dataset": "blobs(n=40000,d=2048,c=10,seed=1)", "n": 40000, "d": 2048, "k": 10, "iters": 2, "seed": 1,
+  "strategy": "s3", "budget_bytes": 25769803776, "host_budget_bytes": 14990078771, "status": "ok", "gpu": "NVIDIA GeForce RTX 4070 Ti",
+  "device_limit": 23192823398, "device_peak": 665605060, "host_limit": 14990078771, "host_peak": 0,
+  "upload_ms": 42.408751000000002, "setup_ms": 5.5702949999999998, "total_ms": 95832.636551000003,
+  "s_ms": [95316.4140625, 302.63214111328125],
+  "iter_ms": [95324.528107999999, 302.99371300000001],
+  "s3_variant": 3, "s3_tile": [128, 128, 8, 8], "s3_split": 5, "s3_slots": 120, "s3_workspace_bytes": 335844760, "s3_l2_bytes": 50331648, "s3_ws_bytes": 30408704, "s3_ws_target_bytes": 35232153,
+  "objective": [172480296728.86606, 90386659676.131073]
+}

@@ -86,11 +86,28 @@ iterations (`check_converged = false`, default 30).
 
 | Strategy | Popcorn algorithm | Arithmetic | Memory |
 |---|---|---|---|
-| `popcorn` | `popcorn`: full K, cuSPARSE SpMM/SpMV | FP32 | about `4n^2` (measured 1.506 GiB at n=20000, 3.371 GiB at n=30000) |
+| `popcorn` | `popcorn`: full K, cuSPARSE SpMM/SpMV | FP32 | about `4n^2` (measured 1.506 GiB at n=20000, 3.371 GiB at n=30000); about `8n^2` while building K when `n/d <= 100`, see below |
 | `popcorn_flash` | FlashKKM: recomputes K blocks on tensor cores, never stores K | **TF32** | `O(nd + nk)` |
 | `popcorn_flash_fp16` | FlashKKM | **FP16** | `O(nd + nk)` |
 
 ## Known issues and caveats
+
+**0. `LD_LIBRARY_PATH` brings CUDA 12.4 back.** `LD_LIBRARY_PATH` takes
+precedence over `popcorn_bench`'s RUNPATH. gpu7's login profile sets it to
+`/usr/local/cuda-12.4/lib64`, so cuBLAS, cuSPARSE and nvJitLink load from 12.4
+and the smoke test fails with `cudaErrorIllegalAddress` (2026-12-07; `ldd
+.popcorn/bin/popcorn_bench` shows it). `scripts/sweep.py` removes the variable
+for the `popcorn*` strategies. When you run `popcorn_bench` by hand, use
+`env -u LD_LIBRARY_PATH .popcorn/bin/popcorn_bench ...`.
+
+**0b. Popcorn's objective is wrong for n > 65,536 (its in-memory path).**
+`copy_diag_scal` (`src/kernels/distances.cu:442`) indexes `d_M[tid*n + tid]`
+in 32-bit arithmetic, so K's diagonal is read from wrapped positions once
+`tid*n >= 2^32`. The diagonal only feeds the constant `sum_i K_ii` added to
+the reported score, so the clustering and the timings are unaffected, but
+the `objective` in the report is off (Acoustic: 2.77e5 instead of 2.49e6,
+negative at k >= 50). Compare objectives only for n <= 65,536. Details and
+the check in `experiments/RESULTS.md` (2026-12-07). FlashKKM is not affected.
 
 **1. Popcorn has no memory budget; the driver imposes one with ballast.**
 Before calling Popcorn, the driver allocates everything above
@@ -153,6 +170,17 @@ FlashKKM uses TF32/FP16 tensor cores through CUTLASS. First laptop numbers
 (n=20000, k=10, not for the report) suggest S3 is faster at small d and
 FlashKKM at d >= 128, another d crossover worth measuring on gpu7
 (`vs_d_popcorn.json`).
+
+**7. Popcorn needs a second n x n buffer when n/d <= 100.** Popcorn builds the
+Gram matrix with cuBLAS GEMM when `n/d > 100` and with SYRK otherwise
+(`GEMM_THRESHOLD 100` in `src/include/common.h`; the branch is
+`init_kernel_mtx` in `src/kernels/kernels.cuh`, about line 659, at 78dc203).
+The SYRK path (`init_kernel_mtx_syrk`, about line 604) allocates a temporary
+`d_B_tmp` of `n*n` floats next to K, so the peak is about `8n^2`. Measured
+(A6000, 2026-12-07): peak / `4n^2` = 1.00 for d <= 256 and 2.01-2.08 for
+d >= 512 at n = 40k. So MNIST (n/d = 77) does not fit a 24 GB budget for
+Popcorn (13.6 GiB for our in-memory path), while CIFAR-10 (n = 50k) does.
+`scripts/costmodel.py` models this rule.
 
 ## Report fields
 

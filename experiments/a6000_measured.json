@@ -1,0 +1,31 @@
+{
+  "a6000_measured": {
+    "B_gpu_GBps": 481.3258,
+    "B_pcie_GBps": 25.5132,
+    "F_eff_TFLOPs": [
+      [2, 3.5465],
+      [4, 7.0966],
+      [8, 14.0736],
+      [16, 16.1394],
+      [26, 14.1723],
+      [32, 16.9125],
+      [50, 15.8851],
+      [57, 15.9689],
+      [64, 17.8796],
+      [100, 17.4539],
+      [128, 18.2668],
+      [256, 18.1747],
+      [512, 15.7738],
+      [737, 12.5402],
+      [1024, 10.2327],
+      [2048, 8.5305],
+      [3072, 8.1209]
+    ],
+    "description": "a6000_measured: calibrated from results/gpu7/vs_d/runs.csv, s_ms_med, 2026-12-06",
+    "status": {
+      "B_gpu_GBps": "calibrated from results/gpu7/vs_d/runs.csv, s_ms_med, 2026-12-06: median of 17 configs",
+      "B_pcie_GBps": "calibrated from results/gpu7/vs_d/runs.csv, s_ms_med, 2026-12-06: median of 17 configs",
+      "F_eff_TFLOPs": "calibrated from results/gpu7/vs_d/runs.csv, s_ms_med, 2026-12-06: median per d over n"
+    }
+  }
+}

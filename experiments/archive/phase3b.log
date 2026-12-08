@@ -1,0 +1,55 @@
+##### phase3b start 2026-12-06T04:00:32+08:00 load 11.41 16.14 14.34
+               total        used        free      shared  buff/cache   available
+Mem:            1007         466         338         386         598         540
+# 2026-12-06T04:00:32+08:00 host gpu7.cplab.cs.nycu.edu.tw load 11.41 16.14 14.34 GPU 3, specs: experiments/large_n.json, sweep args: --only strategy=s3
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 0 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 0 %, 25777 MiB
+# 5, 0 %, 18 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 0 %, 24788 MiB
+=== experiments/large_n.json 04:00:33
+gpu_hold: holding 256 MiB (pid 604117, parent 604038, max 8.0 h)
+# sweep large_n: 3 configurations x 3 reps = 9 runs -> /home/yclai/NYCU_PP-Final-Project/results/large_n
+# done: ok 9
+=== done 04:14:06
+gpu_hold: released
+# 2026-12-06T04:14:07+08:00 host gpu7.cplab.cs.nycu.edu.tw load 4.43 4.93 8.29 GPU 3, specs: experiments/large_n.json, sweep args: --only strategy=s2 --only n=300000
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 0 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 0 %, 25777 MiB
+# 5, 0 %, 18 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 0 %, 24788 MiB
+=== experiments/large_n.json 04:14:07
+gpu_hold: holding 256 MiB (pid 640017, parent 639957, max 8.0 h)
+# sweep large_n: 1 configurations x 3 reps = 3 runs -> /home/yclai/NYCU_PP-Final-Project/results/large_n
+# done: ok 2, skipped 1
+=== done 04:25:13
+gpu_hold: released
+# 2026-12-06T04:25:14+08:00 host gpu7.cplab.cs.nycu.edu.tw load 4.68 4.79 6.52 GPU 5, specs: experiments/large_n.json, sweep args: --only n=300000,500000,1000000 --only strategy=s3 --rerun-contended
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 0 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 0 %, 25777 MiB
+# 5, 0 %, 18 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 0 %, 24788 MiB
+=== experiments/large_n.json 04:25:14
+# sweep large_n: 3 configurations x 3 reps = 9 runs -> /home/yclai/NYCU_PP-Final-Project/results/large_n
+# done: skipped 9
+=== done 04:25:14
+##### phase3b done 2026-12-06T04:25:15+08:00 load 5.99 5.06 6.60
+               total        used        free      shared  buff/cache   available
+Mem:            1007         469         338         386         599         538

@@ -147,5 +147,39 @@ class Commands(unittest.TestCase):
             self.assertAlmostEqual(m.F_eff(512), 2 * 40_000 ** 2 * 512 / 90e-3, delta=1e8)
 
 
+class PopcornTerm(unittest.TestCase):
+    """The Popcorn baseline term (B_popcorn) and its memory model."""
+
+    def machine(self, bp=600.0):
+        prof = dict(cm.load_machine("a6000").prof, B_popcorn_GBps=bp)
+        return cm.Machine("t", prof)
+
+    def test_absent_without_rate(self):
+        m = cm.load_machine("a6000")
+        self.assertNotIn("popcorn", cm.modeled(m))
+        self.assertIn("popcorn", cm.modeled(self.machine()))
+
+    def test_time_and_crossover(self):
+        m = self.machine(600.0)
+        n = 40_000
+        self.assertAlmostEqual(cm.s_time_s(m, "popcorn", n, 50), 4 * n * n / 600e9)
+        # 2 n^2 d / F = 4 n^2 / B  <=>  d = 2 F / B
+        self.assertAlmostEqual(cm.crossover_d(m, "popcorn"), 2 * m.F_scalar / 600e9, places=6)
+
+    def test_memory_second_buffer_for_syrk(self):
+        n, k = 40_000, 10
+        base = cm.base_device_bytes(n, 256, k)
+        # n / d = 156 > 100: GEMM, one K
+        self.assertEqual(cm.device_bytes("popcorn", n, 256, k),
+                         base + 4 * n * n + cm.POPCORN_EXTRA)
+        # n / d = 400 / 1 ... d = 400 gives exactly 100: SYRK, two K
+        self.assertEqual(cm.device_bytes("popcorn", n, 400, k),
+                         cm.base_device_bytes(n, 400, k) + 8 * n * n + cm.POPCORN_EXTRA)
+        # MNIST at 24 GB: Popcorn does not fit, our inmem does (measured 2026-12-07)
+        lim = cm.gpu_limit(24 * cm.GIB)
+        self.assertGreater(cm.device_bytes("popcorn", 60_000, 780, k), lim)
+        self.assertLessEqual(cm.device_bytes("inmem", 60_000, 780, k), lim)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

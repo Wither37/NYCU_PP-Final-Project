@@ -1,0 +1,11 @@
+{
+  "name": "popcorn10_datasets",
+  "reps": 10,
+  "timeout_s": 3600,
+  "base": {"budget_gb": 48},
+  "grid": {
+    "strategy": ["popcorn", "inmem"],
+    "input": ["data/acoustic.kkm1", "data/letter.kkm1", "data/mnist.kkm1", "data/cifar10.kkm1"],
+    "k": [10, 50, 100]
+  }
+}

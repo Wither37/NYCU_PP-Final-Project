@@ -1,0 +1,8 @@
+v1_d128   fma  37.6% | stalls/issue: not_selected 2.81, mio_throttle 2.19, short_scoreboard 1.27, selected 1.00
+v1_d512   fma  34.5% | stalls/issue: not_selected 2.79, mio_throttle 2.32, short_scoreboard 1.30, barrier 1.06
+v1_d1024  fma  22.6% | stalls/issue: long_scoreboard 10.31, barrier 3.19, short_scoreboard 1.30, not_selected 1.16
+v1_d2048  fma  20.0% | stalls/issue: long_scoreboard 11.38, barrier 5.28, short_scoreboard 1.29, selected 1.00
+v2_d128   fma  57.9% | stalls/issue: not_selected 2.11, selected 1.00, short_scoreboard 0.56, dispatch_stall 0.47
+v2_d512   fma  55.3% | stalls/issue: not_selected 2.09, selected 1.00, short_scoreboard 0.60, mio_throttle 0.51
+v2_d1024  fma  18.7% | stalls/issue: long_scoreboard 8.89, barrier 4.24, short_scoreboard 1.19, not_selected 1.03
+v2_d2048  fma  17.0% | stalls/issue: long_scoreboard 9.48, barrier 5.53, short_scoreboard 1.10, selected 1.00

@@ -37,6 +37,564 @@ credit).
 
 ---
 
+## 2026-12-08 — A6000 (gpu7): Popcorn 10 reps, S3 v0–v3 on one GPU, skewed labels, OpenMP NUMA; cost-model Popcorn term, selector held-out split — *final candidate* (OpenMP: *with caveat*)
+
+Requested by the 2026-12-07/08 report reviews (runs 1–5, items A–C).
+Raw reports: `results/{popcorn10_vs_d,popcorn10_vs_n,popcorn10_datasets,a6000_v0,skew_frozen,skew_free,cpu_threads_default,cpu_threads_close,cpu_threads_interleave,nsys_a6000}/`;
+batch scripts, logs, ad-hoc analysis scripts and the calibrated profile:
+`results/campaign_20261208/` (`analyze_popcorn.py`, `analyze_skew.py`,
+`analyze_cpu.py`, `cal4.json`).
+
+**Setup.** Host `gpu7.cplab.cs.nycu.edu.tw`. Two builds, both from
+`b005b31`, frozen as local copies for the whole campaign so other sessions
+rebuilding `bin/` could not change them mid-run:
+
+- runs 2–4 (Popcorn, v0, OpenMP): `b005b31` + working tree, `git diff HEAD |
+  sha1sum` = `24c35f12` (no source change vs HEAD; `scripts/sweep.py` now
+  also records SM/memory clock, pstate, temperature and power before/after
+  each run). Reports: `KKM_GIT = "b005b31-dirty (diff 24c35f12)"`.
+- run 1 (skew): the code added today, below (`src/` + `tests/` diff
+  fingerprint `27c5388f`; whole tree at build time `f8338b6d`). The
+  working tree after porting everything back is `48904e61`.
+
+Popcorn `78dc203`, CUDA 12.9, run with `LD_LIBRARY_PATH` unset. kkm CUDA
+12.4, sm_86, 30 iterations, seed 1. One GPU at a time via
+`scripts/run_sweeps.sh` (placeholder held); sweeps interleave reps.
+
+| step | time (+08) | GPU | foreign load before |
+|---|---|---|---|
+| runs 2+3: popcorn10_vs_d, _vs_n, _datasets, _datasets_s3, a6000_v0, a6000_v0_k1000 | 02:10–03:32 | 5 | 0%, 18 MiB; **0 of 840 runs contended** |
+| run 4: OpenMP (cpu_threads_{default,close,interleave}) | 05:02–05:16 | none (CPU only) | host load 41–51 on 128 threads (see caveat) |
+| run 1: `test_kkm` (5214 checks, 0 failed), then skew_frozen, skew_frozen_s3v0, skew_free | 05:17–05:44 | 2 | 0%, 18 MiB; 0 of 252 runs contended |
+
+No runs discarded. **NFS incident:** from ~01:30 to ~05:00 writes to this
+NFS tree intermittently failed with ENOSPC (even 100 KB files; one 20 MB
+test truncated at 18.6 MB) while `df` showed 1.98 TB free. Cause unknown
+(not shown to be a quota). All work was done on local disk
+(`/home/yclai/kkm_20261208`, `/home/yclai/kkm_dev`) and copied back at
+05:45, when a 20 MB test write succeeded; copies verified with `cmp` /
+`diff -rq`.
+
+### New code (run 1)
+
+- `kkm --init-skew S` (0..10): initial labels drawn from Zipf(S) over the k
+  clusters (`initial_labels(n, k, seed, skew)` in `src/data.cpp`; S = 0 is
+  bit-identical to the old `splitmix64 % k`).
+- `--record-sizes 1`: report gets `cluster_sizes` (sizes entering each
+  iteration) and `final_sizes` (GPU: k ints copied per iteration).
+- `--freeze-labels 1` (GPU only): keep the initial labels every iteration,
+  so S time is measured at a fixed size distribution. Needed because a
+  skewed start **dissolves after one iteration** (s = 1.5, k = 10: largest
+  cluster 50.7% → 20.0% at iteration 2; see free-running table).
+- Tests: `test_init_skew` (CPU: S = 0 equals the old formula, determinism,
+  range, counts within 5 sd of Zipf) and `test_gpu_record_sizes` (inmem, s3
+  sizes equal the CPU's over 5 iterations at s = 1.5; frozen labels keep
+  the sizes). `make test-cpu` 4957 checks, GPU `test_kkm` 5214, 0 failed.
+- Specs: `experiments/skew_frozen.json`, `skew_frozen_s3v0.json`,
+  `skew_free.json`. `scripts/sweep.py` FLAGS: `init_skew`, `record_sizes`,
+  `freeze_labels`.
+
+### Run 1 — skewed cluster sizes (n = 40k, d = 50, 48 GB, 3 reps)
+
+Frozen labels, S time median (ms), and ratio to the uniform start (s = 0).
+"largest" = share of the largest cluster; at k = 100, s = 2 / 3, 98 / 40
+clusters are non-empty.
+
+| strategy | k | s=0 | s=1 | s=1.25 | s=1.5 | s=2 | s=3 |
+|---|---|---|---|---|---|---|---|
+| largest share | 10 | 10.3% | 34.5% | 42.5% | 50.7% | 64.9% | 83.7% |
+| in-memory | 10 | 10.28 | 16.44 (1.60) | 19.62 (1.91) | 22.90 (2.23) | 28.42 (2.77) | 35.96 (3.50) |
+| S1 | 10 | 13.80 | 18.10 (1.31) | 20.54 (1.49) | 22.95 (1.66) | 27.31 (1.98) | 33.14 (2.40) |
+| S2 | 10 | 137.01 | 138.30 (1.01) | 138.74 (1.01) | 138.94 (1.01) | 139.54 (1.02) | 140.17 (1.02) |
+| S3 (v3) | 10 | 10.14 | 10.10 (1.00) | 10.05 (0.99) | 10.04 (0.99) | 10.04 (0.99) | 10.07 (0.99) |
+| S3 v0 (atomic) | 10 | 26.89 | 28.75 (1.07) | 30.19 (1.12) | 31.38 (1.17) | 33.93 (1.26) | 37.45 (1.39) |
+| largest share | 100 | 1.1% | 19.5% | 30.2% | 41.8% | 61.6% | 83.4% |
+| in-memory | 100 | 9.12 | 11.24 (1.23) | 14.92 (1.64) | 19.43 (2.13) | 27.31 (3.00) | 35.96 (3.94) |
+| S1 | 100 | 14.87 | 15.96 (1.07) | 18.46 (1.24) | 21.61 (1.45) | 27.22 (1.83) | 33.57 (2.26) |
+| S2 | 100 | 136.77 | 137.63 (1.01) | 138.25 (1.01) | 138.94 (1.02) | 139.63 (1.02) | 140.16 (1.02) |
+| S3 (v3) | 100 | 12.00 | 11.66 (0.97) | 11.67 (0.97) | 12.00 (1.00) | 12.53 (1.04) | 11.05 (0.92) |
+| S3 v0 (atomic) | 100 | 31.83 | 33.79 (1.06) | 35.94 (1.13) | 38.95 (1.22) | 44.69 (1.40) | 51.66 (1.62) |
+
+Rep spread ≤ 1.4%. **Reading:** S3's sorted-column design is insensitive to
+skew (±8%); S2 is PCIe-bound (+2%). In-memory and S1 slow down up to
+3.5–3.9x / 2.3–2.4x as one cluster dominates, and v0's atomics 1.4–1.6x:
+the kernels that accumulate into S by label contend on the big cluster's
+column. (Mechanism inferred from which kernels slow down, not profiled.)
+At s = 1–1.5, the range the review asked for: in-memory 1.2–2.2x slower, S3
+unchanged.
+
+Free-running (labels updated; same configs, s = 0 / 1 / 1.5): the skew is
+gone after iteration 1 for every strategy (k = 10: largest share at
+iteration 2 is 20–23% from any start, 7–8 clusters non-empty by iteration
+30; k = 100: 4–5%, 71–89 non-empty). All strategies give identical
+size trajectories and objectives. Iteration-1 S time shows the skew
+(in-memory k = 10: 9.96 / 16.51 / 24.79 ms), the median over iterations 2..30
+does not (13.4 / 13.4 / 12.6). Histograms: `cluster_sizes` in each report.
+
+### Run 2 — Popcorn, 10 reps (48 GB, k = 10, iteration ms `iter_ms_mean`)
+
+vs_d at n = 40k: median (min–max).
+
+| d | 32 | 40 | 45 | 50 | 55 | 57 | 60 | 64 | 80 | 100 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Popcorn | 10.29 (10.06–10.90) | 10.40 | 10.41 | 10.35 (10.15–11.17) | 10.46 (–15.32) | 10.27 (–16.26) | 10.33 (–14.39) | 10.50 (–14.16) | 10.33 (–15.71) | 10.29 |
+| S3 | 6.09 | 7.38 | 8.73 | 10.12 | **10.10** | **11.49** | 11.51 | 11.50 | 14.18 | 18.37 |
+| in-memory | 15.37 | 10.72 | 12.96 | 13.68 | 12.89 | 15.45 | 15.19 | 12.95 | 13.65 | 12.16 |
+
+**Measured S3/Popcorn crossover: between d = 55 and 57**, at S3's step at
+d = 56 (slab rounding). S3/in-memory spreads ≤ 1%.
+
+vs_n at d = 50: median (min).
+
+| n | 40k | 60k | 76k | 80k | 100k | 107k |
+|---|---|---|---|---|---|---|
+| Popcorn | 10.50 (10.26) | 22.14 (21.89) | 35.16 (34.76) | 39.16 (38.52) | 59.65 (59.14) | 68.21 (67.83) |
+| S3 | 10.18 | 22.90 | 36.04 | 39.15 | 60.97 | 69.75 |
+| in-memory | 13.77 | 29.29 | 43.64 | 48.20 | 81.41 | 87.86 |
+
+S3 vs Popcorn: −3.0% (40k), +3.4% (60k), +2.5% (76k), 0.0% (80k), +2.2%
+(100k), +2.3% (107k). "Matches Popcorn at n = 100k" should read "within
+2.5% at n >= 76k" (or "within 3.5% at every n").
+
+Datasets (k = 10 / 50 / 100, median of 10):
+
+| dataset | Popcorn | in-memory | S3 |
+|---|---|---|---|
+| Letter | 1.50 / 1.65 / 1.76 | 1.12 / 0.733 / 0.780 | **0.314 / 0.401 / 0.509** |
+| Acoustic | 39.27 / 39.04 / 40.01 | 44.52 / **36.86 / 36.82** | **37.65** / 39.06 / 40.52 |
+| MNIST | **23.01** / 23.03 / 23.41 | 37.10 / **21.17 / 21.16** | – |
+| CIFAR-10 | **16.38** / 16.18 / 16.71 | 20.20 / **15.32 / 16.02** | – |
+
+Same winners as the 3-rep campaign of 2026-12-07.
+
+**Popcorn bimodality.** About 10% of Popcorn runs land in a slow mode
+40–60% above the median (vs_d 11/100, vs_n 4/60; Letter k = 100: 3 runs
+at ~10 ms). The slow runs are not correlated with rep index, nor with SM
+clock, pstate, temperature (all logged now) or host load before the run. It
+looks random per process (whole run slow, not single iterations). Our
+strategies show no such mode (spread ≤ 1%). Quote Popcorn's **median**.
+
+### Run 3 — S3 v0–v3 on the A6000 (n = 40k, 24 GB, 3 reps, S ms, TFLOP/s)
+
+| d, k | v0 atomic | v1 sorted | v2 + 128x128 core | v3 + L2 order |
+|---|---|---|---|---|
+| 4, 10 | 11.82 (1.1) | 5.02 (2.6) | 1.79 (7.1) | 1.80 (7.1) |
+| 16, 10 | 12.88 (4.0) | 5.14 (10.0) | 3.12 (16.4) | 3.11 (16.5) |
+| 50, 10 | 28.12 (5.7) | 19.78 (8.1) | 10.82 (14.8) | 10.08 (15.9) |
+| 256, 10 | 96.34 (8.5) | 86.86 (9.4) | 50.38 (16.3) | 45.77 (17.9) |
+| 50, 1000 | 278.6 (0.57) | 33.63 (4.8) | 29.61 (5.4) | 29.04 (5.5) |
+
+Rep spread ≤ 2.4%. Replaces the mixed-GPU v0 row of the report's Table 4.
+
+### Run 4 — OpenMP scaling (n = 20k, d = 50, k = 10, iteration ms, 3 reps)
+
+**Caveat: host load 41–51 (other users) on 128 hardware threads throughout**;
+the batch waited 90 min for load < 32 and then ran anyway. Single-thread
+time is 290–350 ms vs 243.5 ms at load 5–9 on 2026-12-06. GB/s = `4n^2`
+bytes of K per iteration / iteration time.
+
+| threads | default ms (GB/s) | close, cores ms (GB/s) | interleave ms (GB/s) |
+|---|---|---|---|
+| 1 | 289.6 (5.5) | 350.2 (4.6) | 318.6 (5.0) |
+| 2 | 203.5 (7.9) | 175.9 (9.1) | 167.6 (9.5) |
+| 4 | 109.0 (14.7) | 98.8 (16.2) | 108.6 (14.7) |
+| 8 | 55.0 (29.1) | 54.3 (29.5) | 54.2 (29.5) |
+| 16 | 27.9 (57.5) | 34.8 (46.0) | 27.9 (57.4) |
+| 24 | 18.7 (85.5) | 19.4 (82.5) | 19.5 (82.3) |
+| 32 | 15.3 (104.5) | 19.4 (82.6) | 15.0 (106.4) |
+| 48 | 16.6 (96.5) | 12.5 (128.2) | 16.5 (96.7) |
+| 64 | 13.7 (116.8) | **10.3 (156.0)** | 12.9 (124.0) |
+
+Close = `OMP_PROC_BIND=close OMP_PLACES=cores`; interleave = `numactl
+--interleave=all` (`scripts/kkm_interleave.sh`). Rep spread up to 65%
+at some points (default 48 threads), mostly < 10%.
+**Reading:** between 4 and 32 threads no variant is consistently ahead
+(single points differ by up to 25% in either direction, as expected on a
+loaded host). Interleaving K's
+pages gives ≤ 6% at 64 threads, so first-touch placement of K on one node
+is **not** the main limit. Pinning threads (close) is 25% faster at 64
+threads and the only variant whose 48/64-thread points keep scaling. This
+suggests thread migration under foreign load, not NUMA placement, is what
+flattens scaling past 32 threads (inferred, not measured). No rerun planned
+(decided 2026-12-08): gpu7 is shared and will not be quiet, and the CPU numbers
+must come from the same server as the GPU ones. The report quotes these runs
+as a pinning/interleave comparison at load 41-51; its speedups are from
+2026-12-06 (load 5-9).
+
+### Run 5 — S2 nsys timeline
+
+`results/nsys_a6000/` is the A6000 trace of 2026-12-07 (copied from
+`/home/twchou/NYCU_PP-Final-Project/results/nsys/`, unchanged).
+`scripts/s2_timeline.py` reproduces 99.5% of kernel time hidden and a 25.55
+GB/s link. Figure `plots/s2_timeline_a6000.{pdf,png}`. The legend now sits
+below the axis.
+
+### A — cost model: Popcorn term (`scripts/costmodel.py`)
+
+`T_popcorn = 4n^2 / B_popcorn` (n x n fp32 K read once per iteration, as
+in-memory). Popcorn's memory is `4n^2` for the GEMM path, `2 x 4n^2` when
+n/d <= 100 (SYRK path, second n x n buffer, `GEMM_THRESHOLD` in Popcorn's
+`common.h`), plus a 32 MiB allowance. This predicts feasibility correctly
+for every Popcorn run: vs_n 120/120, datasets 60/60, datasets_24g 12/12,
+vs_d 85/85.
+
+- Calibrated like in-memory on vs_d: the 3-rep `vs_d_popcorn` (n = 40k)
+  gives B_popcorn = 611.5 GB/s, the 10-rep `popcorn10_vs_d` 618.9 GB/s
+  (median over d, `iter_ms_mean`). Profile:
+  `experiments/a6000_measured_popcorn.json` (= `a6000_measured` with
+  B_popcorn 618.9). Recalibrating on `results/vs_d` reproduces B_gpu 481.33
+  and B_pcie 25.51 exactly.
+- Crossovers (leading terms): S3 vs in-memory **73.7**, vs S2 **576.8**, vs
+  Popcorn **51.4** with the vs_d F_eff table. With the F_eff table from
+  `popcorn10_vs_d` alone it is 55.5, because that table has d = 55, just
+  below S3's step at 56. Measured: 55–57. The model's linear interpolation
+  of F_eff cannot represent the step; quote "≈ 51–55 modelled, 55–57
+  measured".
+- Held-out check on vs_n (n ≠ 40k): predicted / measured Popcorn time,
+  median 0.96.
+- Tests: `scripts/test_costmodel.py` class `PopcornTerm`; 13 tests OK.
+
+### B — selector, held-out vs calibration-set configs
+
+`costmodel.py select` now takes several CSVs, `--exclude COL=VALUE`, and
+Popcorn as a candidate (`--no-popcorn` to drop it). The 82 pooled configs
+of 2026-12-06 (67/82 = 81.7%, reproduced) include the n = 40k crossover
+sweeps, which share n with the calibration sweep. Split:
+
+| set | candidates | metric | accuracy | regret median / mean / max |
+|---|---|---|---|---|
+| held-out: vs_n, datasets, datasets_24g, large_n, n ≠ 40k | in-mem, S1, S2, S3 | `iter_ms_med` | 37/39 = 94.9% | 0 / 0.5% / 12.2% |
+| held-out, same | + Popcorn | `iter_ms_mean` | 26/39 = 66.7% | 0 / 2.5% / 35.7% |
+| n = 40k: vs_n, vs_k, xover_* | in-mem, S1, S2, S3 (+ Popcorn) | `iter_ms_med` / `_mean` | 30/43 = 69.8% | 0 / 6.0% / 51.5% (5.8 / 50.3 with Popcorn) |
+
+Popcorn misses: near-ties at d = 50 (1–3% regret), in-memory at k >= 50
+(B_gpu depends on k, not in the model), Letter at 24 GB (fixed overheads
+dominate). Commands: see `results/campaign_20261208/` and the
+`costmodel.py select --help`.
+
+### C — report figure labels
+
+Done 2026-12-08 in the WSL clone (where `report/` lives): the runs.csv of
+`popcorn10_*`, `a6000_v0`, `skew_*` and `cpu_threads_*` copied from this
+campaign (the last four collected on gpu7 to stdout, nothing written on NFS);
+`report/figures/make_data.py` now takes medians for every strategy, Popcorn
+from `popcorn10_*` where present, the `a6000_measured_popcorn` profile, and
+v0 from `a6000_v0`. Report rebuilt: 8 pages, no overfull boxes.
+
+### Report text affected
+
+- Crossover vs Popcorn: 55–57 measured, ≈ 51–55 modelled (was "≈ 52").
+- Large n: S3 "within 2.5% of Popcorn at n >= 76k", not "matches".
+- Selector: quote held-out 94.9% (4 strategies) / 66.7% (with Popcorn)
+  separately from the n = 40k set (69.8%), not the pooled 81.7%.
+- Table 4: v0 row from run 3 (A6000).
+- New: skew robustness (run 1). OpenMP: pinning matters more than
+  interleaving, with the host-load caveat.
+
+---
+
+## 2026-12-07 — A6000 (gpu7): Popcorn + FlashKKM baseline, datasets with new Letter and CIFAR-10 — *final candidate*
+
+**Setup.** Host `gpu7.cplab.cs.nycu.edu.tw`. Build `e018546` + uncommitted
+working tree (`git diff HEAD | sha1sum` = `a5341cbb`: CLAUDE.md, RESULTS.md,
+SUMMARY, `baselines/popcorn/build.sh` lib64 fix, `scripts/datasets.sha256`;
+untracked `experiments/a6000_measured.json` and, new today,
+`experiments/vs_k_popcorn.json`, `experiments/datasets_cpu.json`). Reports
+record `KKM_GIT = "e018546-dirty (diff a5341cbb: ...)"`. kkm: CUDA 12.4,
+sm_86. Popcorn `78dc203`, system CUDA 12.9 (`/usr/local/cuda-12.9`), g++-13,
+sm_86. 30 iterations, seed 1, 3 reps (datasets_24g: 1). One GPU at a time,
+`run_sweeps.sh` with placeholder held. Logs: `results/batch_20261207.log`,
+`results/phase5.log`, `phase6.log`, `phase7.log` (scripts `results/phase{5,6,7}.sh`).
+
+| step | time (+08) | GPU | foreign load before the batch |
+|---|---|---|---|
+| Popcorn smoke test | 02:03–02:04 | 9 | 0%, 18 MiB (all others 81–100% except GPU 6, 0%) |
+| main batch: datasets, datasets_24g, vs_n_popcorn, vs_d_popcorn | 02:04–03:15 | 9 | 0%, 18 MiB |
+| 5a contended/error reruns (only the FlashKKM d-limit errors, which fail again) | 03:16–03:20 | 4 | 0%, 18 MiB |
+| 5b vs_k_popcorn | 03:20–03:24 | 8 | 0%, 18 MiB |
+| 5c `--check` Letter/CIFAR-10 | 03:24–03:34 | 4 | 0–9% (our placeholder 541 MiB) |
+| 5d CPU baseline (**discarded**, host load, see below) | 03:34–03:42 | 4 (placeholder only) | – |
+| 6 same-session inmem / S3 on vs_n, vs_d, vs_k | 03:43–04:12 | 5 | 0% |
+| 7 CPU baseline rerun (waited for host load < 32) | 12:43–12:51 | 8 (placeholder only) | 0% |
+
+Every sweep run started at **0% foreign GPU utilization** with 541–542 MiB
+used (our placeholder); none flagged contended. Host load (1 min) 12–55
+during the GPU sweeps.
+
+**Popcorn smoke test: environment trap.** The first smoke test failed
+(`cudaErrorIllegalAddress`, the CUDA 12.4 SpMV bug). Cause: the login
+profile exports `LD_LIBRARY_PATH=/usr/local/cuda-12.4/lib64`, which wins over
+`libpopcorn.so`'s RUNPATH, so cuBLAS/cuSPARSE/nvJitLink were loaded from 12.4
+(`ldd` shows it). With `env -u LD_LIBRARY_PATH` everything resolves to 12.9
+and the smoke test passes: Popcorn objective rel diff vs kkm inmem
+**1.52e-7** (tolerance 1e-5), FlashKKM TF32 2.46e-4. **Always run Popcorn
+with `LD_LIBRARY_PATH` unset** (the phase scripts do). Popcorn not patched.
+Since 18:45 `scripts/sweep.py` drops `LD_LIBRARY_PATH` for the `popcorn*`
+strategies and `build.sh`'s smoke test does too; by hand, use `env -u`.
+Every ok Popcorn run did all 30 iterations (`n_iter` = 30, 475 runs).
+
+Housekeeping: the overnight dataset results (Letter n=15000) moved to
+`results/datasets_20261206_letter15k/`; `results/datasets/` is today's.
+
+**Timing metric.** Popcorn has only `iter_ms_mean` (run time / 30, iteration
+1 included); ours are given on the same column. Popcorn's reps are often
+bimodal (e.g. 10.3 / 10.4 / 16.1 ms at vs_d d=16) with the GPU idle, so its
+rep spread reaches 56% where ours is < 2%; tables give medians, and the
+Popcorn min is quoted where it matters.
+
+### Popcorn vs our in-memory (same layout: full K on the GPU)
+
+vs_n, d=50, k=10 (`iter_ms_mean`, ms, median of 3; budgets agree within 2%,
+48 GB shown; peak GiB):
+
+| n | inmem | Popcorn | Popcorn / inmem | inmem GiB | Popcorn GiB |
+|---|---|---|---|---|---|
+| 10k | 0.91 | 1.45 | 1.60 | 0.375 | 0.387 |
+| 20k | 3.23 | 3.27 | 1.01 | 1.495 | 1.506 |
+| 40k | 13.59 | 13.89 (24 GB: 10.35) | 0.76–1.02 | 5.970 | 5.980 |
+| 60k | 28.85 | 22.13 | 0.77 | 13.425 | 13.436 |
+| 76k | 42.90 | 34.76 | 0.81 | 21.535 | 21.545 |
+| 80k | 47.48 | 39.19 | 0.83 | 23.861 | 23.871 |
+| 100k | 80.16 | 59.95 | 0.75 | 37.276 | 37.285 |
+| 107k | 86.55 | 68.24 | 0.79 | 42.676 | 42.686 |
+
+- **Same capacity.** Popcorn fits exactly where inmem does at d=50: up to 76k
+  at 24 GB and 107k at 48 GB; over budget from 80k / 110k (OOM inside
+  Popcorn under the ballast). Peak = inmem + ~10 MiB.
+- **Popcorn is 17–25% faster per iteration for n >= 60k** (k=10). At k >= 50
+  the order flips (vs_k, n=40k: inmem 9.29 / 9.46 ms vs Popcorn 10.22 /
+  10.67 at k=50 / 100; k=10: 13.53 vs 10.34): our inmem's slowness at k=10
+  is the atomic contention described in the 2026-12-06 sections.
+- **At d >= 512 Popcorn needs 2x K.** vs_d (n=40k): Popcorn peak 5.98 GiB
+  for d <= 256, **12.0–12.4 GiB for d >= 512** (a second n x n buffer,
+  `cudaMalloc(&d_B_tmp, n*n)` at `kernels.cuh:605`); inmem stays at 6.0–6.4.
+  Consequence on real data: **MNIST does not fit 24 GB for Popcorn** (needs
+  27.0 GiB; OOM at that malloc) while our inmem runs it in 13.6 GiB.
+- vs_d, n=40k, k=10: Popcorn 10.2–10.8 ms at every d except two noisy medians
+  (d=26 15.6, d=57 13.5; mins 10.3–10.4); inmem 11.7–18.9.
+
+### FlashKKM vs S3 (both recompute K, never store it)
+
+vs_n, d=50, k=10, 48 GB (`iter_ms_mean`, ms):
+
+| n | 10k | 20k | 40k | 60k | 80k | 100k | 110k | 150k | 160k | 215k |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S3 | 0.70 | 2.57 | 10.14 | 22.85 | 38.96 | 60.66 | 74.57 | 135.93 | 155.19 | 278.32 |
+| FlashKKM TF32 | 1.63 | 5.05 | 16.99 | 36.36 | 63.52 | 98.55 | 118.91 | 219.49 | 249.71 | 450.54 |
+| Flash / S3 | 2.33 | 1.97 | 1.68 | 1.59 | 1.63 | 1.62 | 1.59 | 1.61 | 1.61 | 1.62 |
+
+FlashKKM memory 0.012–0.133 GiB vs S3 0.007–0.151 GiB; both run every n at
+both budgets.
+
+vs_d, n=40k, k=10, 48 GB (`iter_ms_mean`, ms):
+
+| d | 2 | 8 | 16 | 32 | 50 | 64 | 100 | 128 | 256 | 512 | 737+ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S3 | 1.95 | 1.97 | 3.27 | 6.11 | 10.12 | 11.54 | 18.37 | 22.53 | 45.10 | 103.96 | 188–1210 |
+| Flash TF32 | 15.57 | 15.69 | 15.59 | 15.90 | 17.12 | 17.16 | 25.29 | 25.41 | 36.17 | error | error |
+| Flash FP16 | 15.78 | 15.81 | 15.84 | 15.58 | 15.72 | 15.93 | 16.99 | 17.14 | 25.04 | 36.18 | error |
+
+- **S3 is faster than FlashKKM up to d ≈ 64** (S3 / FP16 = 0.72 at d=64,
+  1.08 at d=100; S3 / TF32 = 0.67 at 64, 0.73 at 100, 0.89 at 128, 1.25 at
+  256). FlashKKM's time is flat (~15.6 ms) up to d=64: a floor that does not
+  depend on d at this n.
+- **FlashKKM d limit on sm_86 (measured):** TF32 runs d <= 256, fails at
+  512; FP16 runs d <= 512, fails at 737 (`flash_E_kernel launch failed:
+  invalid argument`, immediately). So no FlashKKM on MNIST (780) or CIFAR-10
+  (3072). Not bugs; recorded as `error`.
+- **FlashKKM's clustering differs** where TF32/FP16 rounding flips labels:
+  final objective 5.27e5 vs 7.47e5 (all FP32 strategies) at vs_d d=8;
+  4.17e7 vs 3.94e7 at vs_k k=50; on Acoustic 3.14e6 vs 2.49e6 (k=10).
+  Elsewhere within ~1e-4. Its times are for a different trajectory there.
+
+### Real datasets: all strategies, 48 GB (`datasets.json`)
+
+`iter_ms_mean`, ms, median of 3 (our S-only medians, `s_ms_med`, in
+parentheses for k=10):
+
+| dataset (n x d) | k | inmem | S1 | S2 | S3 | Popcorn | FlashKKM TF32 | fastest |
+|---|---|---|---|---|---|---|---|---|
+| Letter (10500 x 16) | 10 | 1.13 (1.06) | 1.35 (1.28) | 11.56 (11.45) | **0.32** (0.24) | 1.51 | 1.73 | S3 |
+| | 50 | 0.74 | 1.04 | 11.50 | **0.41** | 1.85 | 1.73 | S3 |
+| | 100 | 0.77 | 1.12 | 11.54 | **0.51** | 1.66 | 1.74 | S3 |
+| Acoustic (78823 x 50) | 10 | 44.52 (43.47) | 56.10 (55.37) | 511.3 (511.2) | **37.90** (37.77) | 39.36 | 62.00 | S3 |
+| | 50 | **36.86** | 55.56 | 508.0 | 39.33 | 39.59 | 80.26 | inmem |
+| | 100 | **36.82** | 59.80 | 508.3 | 40.82 | 40.42 | 82.50 | inmem |
+| MNIST (60000 x 780) | 10 | 37.19 (38.08) | 40.13 (40.80) | 302.0 (302.0) | 502.2 (501.9) | **23.41** | error (d) | Popcorn |
+| | 50 | **21.17** | 32.22 | 298.5 | 499.8 | 23.42 | error | inmem |
+| | 100 | **21.17** | 34.84 | 298.8 | 515.0 | 23.49 | error | inmem |
+| CIFAR-10 (50000 x 3072) | 10 | 20.15 (19.18) | 24.36 (23.40) | 211.6 (211.3) | 1916.7 (1916.9) | **16.39** | error (d) | Popcorn |
+| | 50 | **15.34** | 22.99 | 209.7 | 1951.7 | 16.12 | error | inmem |
+| | 100 | **16.04** | 25.35 | 210.4 | 2022.7 | 16.58 | error | inmem |
+
+Peak GPU GiB (k=10): inmem 0.41 / 23.16 / 13.59 / 9.89, S1 0.28 / 12.19 /
+7.33 / 5.61, S2 0.19 / 0.21 / 0.37 / 0.76 (+ pinned host 0.28 / 12.17 / 7.16
+/ 5.03), S3 0.003 / 0.058 / 0.381 / 1.171, **Popcorn 0.42 / 23.17 / 27.01 /
+19.21** (Letter / Acoustic / MNIST / CIFAR-10).
+
+**24 GB budget** (`datasets_24g.json`, k=10, 1 rep): inmem over budget on
+Acoustic (fits Letter, MNIST, CIFAR-10); **Popcorn over budget on Acoustic
+and MNIST** (fits Letter, CIFAR-10 at 19.2 GiB); S1 fits all four. Times
+equal the 48 GB ones within 1%.
+
+- Low d (Letter, Acoustic k=10): S3 fastest, with no K stored. Acoustic at
+  24 GB: neither inmem nor Popcorn fits; S3 (37.9 ms) is the fastest exact
+  option, S1 56.2.
+- High d (MNIST, CIFAR-10): storing K wins by 13–126x over S3; S3 vs S2:
+  1.66x slower (MNIST), 9.1x slower (CIFAR-10), consistent with the d ≈ 600
+  S3/S2 crossover.
+- Cross-day reproducibility: Acoustic and MNIST S times today (GPU 9) vs
+  2026-12-06 (GPU 3, `datasets_20261206_letter15k`): all four strategies
+  within 1.5%.
+- **Popcorn's objective on Acoustic is wrong**: 2.77e5 at k=10 (ours and
+  the CPU reference 2.49e6) and **negative** at k=50 / 100 (−7.2e5, −8.8e5;
+  impossible, the objective is a sum of squared distances). **Cause found
+  (2026-12-07 evening, see "Popcorn objective: 32-bit index overflow"
+  below): a uint32 overflow when Popcorn reads K's diagonal for n > 65,536.
+  It shifts only the reported objective, not the clustering, and costs no
+  time.** On Letter, MNIST and CIFAR-10 its objective is within the spread
+  among our own four strategies (largest: CIFAR-10 k=100, Popcorn 8.80098e9
+  vs inmem 8.79896e9 = 2.3e-4, S1 8.80102e9).
+
+**New Letter (n=10500) vs the overnight file (n=15000), S ms, k=10:** inmem
+1.94 → 1.06, S1 2.39 → 1.28, S2 21.7 → 11.45, S3 0.473 → 0.242; ratios
+0.51–0.55 against (10500/15000)^2 = 0.49. S3 stays 4.4x faster than inmem
+(was 4.1x). The overnight Letter numbers must not be quoted; these replace
+them.
+
+### Popcorn objective: 32-bit index overflow (analysis, no new runs)
+
+Done 2026-12-07 ~19:30 on gpu7, CPU only (Python over `data/acoustic.kkm1`
+and the existing reports). Popcorn source: `.popcorn/src-78dc203`,
+unmodified (`git status` clean).
+
+**The pattern.** Popcorn's in-memory objective, against our inmem's, over
+every existing run (vs_n, vs_d, vs_k, datasets):
+- n ≤ 60,000: within 1e-7 to 8e-6, every config and rep.
+- **n ≥ 76,000 (vs_n 76k, 80k, 100k, 107k; Acoustic 78,823): off by 110–290%.**
+  The threshold is n^2 > 2^32, i.e. n > 65,536.
+- FlashKKM (no n x n matrix) stays within 3e-4 up to n = 215k. So the error
+  belongs to the stored-K path, not to the data or to fp32 cancellation.
+  At Acoustic's scale (diagonal sum 1.69e8 vs objective 2.49e6), fp32
+  summation error is of order 1e2, far from the 2.2e6 observed.
+
+**The bug.** `copy_diag_scal` (`src/kernels/distances.cu:442`) reads
+`d_M[(tid*n) + tid]` with `tid` a `uint32_t` and `n` an `int`. The product
+is computed in 32 bits and wraps once `tid*n >= 2^32`. For n = 78,823 every
+row from 54,489 on (24,334 rows, 31%) gets a K entry from a wrapped position
+instead of K_ii. That vector is used only for `kernel_diag_sum`
+(`src/kmeans.cu:454`), the constant `sum_i K_ii` added to the reported
+score (`:567`). `compute_distances_popcorn_spmv` takes it as a parameter but
+never reads it, and the argmin works on the distances without K_ii, which
+is the same for every cluster of a point anyway. The diagonal is computed
+once before the loop.
+
+**Check: the bug predicts the printed numbers.** Recomputing the wrapped
+reads on the CPU (`K = (x.y + 1)^2`, fp64) gives a diagonal sum of 1.67092e8
+against the true 1.69307e8, a shift of −2.21514e6. Our inmem objective plus
+that shift vs what Popcorn printed (3 reps, 48 GB):
+
+| k | ours | ours + shift | Popcorn printed |
+|---|---|---|---|
+| 10 | 2,491,880 | 276,746 | 276,735 / 276,687 / 276,735 |
+| 50 | 1,491,430 | −723,704 | −723,441 / −722,929 / −722,625 |
+| 100 | 1,330,080 | −885,057 | −883,233 / −882,673 / −885,057 |
+
+The residuals (at most 2.4e3) are 1e-5 of the ~1.7e8 terms being summed:
+fp32 reduction noise.
+
+**Consequences.**
+- Popcorn's **timings stand**: the bug is in a one-off reduction before the
+  loop.
+- Its **clustering is very likely the same as ours.** The objective agrees
+  once the shift is removed. The labels were not compared:
+  `popcorn::fit` returns them (`Result::labels`, `popcorn_api.hpp:51`) but
+  our `popcorn_bench` does not write them. Writing them out would turn this
+  into a measurement (one Acoustic or n ≈ 70k run).
+- Report: quote Popcorn's corrected objective, or ours, for n > 65,536, and
+  cite the bug. It is an upstream bug in Popcorn's pinned commit, not in our
+  driver; Popcorn stays unpatched.
+- The earlier note in this file ("fp32 cancellation ... likely cause" and
+  "Popcorn writes no labels") is superseded by this subsection.
+
+### Same clustering on Letter (n=10500) and CIFAR-10 (`kkm --check`)
+
+`results/check_datasets_20261207/`, k=10, 48 GB, `--threads 32`, GPU 4
+(foreign 0%). Host load 46–130 (irrelevant: correctness only).
+
+| dataset | inmem | S1 | S2 | S3 |
+|---|---|---|---|---|
+| Letter (label agreement / objective rel diff) | 1.000000 / 1.4e-7 | 1.000000 / 2.8e-7 | 1.000000 / 2.8e-7 | 1.000000 / 1.2e-8 |
+| CIFAR-10 | 0.994280 / 1.4e-5 | 0.999740 / 1.9e-5 | 0.998900 / 2.5e-5 | 0.999000 / 2.5e-5 |
+
+All 8 exited 0. CIFAR-10 agrees less well (99.43–99.97% of labels) than the
+other datasets (>= 99.95%): with d=3072 the fp32 dot products carry more
+rounding, so more near-tied points flip. Objective still within 2.5e-5.
+
+### Same-session check of our inmem / S3 (phase 6)
+
+The inmem / S3 columns in the vs_n / vs_d / vs_k tables above are the
+2026-12-06 runs (GPU 3). Phase 6 reran them on the same grids, 03:43–04:12,
+**GPU 5** (foreign 0% before the batch; none contended), into
+`results/same_session_20261207/{vs_n,vs_d,vs_k}` (264 runs: 231 ok, 33
+over_budget = the inmem limits again). Today's / 2026-12-06 S time: **inmem
+0.998–1.026 (median 1.015–1.017), S3 0.989–1.016 (median 1.000–1.002)**
+over all 37 + 34 + 6 configurations. So the ratios above hold with
+same-session numbers: Popcorn / inmem (`iter_ms_mean`) 0.74–0.81 for n >=
+60k (vs_n), 0.56–0.87 across d except d=26 (1.20, Popcorn's noisy median),
+1.10 / 1.13 at k = 50 / 100; FlashKKM TF32 / S3 1.59–2.32 (vs_n), FP16 / S3
+1.38 at d=64, 0.92 at d=100, 0.35 at d=512. `runs.csv` for these three
+directories could not be written (NFS quota, see below); regenerate with
+`scripts/collect.py`.
+
+### CPU baseline on the datasets (OpenMP, 64 threads, k=10)
+
+First attempt, 03:34–03:42 (phase 5d): **discarded**. Host load 102–135 on
+128 hardware threads before the runs (other users plus our CIFAR-10 check);
+rep spread up to 97% (Letter 3.2 / 9.3 / 15.3 ms). Kept in
+`results/datasets_cpu_hostload_20261207/`.
+
+Rerun (phase 7, `results/datasets_cpu/`): `phase7.sh` waited for 1- and
+5-min host load both < 32, checking every 10 min. **It never dropped below
+~30 between 04:13 and 12:33**; it started at 12:43 at load 27.0 / 29.8.
+`host_load_before` of the later reps reads 101–133 because the 1-min average
+includes our own previous 64-thread run; foreign load was ~30 throughout
+as far as can be told. Placeholder held on GPU 8 (no GPU work). Rep spread
+7–24%. *Final candidate, with that caveat* (cpu_threads on 2026-12-06 ran at
+load 5–9).
+
+| dataset | CPU iter ms (median of 3) | CPU build K (s) | CPU total (s) | best GPU iter ms | GPU total (s) | iteration speedup | end-to-end speedup |
+|---|---|---|---|---|---|---|---|
+| Letter | 2.95 | 0.23 | 0.40 | S3 0.311 | 0.16 | 9.5x | 2.6x |
+| Acoustic | 199.1 | 14.5 | 21.5 | S3 38.05 | 1.42 | 5.2x | 15x |
+| MNIST | 116.3 | 33.2 | 37.7 | inmem 38.29 (Popcorn 23.4 mean) | 2.08 | 3.0x | 18x |
+| CIFAR-10 | 79.9 | 87.2 | 90.7 | inmem 19.35 | 2.45 | 4.1x | 37x |
+
+Iteration = `iter_ms_med` (S + assignment, iterations 2..30); total =
+`total_ms` (load excluded; at Letter's size `total_ms` is dominated by host
+overhead, see 2026-12-06). The CPU stores the full K in host RAM (built
+once, double accumulation), so its iteration cost follows n^2 (Acoustic >
+MNIST > CIFAR-10) and its setup follows n^2 d. Objectives equal the GPU
+strategies' (Acoustic 2.49187e6, MNIST 3.52838e8, Letter 63337.7, CIFAR-10
+1.08784e10).
+
+### Incidents
+
+- **NFS write failures at ~12:55.** After phase 7, writes to
+  `/home_nfs/yclai` started failing with `ENOSPC` above ~256 KB (`df` shows
+  1.8 TB free on the volume, so most likely a per-user quota; `yclai`'s NFS
+  home holds ~34 GB, of which miniconda3 18 GB, pip_cache 2.8 GB). Every run
+  report had already been written (all reported ok). Only the three phase-6
+  `runs.csv` failed (truncated, deleted). Nothing was deleted to free space.
+  Free some space before the next campaign. **Update 18:38:** writes work
+  again (a 4 MB test write succeeded); the three phase-6 `runs.csv` were
+  regenerated with `scripts/collect.py` (vs_n 144 runs, vs_d 102, vs_k 18).
+- Phase 5's first launch waited forever: its `pgrep -f` wait matched the
+  launching shell's own command line. Killed and relaunched without the wait
+  (03:16); no runs affected.
+
+---
+
 ## 2026-12-07 — S2 copy/compute overlap (A6000 ablation + 4070 Ti nsys) — *final candidate*
 
 The proposal promises S2's copy/compute overlap. Measured in two ways: a timing
@@ -135,6 +693,36 @@ alongside them.
   previous code pinned 16,384,000 B before failing. The new code pins 0 B.
 - The n=500k run that pinned 293 GiB on 2026-12-06 would now exit
   `over_budget` immediately.
+
+---
+
+## 2026-12-06 — Cost model and selector vs the A6000 sweeps (analysis, no new runs) — *final candidate*
+
+Host: the PC (WSL), stdlib Python only; no GPU used. Input: the
+2026-12-06 gpu7 `runs.csv` files below (`results/gpu7/`). Build of the
+analysed runs: see their sections. Calibrated profile written to
+`experiments/a6000_measured.json` (B_gpu 481.3 GB/s from inmem, B_pcie
+25.51 GB/s from s2, F_eff per d from s3; all from `vs_d`, n=40k, k=10).
+
+```bash
+python3 scripts/costmodel.py calibrate results/gpu7/vs_d/runs.csv --name a6000_measured -o experiments/a6000_measured.json
+python3 scripts/costmodel.py validate results/gpu7/vs_n/runs.csv --machine experiments/a6000_measured.json
+python3 scripts/costmodel.py select results/gpu7/{vs_n,datasets,vs_k}/runs.csv --machine experiments/a6000_measured.json
+```
+
+**Validate on the held-out `vs_n`** (measured / predicted S time, median
+(range)): calibrated profile — inmem 0.96 (0.88–1.02, 13 configs), s1 1.13
+(1.08–1.31, 17), s2 1.00 (0.98–1.01, 24), s3 0.96 (0.95–1.00, 24). Proposal
+constants (`--machine a6000`) — 1.35, 1.60, 1.03, 1.17. Feasibility (fits ↔
+ran ok) 96/96 with either. Memory model exact for inmem/s1/s2; s3 peak is
+3–64 MB above the model (sort/plan buffers, partial S).
+
+**Selector** (calibrated profile): `vs_n` 24/24 (trivial: s3 always best at
+d=50), `datasets` 6/6, **`vs_k` 1/3**: at k=50 and 100 it picks s3 but
+in-memory is faster (regret 18.2%, 27.9%). Cause: B_gpu was calibrated at
+k=10 (481 GB/s), but in-memory reaches ~700 GB/s at k >= 50 (atomic
+contention, see the in-memory section). A useful selector needs a
+k-dependent B_gpu. Quoted in the report draft (`report/main.tex`, §5.3).
 
 ---
 
@@ -525,6 +1113,8 @@ during the first sweep. Build: commit `e45ea0a` (clean), CUDA 12.4 on gpu7,
 `make -j16` (sm_86). Reached from the PC through Windows `ssh.exe` as user
 `yclai`. Specs `experiments/a6000_v3_*.json`; raw data on gpu7 in
 `~/NYCU_PP-Final-Project/results/` and copied to `results/gpu7/` on the PC.
+(2026-12-06: gpu7's `~/NYCU_PP-Final-Project` copy was removed; all of its
+`results/` moved, checksum-verified, to `/home_nfs/yclai/NYCU_PP-Final-Project/results/`.)
 n=40k unless stated, k=10, seed 1, `--budget-gb 24`, 10 iterations (A, C) or
 30 (D), 3 reps (5 for D); same reduction as the 4070 Ti section.
 
@@ -1124,8 +1714,16 @@ GPU 2, idle.
   byte model in `scripts/roofline.py`, `plots/roofline.pdf`).
 - ~~nsys does not run on gpu7~~: the installed 2022.1.3 fails, nsys 2025.6.3
   from NVIDIA's redist works (2026-12-07, S2 overlap section).
-- Popcorn baseline: not in the repo yet (張程翔); run as one more
-  `run_sweeps.sh` step on gpu7 when it lands.
+- From 2026-12-08's reviews: figure labels and refresh done (item C). The
+  OpenMP comparison is not rerun: gpu7 is shared and will not be quiet; the
+  report states the load (41–51). `analyze_*.py` are archived in
+  `experiments/archive/campaign_20261208/`.
+- Popcorn baseline: **run on gpu7 2026-12-07** (datasets, datasets_24g,
+  vs_n, vs_d, vs_k; see that section). Run it with `LD_LIBRARY_PATH` unset,
+  or it loads CUDA 12.4's cuSPARSE and crashes (`sweep.py` does this). Popcorn's
+  objective for n > 65,536 is wrong (uint32 overflow reading K's diagonal; only
+  the printed objective, see "Popcorn objective: 32-bit index overflow");
+  Popcorn needs 2x K at d >= 512.
 - ~~S2 (周廷威): check the total pinned size against `HostBudget` before
   allocating.~~ Done 2026-12-07: over-budget S2 now fails before pinning.
 - ~~S2 copy/compute overlap fraction~~ Done 2026-12-07: 99.5% of kernel
@@ -1141,4 +1739,5 @@ GPU 2, idle.
   k >> 100.
 - All A6000 measurements on gpu7 for the report: **done 2026-12-06**
   (vs_n, vs_d, vs_k, datasets, cpu_threads; S3 = default v3), pending
-  sign-off; Popcorn still to add.
+  sign-off. Popcorn / FlashKKM, new Letter, CIFAR-10, CPU on datasets:
+  **done 2026-12-07** (that section).

@@ -1,0 +1,10 @@
+==PROF== Connected to process 31746 (/home/yclai37/github/NYCU_PP-Final-Project/bin/kkm)
+==PROF== Profiling "s3_big_kernel": 0%..
+==WARNING== Launching the workload is taking more time than expected. If this continues to hang, terminate the profile and re-try by profiling the range of all related launches using '--replay-mode range'. See https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#replay for more details.
+..50%....100% - 14 passes
+dataset blobs(n=40000,d=1024,c=10,seed=1)  n=40000 d=1024 k=10 iters=2 strategy=s3
+gpu NVIDIA GeForce RTX 4070 Ti | upload 24.50 ms | setup 5.61 ms | S median 29402.997 ms | iter median 29405.700 ms mean 29405.700 ms | total 58987.24 ms
+device peak 0.312 GiB of 21.600 GiB | pinned peak 0.000 GiB of 14.056 GiB
+objective first 4.10103202e+10 last 1.86928708e+10 | changed in last iter 2914 | nonempty 7
+==PROF== Disconnected from process 31746
+==PROF== Report: /home/yclai37/github/NYCU_PP-Final-Project/results/4070ti_v3_ncu/A_v2_d1024.ncu-rep

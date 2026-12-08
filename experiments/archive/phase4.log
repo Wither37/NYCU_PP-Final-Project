@@ -1,0 +1,35 @@
+##### phase4 start 2026-12-06T04:28:39+08:00 load 6.08 5.30 6.36
+# 2026-12-06T04:28:40+08:00 host gpu7.cplab.cs.nycu.edu.tw load 6.08 5.30 6.36 GPU 3, specs: experiments/xover_k50.json, sweep args: 
+# 0, 0 %, 25323 MiB
+# 1, 0 %, 19 MiB
+# 2, 0 %, 25777 MiB
+# 3, 0 %, 19 MiB
+# 4, 0 %, 25777 MiB
+# 5, 0 %, 18 MiB
+# 6, 0 %, 23248 MiB
+# 7, 0 %, 30150 MiB
+# 8, 0 %, 18 MiB
+# 9, 0 %, 24788 MiB
+=== experiments/xover_k50.json 04:28:40
+gpu_hold: holding 256 MiB (pid 678621, parent 678574, max 8.0 h)
+# sweep xover_k50: 20 configurations x 3 reps = 60 runs -> /home/yclai/NYCU_PP-Final-Project/results/xover_k50
+# done: ok 60
+=== done 04:33:43
+gpu_hold: released
+# done: skipped 60
+=== checks on GPU 3 04:33:45, host load 3.88 4.38 5.65
+gpu_hold: holding 256 MiB (pid 692314, parent 678570, max 8.0 h)
+letter inmem exit=0 gpu_util_before=0 check vs cpu: label agreement 1.000000 | objective rel diff 6.21e-07
+letter s1 exit=0 gpu_util_before=0 check vs cpu: label agreement 0.999600 | objective rel diff 2.26e-06
+letter s2 exit=0 gpu_util_before=0 check vs cpu: label agreement 0.999600 | objective rel diff 2.27e-06
+letter s3 exit=0 gpu_util_before=0 check vs cpu: label agreement 1.000000 | objective rel diff 2.86e-08
+acoustic inmem exit=0 gpu_util_before=0 check vs cpu: label agreement 0.999683 | objective rel diff 4.5e-06
+acoustic s1 exit=0 gpu_util_before=0 check vs cpu: label agreement 0.999975 | objective rel diff 2.13e-07
+acoustic s2 exit=0 gpu_util_before=1 check vs cpu: label agreement 0.999962 | objective rel diff 2.38e-07
+acoustic s3 exit=0 gpu_util_before=0 check vs cpu: label agreement 0.999543 | objective rel diff 6.69e-06
+mnist inmem exit=0 gpu_util_before=0 check vs cpu: label agreement 0.999783 | objective rel diff 1.91e-07
+mnist s1 exit=0 gpu_util_before=0 check vs cpu: label agreement 0.999717 | objective rel diff 5.38e-08
+mnist s2 exit=0 gpu_util_before=0 check vs cpu: label agreement 1.000000 | objective rel diff 6.34e-08
+mnist s3 exit=0 gpu_util_before=0 check vs cpu: label agreement 1.000000 | objective rel diff 6.33e-08
+##### phase4 done 2026-12-06T04:39:37+08:00 load 26.29 16.68 10.45
+gpu_hold: released

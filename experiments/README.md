@@ -79,6 +79,11 @@ python3 scripts/plot.py results/smoke/runs.csv --x n --logx --logy -o plots/smok
 | `xover_s2.json` | S3 vs S2 crossover: d = 512..737, n=40k, k=10, 48 GB | 48 | gpu7 |
 | `large_n.json` | beyond in-memory and S1: S3 at n = 300k, 500k, 1M and S2 at 300k (S2 at 500k/1M exceeds the host budget: over_budget), d=50, k=10 | 18 | gpu7 |
 | `s2_overlap.json` | S2 copy/compute overlap: full pipeline vs H2D copies only vs kernels only (`s2_mode` 0/1/2), nbuf = 1 and 3, n = 40k and 100k, d=50, k=10, 24 GB. Timing only; the overlap itself comes from an nsys timeline (`scripts/s2_timeline.py`), because concurrent kernels also slow the copies | 36 | gpu7 |
+| `popcorn10_vs_d.json`, `popcorn10_vs_n.json`, `popcorn10_datasets.json`, `popcorn10_datasets_s3.json` | Popcorn vs in-memory / S3 with 10 reps (Popcorn has a ~10% slow mode; quote medians): vs_d at n=40k, d=32..100; vs_n at d=50, n=40k..107k; the datasets | 300 / 180 / 240 / 60 | gpu7 |
+| `a6000_v0.json`, `a6000_v0_k1000.json` | S3 v0..v3 at n=40k, d = 4/16/50/256 (k=10) and d=50, k=1000 (report Table 4) | 48 / 12 | gpu7 |
+| `cpu_threads_default.json`, `cpu_threads_close.json`, `cpu_threads_interleave.json` | OpenMP scaling n=20k, 1..64 threads, 3 reps; the same spec run three ways: plain; with `OMP_PROC_BIND=close OMP_PLACES=cores` in the environment; with `--kkm scripts/kkm_interleave.sh` (`numactl --interleave=all`) | 33 each | gpu7 |
+| `skew_frozen.json`, `skew_frozen_s3v0.json` | S time vs Zipf-skewed cluster sizes (`init_skew` 0..3), labels frozen (`freeze_labels`), sizes recorded; n=40k, d=50, k = 10, 100 | 144 / 36 | gpu7 |
+| `skew_free.json` | the same starts, labels updated normally: how fast the skew dissolves (`cluster_sizes` per iteration) | 72 | gpu7 |
 | `smoke.json` | pipeline check; 0.25 GB budget so in-memory goes over budget at n=8000 | 24 | laptop |
 | `cpu_threads_local.json` | OpenMP scaling on a laptop, n=8000 | 10 | laptop |
 
@@ -128,6 +133,9 @@ moving a parameter between `base` and `grid` changes run names.
 | `s2_mode` | `--s2-mode` | S2 timing ablation for the overlap measurement: 0 full, 1 H2D copies only, 2 kernels only (1 and 2 give a wrong S; timing only) | 0 |
 | `s3_variant` | `--s3-variant` | S3 version: 0 atomic (the proposal's design), 1 cluster-sorted columns, 2 sorted + 128x128 core, 3 = 2 with L2-aware block order (P pieces of a row block run together; P from the L2 size) and X zero-padded to a multiple of 4 columns when d % 4 != 0 (exact; float4 loads) | 3 |
 | `s3_split` | `--s3-split` | S3 v2/v3: column pieces per row block (0 = auto: v2 from the SM count, v3 also from the L2 size; max 64) | 0 |
+| `init_skew` | `--init-skew` | initial labels from Zipf(s) over the k clusters (cluster j has weight (j+1)^-s); 0 = uniform, bit-identical to the old labels | 0 |
+| `record_sizes` | `--record-sizes` | 1: report `cluster_sizes` (sizes entering each iteration) and `final_sizes` | 0 |
+| `freeze_labels` | `--freeze-labels` | 1 (GPU strategies only): keep the initial labels every iteration, to time S at a fixed size distribution | 0 |
 | `threads` | `--threads` | OpenMP threads for `cpu` | all cores |
 
 Turn a real dataset into a KKM1 file once, then sweep it with `input`:
@@ -300,6 +308,7 @@ Predicted time to compute `S` once:
 | `s1` | read the upper tiles twice (rows pass + mirrored columns pass) = exactly `4n^2` bytes; our addition, the proposal has no S1 term | `B_gpu` |
 | `s2` | move the upper tiles over PCIe, `~2n^2` bytes (exactly `2n^2 + 2nT` for tile edge `T`) | `B_pcie` |
 | `s3` | `2n^2 d` flops of `X X^T` | `F_eff(d)` |
+| `popcorn` | read `4n^2` bytes of K, like `inmem`; memory `4n^2`, or `2 x 4n^2` when n/d <= 100 (Popcorn's SYRK path), + 32 MiB | `B_popcorn` (optional `B_popcorn_GBps` in a profile; timed on `iter_ms_mean`, `--popcorn-metric`) |
 
 `--leading` gives the proposal's leading-order terms (Eq. 6, Table 1); without
 it the byte counts are exact for our tiling. Like the proposal, the model
@@ -327,7 +336,7 @@ depends on d (see `RESULTS.md`).
 | `predict --n N --d D [--k K --budget-gb G --leading]` | memory, fit and predicted time of each strategy, and the selector's choice |
 | `calibrate runs.csv --name NAME [--filter ...] [--base M] -o FILE` | effective `B_gpu` (from inmem), `B_pcie` (from s2), `F_eff` per d (from s3) implied by measured runs; writes a profile |
 | `validate runs.csv [--machine M] [-o out.csv]` | per configuration: measured vs predicted time, model memory vs `device_peak`, predicted fit vs actual status |
-| `select runs.csv [--machine M] [--metric iter_ms_med]` | selector accuracy (how often it picks the measured fastest), regret (how much slower its pick was), and how often each fixed choice would have been best |
+| `select runs.csv [more.csv ...] [--machine M] [--metric iter_ms_med] [--exclude COL=VALUE] [--no-popcorn]` | pools the CSVs; Popcorn is a candidate when the profile has `B_popcorn` and the metric has Popcorn times (`--metric iter_ms_mean`). Selector accuracy (how often it picks the measured fastest), regret (how much slower its pick was), and how often each fixed choice would have been best |
 
 `--machine` takes a profile name in `machines.json` or `path.json[:name]`.
 All `runs.csv` commands take `--filter COL=VALUE` and `--metric COL`

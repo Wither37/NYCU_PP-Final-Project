@@ -1,0 +1,48 @@
+##### phase6 start 2026-12-07T03:43:14+08:00 load 76.45 109.13 89.99
+# 2026-12-07T03:43:14+08:00 host gpu7.cplab.cs.nycu.edu.tw load 76.45 109.13 89.99 GPU 5, specs: experiments/vs_n.json experiments/vs_d.json experiments/vs_k.json, sweep args: --out results/same_session_20261207 --only strategy=inmem,s3
+# 0, 100 %, 43591 MiB
+# 1, 100 %, 36460 MiB
+# 2, 100 %, 23663 MiB
+# 3, 100 %, 25185 MiB
+# 4, 93 %, 11341 MiB
+# 5, 0 %, 18 MiB
+# 6, 0 %, 23248 MiB
+# 7, 100 %, 23647 MiB
+# 8, 100 %, 19550 MiB
+# 9, 0 %, 18 MiB
+=== experiments/vs_n.json 03:43:15
+gpu_hold: holding 256 MiB (pid 812801, parent 812768, max 8.0 h)
+# sweep vs_n: 48 configurations x 3 reps = 144 runs -> results/same_session_20261207/vs_n
+# done: ok 111, over_budget 33
+=== experiments/vs_d.json 03:58:02
+# sweep vs_d: 34 configurations x 3 reps = 102 runs -> results/same_session_20261207/vs_d
+# done: ok 102
+=== experiments/vs_k.json 04:11:29
+# sweep vs_k: 6 configurations x 3 reps = 18 runs -> results/same_session_20261207/vs_k
+# done: ok 18
+=== done 04:12:57
+gpu_hold: released
+# 2026-12-07T04:12:57+08:00 host gpu7.cplab.cs.nycu.edu.tw load 44.68 45.10 52.76 GPU 5, specs: experiments/vs_n.json experiments/vs_d.json experiments/vs_k.json, sweep args: --out results/same_session_20261207 --only strategy=inmem,s3 --rerun-contended
+# 0, 100 %, 45686 MiB
+# 1, 100 %, 36460 MiB
+# 2, 100 %, 23663 MiB
+# 3, 99 %, 14405 MiB
+# 4, 97 %, 42453 MiB
+# 5, 0 %, 18 MiB
+# 6, 0 %, 23248 MiB
+# 7, 100 %, 23647 MiB
+# 8, 100 %, 23454 MiB
+# 9, 76 %, 9286 MiB
+=== experiments/vs_n.json 04:12:57
+# sweep vs_n: 48 configurations x 3 reps = 144 runs -> results/same_session_20261207/vs_n
+# done: skipped 144
+=== experiments/vs_d.json 04:12:58
+gpu_hold: holding 256 MiB (pid 909484, parent 909465, max 8.0 h)
+# sweep vs_d: 34 configurations x 3 reps = 102 runs -> results/same_session_20261207/vs_d
+# done: skipped 102
+=== experiments/vs_k.json 04:12:58
+# sweep vs_k: 6 configurations x 3 reps = 18 runs -> results/same_session_20261207/vs_k
+# done: skipped 18
+=== done 04:12:58
+gpu_hold: released
+##### phase6 done 2026-12-07T04:12:58+08:00 load 44.68 45.10 52.76

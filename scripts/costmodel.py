@@ -15,6 +15,10 @@ Time to compute S once, per strategy (bytes or flops / rate):
            columns: exactly 4 n^2 bytes                           / B_gpu   (ours)
     s2     the upper tiles, ~2 n^2 bytes, over PCIe                / B_pcie
     s3     2 n^2 d flops of X X^T                                  / F_eff(d)
+    popcorn the Popcorn baseline (baselines/popcorn/): K stored like
+           inmem, one SpMV over 4 n^2 bytes per iteration          / B_popcorn
+           (only when the profile has B_popcorn_GBps; calibrated on its
+           iter_ms_mean, its only timing, so it includes the assignment)
 
 The proposal's Eq. (6) is the leading-order form (--leading); by default the
 byte counts are exact for the tiling in src/strategy.cu (S2 moves
@@ -54,6 +58,17 @@ GIB = 1 << 30
 GPU_HEADROOM = 0.9  # budget.cu: M_gpu = 0.9 x budget
 MACHINES = Path(__file__).resolve().parent.parent / "experiments" / "machines.json"
 STRATEGIES = ("inmem", "s1", "s2", "s3")
+# The Popcorn baseline is modeled when the machine profile has B_popcorn_GBps.
+POPCORN = "popcorn"
+MODELED = STRATEGIES + (POPCORN,)
+# Popcorn builds K with cuBLAS SYRK when n / d <= GEMM_THRESHOLD
+# (src/include/common.h of the pinned commit), which needs a second n x n
+# buffer (kernels.cuh:605); otherwise GEMM, in place.
+POPCORN_GEMM_THRESHOLD = 100
+# Popcorn's peak minus (full K + our driver inputs) over every A6000 run,
+# 2026-12-07: 9-31 MiB (cuBLAS/cuSPARSE workspace, its own label/distance
+# buffers). Modeled as this bound.
+POPCORN_EXTRA = 32 << 20
 DEFAULT_TILE, DEFAULT_NBUF, DEFAULT_S3_VARIANT = 4096, 3, 2
 S3_SORT_CHUNK = 2048  # s3_fused.cu kSortChunk
 STRATEGY_OPTS = ("p_tile", "p_nbuf", "p_s3_variant", "p_s3_split")
@@ -69,6 +84,8 @@ class Machine:
         self.prof = prof
         self.B_gpu = prof["B_gpu_GBps"] * 1e9
         self.B_pcie = prof["B_pcie_GBps"] * 1e9
+        bp = prof.get("B_popcorn_GBps")
+        self.B_popcorn = bp * 1e9 if bp else None
         f = prof["F_eff_TFLOPs"]
         self.F_table = sorted((float(d), float(t) * 1e12) for d, t in f) \
             if isinstance(f, list) else None
@@ -136,7 +153,7 @@ def device_bytes(strategy: str, n: int, d: int, k: int, tile: int = DEFAULT_TILE
                  s3_split: int = 0, leading: bool = False) -> int:
     if leading:  # proposal Table 1: storage of K only (S3: X and S)
         return {"inmem": 4 * n * n, "s1": 2 * n * n, "s2": 0,
-                "s3": 4 * n * (d + k)}[strategy]
+                "s3": 4 * n * (d + k), POPCORN: 4 * n * n}[strategy]
     b = base_device_bytes(n, d, k)
     if strategy == "inmem":
         return b + 4 * n * n
@@ -146,6 +163,9 @@ def device_bytes(strategy: str, n: int, d: int, k: int, tile: int = DEFAULT_TILE
         ntiles = len(tile_edges(n, tile)) * (len(tile_edges(n, tile)) + 1) // 2
         edge = min(tile, n)
         return b + 4 * min(nbuf, ntiles) * edge * edge
+    if strategy == POPCORN:
+        copies = 2 if n / d <= POPCORN_GEMM_THRESHOLD else 1
+        return b + copies * 4 * n * n + POPCORN_EXTRA
     if strategy == "s3":
         if s3_variant == 0:
             return b
@@ -171,7 +191,13 @@ def gpu_limit(budget_bytes: int) -> int:
 
 # --------------------------------------------------------------------- time ---
 
-BOUND = {"inmem": "B_gpu", "s1": "B_gpu", "s2": "B_pcie", "s3": "F_eff"}
+BOUND = {"inmem": "B_gpu", "s1": "B_gpu", "s2": "B_pcie", "s3": "F_eff",
+         POPCORN: "B_popcorn"}
+
+
+def modeled(m: Machine) -> tuple:
+    """Strategies the profile can predict."""
+    return MODELED if m.B_popcorn else STRATEGIES
 
 
 def s_time_s(m: Machine, strategy: str, n: int, d: int, tile: int = DEFAULT_TILE,
@@ -183,13 +209,20 @@ def s_time_s(m: Machine, strategy: str, n: int, d: int, tile: int = DEFAULT_TILE
         return host_bytes("s2", n, tile, leading) / m.B_pcie
     if strategy == "s3":
         return 2 * n * n * d / m.F_eff(d)
+    if strategy == POPCORN:
+        if not m.B_popcorn:
+            raise ValueError(f"machine {m.name} has no B_popcorn_GBps")
+        return 4 * n * n / m.B_popcorn
     raise ValueError(f"no time model for strategy '{strategy}'")
 
 
 def crossover_d(m: Machine, other: str) -> float:
     """d at which S3's time equals `other`'s (n cancels in the leading terms)."""
     # 2 n^2 d / F(d) = c n^2 / B   <=>   d / F(d) = c / (2 B)
-    c, B = {"inmem": (4, m.B_gpu), "s1": (4, m.B_gpu), "s2": (2, m.B_pcie)}[other]
+    c, B = {"inmem": (4, m.B_gpu), "s1": (4, m.B_gpu), "s2": (2, m.B_pcie),
+            POPCORN: (4, m.B_popcorn)}[other]
+    if not B:
+        raise ValueError(f"machine {m.name} has no rate for {other}")
     target = c / (2 * B)
     if m.F_scalar is not None:
         return target * m.F_scalar  # inmem: 2 F / B_gpu;  s2: F / B_pcie
@@ -270,7 +303,7 @@ def ndk(r: dict):
 
 def predict_row_ms(m: Machine, r: dict, leading: bool = False):
     """Predicted S time (ms) of a runs.csv row, None if the model has no term."""
-    if r["strategy"] not in STRATEGIES:
+    if r["strategy"] not in modeled(m):
         return None
     n, d, _ = ndk(r)
     return 1e3 * s_time_s(m, r["strategy"], n, d, row_opts(r).get("tile", DEFAULT_TILE),
@@ -304,6 +337,16 @@ def aggregate(rows: list, metric: str):
     return out
 
 
+def aggregate_mixed(rows: list, metric: str, popcorn_metric: str):
+    """aggregate(), but Popcorn rows timed by popcorn_metric: Popcorn reports
+    only iter_ms_mean, so with the default s_ms_med it would have no time."""
+    ours = aggregate([r for r in rows if r["strategy"] != POPCORN], metric)
+    pop = [r for r in rows if r["strategy"] == POPCORN]
+    if pop:
+        ours.update(aggregate(pop, popcorn_metric))
+    return ours
+
+
 def config_label(r: dict) -> str:
     n, d, k = ndk(r)
     b = num(r.get("budget_bytes"))
@@ -319,12 +362,13 @@ def fmt_bytes(b: float) -> str:
 def cmd_limits(a) -> int:
     m = load_machine(a.machine)
     print(f"machine {m.name}: B_gpu {m.B_gpu / 1e9:g} GB/s, B_pcie {m.B_pcie / 1e9:g} GB/s, "
+          + (f"B_popcorn {m.B_popcorn / 1e9:g} GB/s, " if m.B_popcorn else "") +
           f"F_eff(d={a.d}) {m.F_eff(a.d) / 1e12:.4g} TFLOP/s")
     host = int(a.host_budget_gb * GIB) if a.host_budget_gb else m.host_budget
     print(f"\nmax n (Table 1; leading = storage of K only, exact = every allocation at "
           f"d={a.d}, k={a.k}, host budget {fmt_bytes(host) if host else 'unset'})")
     print(f"{'strategy':10}{'budget':>8}{'leading':>14}{'exact':>14}   binding limit")
-    for s in STRATEGIES:
+    for s in modeled(m):
         for gb in a.budgets:
             lim = gpu_limit(int(gb * GIB))
             if s == "s3":  # time-bound: n = sqrt(T x F / (2 d))
@@ -335,7 +379,7 @@ def cmd_limits(a) -> int:
                     lead = math.isqrt(host // 2) if host else None
                     why = "host memory"
                 else:
-                    lead = math.isqrt(lim // (4 if s == "inmem" else 2))
+                    lead = math.isqrt(lim // (2 if s == "s1" else 4))
                     why = "GPU memory"
 
                 def fits(n):
@@ -351,6 +395,9 @@ def cmd_limits(a) -> int:
     print("\ncrossover d (leading terms, n cancels)")
     print(f"  S3 beats in-memory when d < 2 F_eff / B_gpu = {crossover_d(m, 'inmem'):.2f}")
     print(f"  S3 beats S2        when d < F_eff / B_pcie  = {crossover_d(m, 's2'):.2f}")
+    if m.B_popcorn:
+        print(f"  S3 beats Popcorn   when d < 2 F_eff / B_popcorn = "
+              f"{crossover_d(m, POPCORN):.2f}")
     return 0
 
 
@@ -376,15 +423,17 @@ def cmd_predict(a) -> int:
 
 def cmd_calibrate(a) -> int:
     rows = [r for r in load_runs(a.csv, a.filter) if r["status"] == "ok"]
-    agg = aggregate(rows, a.metric)
+    agg = aggregate_mixed(rows, a.metric, a.popcorn_metric)
     rates = defaultdict(list)  # name -> [(d, rate)]
     print(f"{'configuration':34}{'strategy':9}{a.metric:>12}  implied rate")
     for (_, s), g in sorted(agg.items(), key=lambda kv: (kv[0][1], ndk(kv[1]["row"]))):
-        if s not in STRATEGIES or g["ms"] is None:
+        if s not in MODELED or g["ms"] is None:
             continue
         n, d, _ = ndk(g["row"])
         t = g["ms"] / 1e3
-        if s in ("inmem", "s1"):
+        if s == POPCORN:
+            name, v, unit = "B_popcorn", 4 * n * n / t / 1e9, f"GB/s ({a.popcorn_metric})"
+        elif s in ("inmem", "s1"):
             name, v, unit = f"B_gpu[{s}]", 4 * n * n / t / 1e9, "GB/s"
         elif s == "s2":
             name, v, unit = "B_pcie", host_bytes("s2", n, row_opts(g["row"])["tile"]) / t / 1e9, "GB/s"
@@ -400,11 +449,13 @@ def cmd_calibrate(a) -> int:
     status = dict(base.get("status", {}))
     src = f"calibrated from {a.csv}" + (f" ({', '.join(a.filter)})" if a.filter else "") \
         + f", {a.metric}, {datetime.date.today().isoformat()}"
-    for key, name in (("B_gpu_GBps", "B_gpu[inmem]"), ("B_pcie_GBps", "B_pcie")):
+    for key, name in (("B_gpu_GBps", "B_gpu[inmem]"), ("B_pcie_GBps", "B_pcie"),
+                      ("B_popcorn_GBps", "B_popcorn")):
         if rates.get(name):
             vals = [v for _, v in rates[name]]
             prof[key] = round(statistics.median(vals), 4)
-            status[key] = f"{src}: median of {len(vals)} configs"
+            status[key] = f"{src}: median of {len(vals)} configs" + (
+                f" (Popcorn timed by {a.popcorn_metric})" if name == "B_popcorn" else "")
     if rates.get("F_eff"):
         by_d = defaultdict(list)
         for d, v in rates["F_eff"]:
@@ -436,10 +487,10 @@ def cmd_calibrate(a) -> int:
 
 def cmd_validate(a) -> int:
     m = load_machine(a.machine)
-    agg = aggregate(load_runs(a.csv, a.filter), a.metric)
+    agg = aggregate_mixed(load_runs(a.csv, a.filter), a.metric, a.popcorn_metric)
     out_rows, ratios, mem_err, feas = [], defaultdict(list), defaultdict(list), [0, 0]
     for (_, s), g in sorted(agg.items(), key=lambda kv: (kv[0][1], ndk(kv[1]["row"]))):
-        if s not in STRATEGIES:
+        if s not in modeled(m):
             continue
         r = g["row"]
         n, d, k = ndk(r)
@@ -479,12 +530,12 @@ def cmd_validate(a) -> int:
         print(f"{o['strategy']:9}{o['n']:>8}{o['d']:>6}{o['k']:>5}{budget:>8}"
               f"{_f(o['measured_ms'], 12, 3)}{_f(o['predicted_ms'], 12, 3)}{_f(o['ratio'], 8, 2)}  {mem}")
     print("\nper strategy: measured/predicted ratio (1 = model exact, > 1 = slower than modeled)")
-    for s in STRATEGIES:
+    for s in MODELED:
         if ratios[s]:
             v = ratios[s]
             print(f"  {s:6} {len(v):3} configs  median {statistics.median(v):6.2f}  "
                   f"range {min(v):.2f}-{max(v):.2f}")
-    for s in STRATEGIES:
+    for s in MODELED:
         if mem_err[s]:
             e = mem_err[s]
             exact = sum(1 for x in e if x == 0)
@@ -506,17 +557,34 @@ def _f(v, w, p):
     return f"{v:>{w}.{p}f}" if isinstance(v, float) else f"{'-':>{w}}"
 
 
+def exclude_rows(rows: list, excludes) -> list:
+    """Drop rows matching any COL=VALUE (numeric compare when VALUE is a number)."""
+    for flt in excludes:
+        key, _, val = flt.partition("=")
+        target = num(val)
+        rows = [r for r in rows
+                if not (num(r.get(key)) == target if target is not None else r.get(key) == val)]
+    return rows
+
+
 def cmd_select(a) -> int:
     m = load_machine(a.machine)
-    agg = aggregate(load_runs(a.csv, a.filter), a.metric)
+    cands = modeled(m) if not a.no_popcorn else STRATEGIES
     configs = defaultdict(dict)
-    for (key, s), g in agg.items():
-        if s in STRATEGIES:
-            configs[key][s] = g
+    for path in a.csv:
+        rows = exclude_rows(load_runs(path, a.filter), a.exclude)
+        for (key, s), g in aggregate(rows, a.metric).items():
+            if s in cands:
+                configs[(str(path), key)][s] = g
     rows, hits, regrets, always = [], 0, [], defaultdict(int)
-    for key, gs in sorted(configs.items(), key=lambda kv: ndk(next(iter(kv[1].values()))["row"])):
+    for key, gs in sorted(configs.items(), key=lambda kv: (kv[0][0], ndk(next(iter(kv[1].values()))["row"]))):
         ran = {s: g["ms"] for s, g in gs.items() if g["ms"] is not None}
-        if len(gs) < 2 or not ran:
+        # Candidates: strategies with a time under this metric, or over budget
+        # (a strategy run but untimed by the metric, e.g. Popcorn by
+        # iter_ms_med, cannot be scored and is left out).
+        avail = [s for s in cands if s in gs
+                 and (gs[s]["ms"] is not None or gs[s]["status"] == "over_budget")]
+        if len(avail) < 2 or not ran:
             continue  # nothing to choose between, or nothing ran
         r0 = next(iter(gs.values()))["row"]
         n, d, k = ndk(r0)
@@ -524,10 +592,9 @@ def cmd_select(a) -> int:
         if not budget:
             sys.exit("runs.csv has no budget_bytes; rerun collect.py on reports from kkm with budgets")
         hb = num(r0.get("host_budget_bytes"))
-        opts = {s: row_opts(g["row"]) for s, g in gs.items()}
+        opts = {s: row_opts(gs[s]["row"]) for s in avail}
         choice, _ = choose(m, n, d, k, int(budget), int(hb) if hb else None,
-                           candidates=[s for s in STRATEGIES if s in gs], opts=opts,
-                           leading=a.leading)
+                           candidates=avail, opts=opts, leading=a.leading)
         best = min(ran, key=ran.get)
         always[best] += 1
         got = ran.get(choice)
@@ -535,25 +602,28 @@ def cmd_select(a) -> int:
         hits += choice == best
         if regret is not None:
             regrets.append(regret)
-        rows.append((config_label(r0), choice, best, regret, sorted(gs)))
+        src = Path(key[0]).parent.name if len(a.csv) > 1 else ""
+        rows.append((config_label(r0), choice, best, regret, avail, src))
     if not rows:
         sys.exit("no configuration with two or more strategies measured")
-    print(f"machine {m.name}; actual best by {a.metric}")
-    print(f"{'configuration':36}{'selector':>9}{'best':>7}{'regret':>9}  measured")
-    for label, choice, best, regret, ss in rows:
+    print(f"machine {m.name}; actual best by {a.metric}"
+          + (f"; excluded {', '.join(a.exclude)}" if a.exclude else ""))
+    print(f"{'sweep':14}{'configuration':36}{'selector':>9}{'best':>8}{'regret':>9}  candidates")
+    for label, choice, best, regret, ss, src in rows:
         mark = "" if choice == best else "  <- miss"
         reg = "failed" if regret is None else f"{100 * regret:.1f}%"
-        print(f"{label:36}{choice or '-':>9}{best:>7}{reg:>9}  {','.join(ss)}{mark}")
+        print(f"{src:14}{label:36}{choice or '-':>9}{best:>8}{reg:>9}  {','.join(ss)}{mark}")
     total = len(rows)
     print(f"\nselector accuracy: {hits}/{total} = {100 * hits / total:.1f}%")
     if regrets:
         print(f"regret over configs where its choice ran: median "
-              f"{100 * statistics.median(regrets):.1f}%, max {100 * max(regrets):.1f}%")
+              f"{100 * statistics.median(regrets):.1f}%, mean {100 * statistics.mean(regrets):.1f}%, "
+              f"max {100 * max(regrets):.1f}%")
     failed = sum(1 for r in rows if r[3] is None)
     if failed:
         print(f"choice did not run (over budget or not measured) in {failed} config(s)")
     print("for comparison, a fixed choice is best in: "
-          + ", ".join(f"{s} {always[s]}/{total}" for s in STRATEGIES if s in always))
+          + ", ".join(f"{s} {always[s]}/{total}" for s in MODELED if s in always))
     return 0
 
 
@@ -566,12 +636,20 @@ def main() -> int:
                        help="profile NAME in experiments/machines.json or path.json[:NAME] "
                             "(default %(default)s)")
 
-    def runs_args(p, metric="s_ms_med"):
-        p.add_argument("csv", type=Path, help="runs.csv from scripts/collect.py")
+    def runs_args(p, metric="s_ms_med", many=False):
+        if many:
+            p.add_argument("csv", type=Path, nargs="+",
+                           help="runs.csv files from scripts/collect.py, pooled")
+        else:
+            p.add_argument("csv", type=Path, help="runs.csv from scripts/collect.py")
         p.add_argument("--filter", action="append", default=[], metavar="COL=VALUE",
                        help="keep only matching rows; repeatable")
         p.add_argument("--metric", default=metric,
                        help="measured time column, ms (default %(default)s)")
+        if not many:
+            p.add_argument("--popcorn-metric", default="iter_ms_mean",
+                           help="time column for Popcorn rows, which have only "
+                                "iter_ms_mean (default %(default)s)")
 
     p = sub.add_parser("limits", help="max n per strategy (Table 1) and crossover d")
     machine_arg(p)
@@ -615,7 +693,11 @@ def main() -> int:
 
     p = sub.add_parser("select", help="selector accuracy and regret against measured runs")
     machine_arg(p)
-    runs_args(p, metric="iter_ms_med")
+    runs_args(p, metric="iter_ms_med", many=True)
+    p.add_argument("--exclude", action="append", default=[], metavar="COL=VALUE",
+                   help="drop matching rows (e.g. n=40000: the calibration n); repeatable")
+    p.add_argument("--no-popcorn", action="store_true",
+                   help="leave Popcorn out of the candidates even if the profile models it")
     p.add_argument("--leading", action="store_true")
     p.set_defaults(fn=cmd_select)
 

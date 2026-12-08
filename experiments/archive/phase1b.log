@@ -1,0 +1,20 @@
+# 2026-12-06T02:06:32+08:00 phase1b on GPU 7 util 0 load 57.88 52.66 52.02
+# 2026-12-06T02:06:32+08:00 host gpu7.cplab.cs.nycu.edu.tw load 57.88 52.66 52.02 GPU 7, specs: experiments/a6000_v3pad.json, sweep args: --rerun-contended
+# 0, 100 %, 40246 MiB
+# 1, 90 %, 14910 MiB
+# 2, 80 %, 25777 MiB
+# 3, 100 %, 14954 MiB
+# 4, 97 %, 40715 MiB
+# 5, 98 %, 23547 MiB
+# 6, 92 %, 38153 MiB
+# 7, 0 %, 30150 MiB
+# 8, 99 %, 14939 MiB
+# 9, 100 %, 24954 MiB
+=== experiments/a6000_v3pad.json 02:06:32
+gpu_hold: holding 256 MiB (pid 244300, parent 244256, max 8.0 h)
+# sweep a6000_v3pad: 30 configurations x 5 reps = 150 runs -> /home/yclai/NYCU_PP-Final-Project/results/a6000_v3pad
+# done: ok 137, skipped 13
+=== done 02:18:37
+gpu_hold: released
+still contended: 0
+=== phase1b done 02:18:37

@@ -139,10 +139,14 @@ BUILD=$WORK/build-$SHORT
 echo "Popcorn $SHORT | CUDA $CUDA_V ($CUDA) | $("$CXX" -dumpfullversion -dumpversion | head -1) $CXX | sm_$ARCH"
 # Configuring downloads the RAFT 24.08, RMM, CCCL and CUTLASS headers (CPM,
 # from GitHub), so it runs only for a new build directory or new settings.
+# Libraries: lib/ in the --fetch-cuda copy, lib64/ in a system install
+# (/usr/local/cuda-12.9 on gpu7 has no lib/).
+CUDA_LIB=$CUDA/lib64
+[ -e "$CUDA_LIB/libcudart.so" ] || CUDA_LIB=$CUDA/lib
 CONFIG=(-DCMAKE_BUILD_TYPE=Release
   -DCMAKE_CUDA_COMPILER="$CUDA/bin/nvcc" -DCUDAToolkit_ROOT="$CUDA"
   -DCMAKE_CXX_COMPILER="$CXX" -DCMAKE_CUDA_HOST_COMPILER="$CXX"
-  -DCMAKE_CUDA_ARCHITECTURES="$ARCH" -DCMAKE_BUILD_RPATH="$CUDA/lib")
+  -DCMAKE_CUDA_ARCHITECTURES="$ARCH" -DCMAKE_BUILD_RPATH="$CUDA_LIB")
 if [ ! -f "$BUILD/CMakeCache.txt" ] || [ "$(cat "$BUILD/.configured" 2>/dev/null)" != "${CONFIG[*]}" ]; then
   cmake -S "$SRC" -B "$BUILD" "${CONFIG[@]}" > "$WORK/configure.log" 2>&1 ||
     { tail -30 "$WORK/configure.log"; die "configure failed (full log: $WORK/configure.log)"; }
@@ -156,8 +160,8 @@ mkdir -p "$WORK/bin"
 "$CXX" -O2 -std=c++17 -DPOPCORN_COMMIT="\"$SHORT\"" \
   -I "$SRC/src" -I "$ROOT/src" -I "$CUDA/include" \
   baselines/popcorn/popcorn_bench.cpp src/data.cpp \
-  -L"$BUILD/src" -lpopcorn -L"$CUDA/lib" -lcudart -pthread \
-  -Wl,--disable-new-dtags,-rpath,"$BUILD/src:$CUDA/lib" -o "$WORK/bin/popcorn_bench"
+  -L"$BUILD/src" -lpopcorn -L"$CUDA_LIB" -lcudart -pthread \
+  -Wl,--disable-new-dtags,-rpath,"$BUILD/src:$CUDA_LIB" -o "$WORK/bin/popcorn_bench"
 echo "built $WORK/bin/popcorn_bench"
 
 # --- smoke test: Popcorn must reproduce kkm's objective -----------------------
@@ -169,7 +173,8 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 ARGS="--synthetic 5000 50 --k 10 --budget-gb 4"
 for s in popcorn popcorn_flash; do
-  "$WORK/bin/popcorn_bench" $ARGS --strategy $s --json "$T/$s.json" > "$T/$s.log" 2>&1 ||
+  # LD_LIBRARY_PATH would override the RUNPATH (README, caveat 0)
+  env -u LD_LIBRARY_PATH "$WORK/bin/popcorn_bench" $ARGS --strategy $s --json "$T/$s.json" > "$T/$s.log" 2>&1 ||
     { cat "$T/$s.log"; die "smoke test: $s failed"; }
 done
 if [ -x bin/kkm ]; then

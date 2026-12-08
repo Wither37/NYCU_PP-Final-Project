@@ -1,0 +1,71 @@
+##### phase7 start 2026-12-07T04:13:07+08:00 load 47.04 45.55 52.82
+# 04:13:07 host load 47.04 45.55, waiting
+# 04:23:07 host load 46.68 46.69, waiting
+# 04:33:07 host load 49.01 45.95, waiting
+# 04:43:07 host load 35.09 40.16, waiting
+# 04:53:07 host load 40.02 42.15, waiting
+# 05:03:07 host load 43.56 43.49, waiting
+# 05:13:07 host load 34.69 37.12, waiting
+# 05:23:07 host load 47.49 42.73, waiting
+# 05:33:07 host load 34.98 43.55, waiting
+# 05:43:07 host load 38.56 47.84, waiting
+# 05:53:07 host load 46.66 44.47, waiting
+# 06:03:07 host load 40.02 42.29, waiting
+# 06:13:07 host load 41.60 42.74, waiting
+# 06:23:07 host load 37.10 44.29, waiting
+# 06:33:07 host load 46.85 49.08, waiting
+# 06:43:07 host load 41.72 44.00, waiting
+# 06:53:07 host load 44.04 41.92, waiting
+# 07:03:07 host load 70.24 55.03, waiting
+# 07:13:07 host load 55.33 55.00, waiting
+# 07:23:07 host load 41.64 45.98, waiting
+# 07:33:07 host load 49.11 46.35, waiting
+# 07:43:07 host load 40.86 44.02, waiting
+# 07:53:07 host load 53.63 45.98, waiting
+# 08:03:07 host load 41.03 44.03, waiting
+# 08:13:07 host load 51.75 44.63, waiting
+# 08:23:07 host load 41.24 46.27, waiting
+# 08:33:07 host load 37.54 42.33, waiting
+# 08:43:07 host load 33.73 36.48, waiting
+# 08:53:07 host load 60.66 48.28, waiting
+# 09:03:08 host load 31.08 34.29, waiting
+# 09:13:08 host load 30.13 33.60, waiting
+# 09:23:08 host load 31.07 33.78, waiting
+# 09:33:08 host load 43.79 40.75, waiting
+# 09:43:08 host load 32.21 31.34, waiting
+# 09:53:08 host load 33.29 31.57, waiting
+# 10:03:08 host load 30.32 32.15, waiting
+# 10:13:08 host load 47.24 49.85, waiting
+# 10:23:08 host load 49.64 56.62, waiting
+# 10:33:08 host load 31.13 39.10, waiting
+# 10:43:08 host load 61.01 52.84, waiting
+# 10:53:08 host load 34.90 39.71, waiting
+# 11:03:08 host load 60.30 51.59, waiting
+# 11:13:08 host load 48.02 45.32, waiting
+# 11:23:08 host load 43.86 48.08, waiting
+# 11:33:08 host load 70.27 57.77, waiting
+# 11:43:08 host load 173.25 140.92, waiting
+# 11:53:08 host load 160.77 156.00, waiting
+# 12:03:08 host load 168.91 169.33, waiting
+# 12:13:08 host load 193.41 199.15, waiting
+# 12:23:08 host load 33.23 64.39, waiting
+# 12:33:08 host load 41.28 39.49, waiting
+# host quiet: load 27.03 29.81 54.50
+# 2026-12-07T12:43:09+08:00 host gpu7.cplab.cs.nycu.edu.tw load 27.03 29.81 54.50 GPU 8, specs: experiments/datasets_cpu.json, sweep args: 
+# 0, 96 %, 34603 MiB
+# 1, 100 %, 36460 MiB
+# 2, 100 %, 40801 MiB
+# 3, 100 %, 16094 MiB
+# 4, 100 %, 30799 MiB
+# 5, 100 %, 40772 MiB
+# 6, 0 %, 23248 MiB
+# 7, 100 %, 40772 MiB
+# 8, 0 %, 18 MiB
+# 9, 100 %, 40802 MiB
+=== experiments/datasets_cpu.json 12:43:09
+gpu_hold: holding 256 MiB (pid 2719741, parent 2719710, max 8.0 h)
+# sweep datasets_cpu: 4 configurations x 3 reps = 12 runs -> /home_nfs/yclai/NYCU_PP-Final-Project/results/datasets_cpu
+# done: ok 12
+=== done 12:51:46
+gpu_hold: released
+##### phase7 done 2026-12-07T12:51:46+08:00 load 128.06 104.64 81.60

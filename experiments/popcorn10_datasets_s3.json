@@ -1,0 +1,10 @@
+{
+  "name": "popcorn10_datasets",
+  "reps": 10,
+  "timeout_s": 3600,
+  "base": {"budget_gb": 48, "strategy": "s3"},
+  "grid": {
+    "input": ["data/acoustic.kkm1", "data/letter.kkm1"],
+    "k": [10, 50, 100]
+  }
+}
