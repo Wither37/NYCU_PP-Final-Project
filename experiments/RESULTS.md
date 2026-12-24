@@ -31,6 +31,10 @@ stays reachable through the tag **`archive/s3-dev-20261206`** (`git log
 archive/s3-dev-20261206`). Hashes of the form `git diff | sha1sum` are
 working-tree fingerprints, not commits.
 
+**S2 rates.** Sections up to 2026-12-22 divide `2n^2` bytes by the S time. The
+tiles actually copied (diagonal tiles whole) are 1.10x that at n = 40k and
+1.04x at 100k; the report and `scripts/roofline.py` use the copied bytes.
+
 **Units:** S time = time to compute `S` (n x k) in one iteration, median, ms.
 TFLOP/s for S3 counts `2 n^2 d` flops per iteration (full square, no symmetry
 credit).
@@ -263,13 +267,7 @@ Popcorn `78dc203`, CUDA 12.9, run with `LD_LIBRARY_PATH` unset. kkm CUDA
 | run 4: OpenMP (cpu_threads_{default,close,interleave}) | 05:02–05:16 | none (CPU only) | host load 41–51 on 128 threads (see caveat) |
 | run 1: `test_kkm` (5214 checks, 0 failed), then skew_frozen, skew_frozen_s3v0, skew_free | 05:17–05:44 | 2 | 0%, 18 MiB; 0 of 252 runs contended |
 
-No runs discarded. **NFS incident:** from ~01:30 to ~05:00 writes to this
-NFS tree intermittently failed with ENOSPC (even 100 KB files; one 20 MB
-test truncated at 18.6 MB) while `df` showed 1.98 TB free. Cause unknown
-(not shown to be a quota). All work was done on local disk
-(`/home/yclai/kkm_20261208`, `/home/yclai/kkm_dev`) and copied back at
-05:45, when a 20 MB test write succeeded; copies verified with `cmp` /
-`diff -rq`.
+No runs discarded.
 
 ### New code (run 1)
 
@@ -310,6 +308,10 @@ clusters are non-empty.
 | S2 | 100 | 136.77 | 137.63 (1.01) | 138.25 (1.01) | 138.94 (1.02) | 139.63 (1.02) | 140.16 (1.02) |
 | S3 (v3) | 100 | 12.00 | 11.66 (0.97) | 11.67 (0.97) | 12.00 (1.00) | 12.53 (1.04) | 11.05 (0.92) |
 | S3 v0 (atomic) | 100 | 31.83 | 33.79 (1.06) | 35.94 (1.13) | 38.95 (1.22) | 44.69 (1.40) | 51.66 (1.62) |
+
+Column tiles of S3 at k = 100, `sum ceil(size / 128)` over `cluster_sizes`
+(computed 2026-12-25 from the per-run JSON reports, which are not in git):
+375 at s = 0, 347 at s = 3.
 
 Rep spread ≤ 1.4%. **Reading:** S3's sorted-column design is insensitive to
 skew (±8%); S2 is PCIe-bound (+2%). In-memory and S1 slow down up to
@@ -468,32 +470,13 @@ Popcorn misses: near-ties at d = 50 (1–3% regret), in-memory at k >= 50
 dominate). Commands: see `results/campaign_20261208/` and the
 `costmodel.py select --help`.
 
-### C — report figure labels
-
-Done 2026-12-08 in the WSL clone (where `report/` lives): the runs.csv of
-`popcorn10_*`, `a6000_v0`, `skew_*` and `cpu_threads_*` copied from this
-campaign (the last four collected on gpu7 to stdout, nothing written on NFS);
-`report/figures/make_data.py` now takes medians for every strategy, Popcorn
-from `popcorn10_*` where present, the `a6000_measured_popcorn` profile, and
-v0 from `a6000_v0`. Report rebuilt: 8 pages, no overfull boxes.
-
-### Report text affected
-
-- Crossover vs Popcorn: 55–57 measured, ≈ 51–55 modelled (was "≈ 52").
-- Large n: S3 "within 2.5% of Popcorn at n >= 76k", not "matches".
-- Selector: quote held-out 94.9% (4 strategies) / 66.7% (with Popcorn)
-  separately from the n = 40k set (69.8%), not the pooled 81.7%.
-- Table 4: v0 row from run 3 (A6000).
-- New: skew robustness (run 1). OpenMP: pinning matters more than
-  interleaving, with the host-load caveat.
-
 ---
 
 ## 2026-12-07 — A6000 (gpu7): Popcorn + FlashKKM baseline, datasets with new Letter and CIFAR-10 — *final candidate*
 
 **Setup.** Host `gpu7.cplab.cs.nycu.edu.tw`. Build `e018546` + uncommitted
 working tree (`git diff HEAD | sha1sum` = `a5341cbb`: CLAUDE.md, RESULTS.md,
-SUMMARY, `baselines/popcorn/build.sh` lib64 fix, `scripts/datasets.sha256`;
+SUMMARY (removed 2026-12-25), `baselines/popcorn/build.sh` lib64 fix, `scripts/datasets.sha256`;
 untracked `experiments/a6000_measured.json` and, new today,
 `experiments/vs_k_popcorn.json`, `experiments/datasets_cpu.json`). Reports
 record `KKM_GIT = "e018546-dirty (diff a5341cbb: ...)"`. kkm: CUDA 12.4,
@@ -741,9 +724,7 @@ over all 37 + 34 + 6 configurations. So the ratios above hold with
 same-session numbers: Popcorn / inmem (`iter_ms_mean`) 0.74–0.81 for n >=
 60k (vs_n), 0.56–0.87 across d except d=26 (1.20, Popcorn's noisy median),
 1.10 / 1.13 at k = 50 / 100; FlashKKM TF32 / S3 1.59–2.32 (vs_n), FP16 / S3
-1.38 at d=64, 0.92 at d=100, 0.35 at d=512. `runs.csv` for these three
-directories could not be written (NFS quota, see below); regenerate with
-`scripts/collect.py`.
+1.38 at d=64, 0.92 at d=100, 0.35 at d=512.
 
 ### CPU baseline on the datasets (OpenMP, 64 threads, k=10)
 
@@ -775,21 +756,6 @@ once, double accumulation), so its iteration cost follows n^2 (Acoustic >
 MNIST > CIFAR-10) and its setup follows n^2 d. Objectives equal the GPU
 strategies' (Acoustic 2.49187e6, MNIST 3.52838e8, Letter 63337.7, CIFAR-10
 1.08784e10).
-
-### Incidents
-
-- **NFS write failures at ~12:55.** After phase 7, writes to
-  `/home_nfs/yclai` started failing with `ENOSPC` above ~256 KB (`df` shows
-  1.8 TB free on the volume, so most likely a per-user quota; `yclai`'s NFS
-  home holds ~34 GB, of which miniconda3 18 GB, pip_cache 2.8 GB). Every run
-  report had already been written (all reported ok). Only the three phase-6
-  `runs.csv` failed (truncated, deleted). Nothing was deleted to free space.
-  Free some space before the next campaign. **Update 18:38:** writes work
-  again (a 4 MB test write succeeded); the three phase-6 `runs.csv` were
-  regenerated with `scripts/collect.py` (vs_n 144 runs, vs_d 102, vs_k 18).
-- Phase 5's first launch waited forever: its `pgrep -f` wait matched the
-  launching shell's own command line. Killed and relaunched without the wait
-  (03:16); no runs affected.
 
 ---
 
@@ -845,8 +811,7 @@ alongside them.
   the kernels) is not established; we have no counters for it.
 - Figure: `plots/s2_timeline_a6000_nbuf3.png`; in the report, Fig. 3
   (pgfplots, nbuf=3 vs nbuf=1, `report/figures/s2_timeline.tex`).
-- Raw: `results/gpu7/nsys/` on dev-01, and gpu7
-  `~/NYCU_PP-Final-Project/results/nsys/`.
+- Trace CSVs: `experiments/archive/nsys_a6000/`.
 
 **A6000 ablation (timing only, no profiler).**
 - Setup: gpu7, **GPU 2** for every run (`run_sweeps.sh`, placeholder held),
@@ -873,8 +838,10 @@ alongside them.
 - **Do not read (copies + kernels − full) / kernels (≈ 0.45 at nbuf=3) as
   the overlap.** The timeline shows the kernels are fully overlapped; that
   formula counts the copy slowdown as unhidden kernel time.
-- Raw: `results/gpu7/s2_overlap/` on dev-01 (with `runs.csv`), and
-  `~/NYCU_PP-Final-Project/results/s2_overlap/` on gpu7.
+- **The raw files of this ablation are lost** (no copy in `results/` on the PC
+  or in the NFS clone, checked 2026-12-25), so these numbers cannot be traced
+  further back: this table is the only record. It can be measured again with
+  `experiments/s2_overlap.json`.
 
 **4070 Ti timeline (nsys).**
 - Setup: PC (WSL2, RTX 4070 Ti, util 3% before), same binary (gpu7's sm_86
@@ -902,6 +869,32 @@ alongside them.
   previous code pinned 16,384,000 B before failing. The new code pins 0 B.
 - The n=500k run that pinned 293 GiB on 2026-12-06 would now exit
   `over_budget` immediately.
+
+---
+
+## 2026-12-06 — Numbers taken over from the removed summary (analysis, no new runs)
+
+From `experiments/SUMMARY_2026-12-06.md`, deleted on 2026-12-25; everything
+else in it is in the sections of this file. Runs: `vs_n`, `vs_d` (gpu7, A6000).
+
+Peak memory (GiB), d=50, k=10, 48 GB budget (`device_peak`, `host_peak`):
+
+| n | in-mem | S1 | S2 GPU / host | S3 |
+|---|---|---|---|---|
+| 10k | 0.375 | 0.257 | 0.190 / 0.3 | 0.007 |
+| 40k | 5.970 | 3.289 | 0.197 / 3.3 | 0.028 |
+| 76k | 21.535 | 11.349 | 0.205 / 11.3 | 0.056 |
+| 100k | 37.276 | 19.405 | 0.211 / 19.4 | 0.074 |
+| 107k | 42.676 | 22.164 | 0.213 / 22.1 | 0.075 |
+| 150k | over | 43.082 | 0.223 / 43.0 | 0.105 |
+| 215k | over | over | 0.238 / 87.7 | 0.151 |
+
+- **S3's time is linear in d rounded up to a multiple of 8**, because the kernel
+  processes d in slabs of 8. At n=40k it fits `0.38 ms + 0.175 ms ×
+  roundup8(d)` within 2% at d = 26, 50, 57, 100 (derived). The slope gives
+  18.3 TFLOP/s per added dimension, 54% of the FMA roof.
+- **Proposal's worked example (n=215k, d=50):** predicted S2 3534 ms and S3
+  240 ms (14.7x). Measured 3714 ms and 278 ms (13.4x).
 
 ---
 
@@ -1088,7 +1081,7 @@ S3 / in-memory = 0.74–0.84 wherever in-memory fits. S3 runs every n with
 faster at d=50 (its atomics stop colliding, see below).
 
 **Real datasets** (`datasets.json`, k=10; S ms, median of 3; libSVM scaled
-versions, `tools/fetch_datasets.sh`):
+versions, `scripts/fetch_datasets.sh`):
 
 | dataset | n | d | inmem 24 / 48 GB | s1 | s2 | s3 | s3 vs best other |
 |---|---|---|---|---|---|---|---|
@@ -1149,10 +1142,6 @@ ms; host load 5–9, not quiet; 2 x 32 cores, 2 NUMA nodes, SMT 2):
 The 8-thread point is bimodal (one rep 35 ms, two 53 ms; thread placement
 under foreign load); 64 threads span both sockets. For comparison, S3 on
 the GPU at the same n=20k, d=50: 2.43 ms per S.
-
-**Open items in the figures (cosmetic, `scripts/plot.py`):** end labels
-overlap where lines meet (S1 / in-memory in vs_d; in-memory / S3 in vs_n),
-and x tick labels crowd above d=1000.
 
 ---
 
@@ -1319,11 +1308,8 @@ GPU 6 held another user's **idle 23,248 MiB allocation** throughout; foreign
 utilization at the start of **every** run: **0%** (216/216, none contended).
 Host load average (1 min) 16–497 at run start: 80 users, CPU heavily loaded
 during the first sweep. Build: commit `e45ea0a` (clean), CUDA 12.4 on gpu7,
-`make -j16` (sm_86). Reached from the PC through Windows `ssh.exe` as user
-`yclai`. Specs `experiments/a6000_v3_*.json`; raw data on gpu7 in
-`~/NYCU_PP-Final-Project/results/` and copied to `results/gpu7/` on the PC.
-(2026-12-06: gpu7's `~/NYCU_PP-Final-Project` copy was removed; all of its
-`results/` moved, checksum-verified, to `/home_nfs/yclai/NYCU_PP-Final-Project/results/`.)
+`make -j16` (sm_86). Specs
+`experiments/a6000_v3_*.json`.
 n=40k unless stated, k=10, seed 1, `--budget-gb 24`, 10 iterations (A, C) or
 30 (D), 3 reps (5 for D); same reduction as the 4070 Ti section.
 
@@ -1397,18 +1383,7 @@ Spread (min–max over 3 reps) is <= 1% for most points, up to 5% (v2 d=384).
   dimension vs 0.184 at d=32 and d=64 (+19%). Zero-padding X to d=52 is exact
   (it does not change any dot product) and would make Acoustic (d=50) take
   the float4 path: 4% more flops for ~19% less time per dimension, ≈ 13%
-  faster. Not implemented.
-- First A6000 S3 throughput (dev numbers; derived, not to be quoted): v2/v3
-  sustain **15–18 TFLOP/s for d <= 512** at n=40k, k=10, below the assumed
-  `F_eff = 19.35`. With `B_gpu = 679.35 GB/s`, 16.5 TFLOP/s would put the
-  S3-vs-in-memory crossover at `2F/B ≈ 49` instead of 57. Replace `F_eff`
-  only from the final sweeps, which also measure in-memory directly.
-
-**Discarded.** A first launch of the three sweeps through a single
-`gpu7.sh bash -c '...'` did nothing (the script's `printf %q` + heredoc
-quoting broke the loop; `set -u` stopped it). The first rsync pull of the
-results through Windows `ssh.exe` broke part-way (`write failed 11`) and
-was redone as tar + base64; file counts match the remote.
+  faster. Implemented since in v3 (2026-12-06, padding check).
 
 ---
 
@@ -1493,15 +1468,6 @@ campaigns, inside the spread (v2 0.627–0.670, v3 0.631–0.681 ms).
   19% to 61%, and the stall mix back to `not_selected` (issue-bound); S time
   3.1x faster, at the same ~20 TFLOP/s as d <= 512. Same at d=2048 (3.2x),
   with L2 75%.
-- **The model predicts the regime correctly.** C: P=1 (60.5 MiB > 33.6 MiB
-  target) is the only slow point (2.6x); every P whose working set fits is
-  within 16% of the best, inside a 5–10% run-to-run spread. The optimum is
-  flat, not sharp at sqrt(slots) ≈ 11.
-  The auto choice (smallest P that fits) is within noise of the best
-  (P=4, 146.5 ms) and moves the fewest DRAM bytes after P=2.
-- **Larger P costs DRAM traffic** (3.5 GB at P=2 → 17 GB at P=32): every
-  extra wave re-streams the column data. Harmless here (DRAM <= 23% busy),
-  but a reason to keep "smallest P that fits", not "largest P".
 - **Byte model, for the roofline bridge.** No fit: "row tile re-read from
   DRAM per column tile" = 313 x 313 x 0.5 MB ≈ 49 GB, measured 45 GB (v3 P=1)
   and 57–61 GB (v2), within ~25%. Fit: "row tiles once + one column sweep per
@@ -1514,22 +1480,9 @@ campaigns, inside the spread (v2 0.627–0.670, v3 0.631–0.681 ms).
   reaches at d ≈ 330 (168 slots, 6 MB L2). Beyond it the remaining fix is
   hiding DRAM latency (the `cp.async` pipeline, not implemented), not block
   order.
-- **D: no regression beyond noise**; v3 and v2 run the same number of blocks
-  with the same P at every low-d point and differ only in launch order.
 - v2's float4 kernel `s3_big_kernel<true>` uses 128 registers plus an 8-byte
   stack frame under CUDA 12.4 (127/0 under 13.2); v3's kernels are 128/0 under
   both.
-
-**Discarded.** (1) A first pass of D at n=10k (15 reps) and the d=3072 P sweep
-ran while the desktop load was 7–14% (most runs flagged contended, and the
-d=3072 survivors were 14–21% slower than the reruns); both were rerun with
-`--force` once the card was back at 4%. (2) A first `ncu` pass was stopped
-part-way to free the card for timings; its orphaned profiled process held
-the GPU at 100% until killed by PID. No timing ran during that window (the
-reruns started after the card read 4% again); the two reports finished
-before the stop were kept, the partial one deleted. (3) A first local
-compute-sanitizer pass reported "2 errors" per run: these were the WDDM
-debugger-interface failure, not kernel errors (`results/v3_sanitizer/`).
 
 ---
 
@@ -1589,43 +1542,8 @@ limited), 8 warps/scheduler; v2 127 regs/thread, 16.9 KB smem, 2 blocks/SM
   n>=112k (column-tile traffic pushing an at-the-edge set over is a guess).
   It is the gpu8 hypothesis (c) mechanism (resident row tiles filling L2);
   the split didn't help because it changes P, not the resident set.
-- **Prediction for the A6000 (unverified):** 84 SMs, 6 MB L2; with v2's
-  21,504 resident rows the row tiles alone exceed 6 MB at d >= ~70. If
-  L2 capacity is the mechanism, the A6000 cliff sits near d ≈ 70, close to
-  the `d < 57` S3-vs-in-memory crossover the proposal relies on. Measure on
-  gpu7 before stating it.
-- Fix direction (unchanged, now backed by counters): cut the L2 working set
-  by tiling d (each block streams a d-slice and accumulates partial dot
-  products), or schedule blocks so concurrently resident blocks share row
-  tiles; and/or raise v2's occupancy (fewer registers) to hide the DRAM
-  latency that remains.
 - `ncu` durations are 1–11% above the `kkm` S times (SM clock under `ncu`
   2.3–2.4 GHz); quote `kkm` timings only.
-
----
-
-## 2026-12-05 — Smoke sweep (pipeline check) — *done, functional only*
-
-gpu3, GPU 1, same binary as below. `python3 scripts/sweep.py
-experiments/smoke.json` → `results/smoke/` (30 runs: cpu, inmem, s1, s2, s3
-x n in {2000, 4000, 8000} x 2 reps, d=16, k=10, `--budget-gb 0.25`,
-`--host-budget-gb 2`, `--tile 1024`).
-
-- 28 ok, 2 over budget: inmem at n=8000 (needs 4n^2 = 244 MiB > 230 MiB
-  usable), as expected.
-- `collect.py` → `results/smoke/runs.csv`, 30 rows. 5 runs flagged
-  contended: another user (`billhp`) started a 20.9 GB job on GPU 1 during
-  the sweep. Timings are irrelevant here; do not quote them.
-- Final objective of every ok run vs the CPU reference: max relative
-  difference 1.9e-8 (n=2000), 2.1e-8 (4000), 2.3e-9 (8000).
-- `plot.py` works: the system python3 on gpu3 has no matplotlib, so use the
-  conda env `kkm` (conda-forge only, python 3.12, matplotlib 3.11.2):
-  `/home_nfs/yclai/miniconda3/envs/kkm/bin/python scripts/plot.py ...`.
-  Smoke plot renders all 5 strategies, drops 4 contended rows, and marks
-  "in-memory over budget" at n=8000. Whole pipeline sweep → collect → plot
-  is now verified end to end.
-- Note for the ablation: `runs.csv` carries `s3_variant`/`s3_split` only as
-  `p_` columns when they are in the spec's grid or base, so put them there.
 
 ---
 
@@ -1689,11 +1607,6 @@ power median 381 W, also shows 0x4.
   both n=40k (S2 146 ms vs v2 42.2 / 211.2 ms) and n=80k (S2 540 ms vs v2
   166.6 / 886.6 ms). This replaces the derived `d* ~ 1,650` above, which
   assumed the 39 TFLOP/s of d <= 512 holds at high d.
-- Consequences: the `vs_d` spec runs d = 737–3072 at n=40k, which is
-  entirely in the 13–15 TFLOP/s regime; the cost model's `F_eff` must be
-  d-dependent. The A6000 has 6 MB of L2 (12x less than the 4090), so if the
-  mechanism is L2 capacity the cliff should appear at much smaller d there.
-  Measure before predicting.
 
 ---
 
@@ -1747,10 +1660,6 @@ Reps 2–3 are within a few percent.
   per (row, cluster), which is negligible. A BK=4 path would fix it; no real
   dataset has d this small (Letter 16, Acoustic 50).
 - v2 is 1.6–2.7x faster than v1 everywhere except the anomaly below.
-- *Added by the gpu8 session.* Predicted S2/S3 crossover on this card from
-  the measured constants, `d* = F_eff / B_pcie` ≈ 39e12 / 23.7e9 ≈ 1,650
-  (B_pcie from S2: 2n^2 = 12.8 GB in ~540 ms at n=80k). Derived, not
-  measured: d = 1024 and 2048 runs would confirm it.
 - *Added by the gpu8 session.* Likely clock throttling under sustained v2
   load: v2 iterations start fast and settle 10–17% slower (n=80k d=50:
   17, 17 → 19 ms; n=160k d=50: 66 → 77–79 ms; n=160k d=16: 20 → 22–23 ms),
@@ -1765,11 +1674,6 @@ Reps 2–3 are within a few percent.
   d=512. The power-cap reason 0x4 appeared in 21% of samples during a v2
   run (probes section), so throttling is plausible but unproven as the
   cause. Either way the medians over 2..30 are steady-state numbers.
-- S2 setup time varied by up to 3x in rep 1 only (first touch of pinned
-  host memory, see above); it does not affect S time.
-- *gpu3 session:* the 80k/160k S2 vs v2 gap leaves no crossover up to d=512;
-  the crossover was measured separately (between d=512 and 1024, see the
-  probes section above), so `d* ~ 1,650` does not hold.
 
 **Open anomaly: n=160k, d=512, v2.** 1347 ms, slower than v1 (1083 ms) and at
 half the TFLOP/s of every other d >= 16 run. Every one of its 30 iterations is
@@ -1778,26 +1682,13 @@ and v2 at d=128 is flat at 165–167 ms. The run started on an idle card.
 **Reproduced in rep 2** (1357.6 ms, iterations 1289–1426, idle start; v1
 rep 2 1083.0 ms). Expected from n^2 scaling of the n=80k run (166.2–166.7 ms
 over 3 reps, flat): ~666 ms, so v2 is ~2x slower than its own scaling here.
-Hypotheses, to test after the sweep: (a) power/clock throttling, since this
-is the only v2 run with ~40 s of sustained full load — check with
-`nvidia-smi dmon` sampling clocks and power during a rerun; (b) L2 thrashing,
-X is 328 MB at this size — check with `ncu`. Do not quote this number until
-resolved.
-*Added by the gpu8 session:* (c) the auto split differs: P=1 at n=160k but
-P=2 at n=80k (the healthy run). At d=512 each resident block's row tile is
-128 x 512 x 4 B = 256 KB, and 256 resident blocks hold ~64 MB, nearly the
-whole 72 MB L2, so the streamed column tiles stop hitting in L2. One cheap
-test separates (a) from (b)/(c): rerun n=160k d=512 v2 with `--s3-split 2`
-and `4` while sampling `nvidia-smi dmon -s pc`. If splitting fixes it, the
-cause is cache pressure: keep the row tile in shared memory or make the auto
-split d-aware. If not, it is power.
 *gpu3 session, tested:* rep 3 reproduces it again (median over 3 reps
 1357.6 ms). Split 2 and 4 do **not** fix it (1408.8 / 1349.3 ms), and it is
 not power or clocks: v2 ran at a higher SM clock (median 2775 MHz) and lower
-power (352 W) than v1 (2220 MHz, 381 W) during a sampled rerun. So (a) and
-(c) are ruled out; it is part of a broader high-d slowdown, see the probes
+power (352 W) than v1 (2220 MHz, 381 W) during a sampled rerun. So neither the
+split nor throttling causes it; it is part of a broader high-d slowdown, see the probes
 section above. Root cause still open, needs `ncu` counters, which gpu3
-does not allow.
+does not allow. Do not quote this number.
 
 ---
 
@@ -1808,16 +1699,6 @@ CUDA 12.4, build `make ARCH="86 89"`). Timings come from `kkm`'s printed
 "S median" (10 iterations, n=40,000, k=10, `--budget-gb 20` unless stated);
 raw reports were not kept. Runner: `/home_nfs/yclai/tmp/bench.sh` (outside
 the repo). Newest first.
-
-### Discarded: contended large-n attempts (do not quote)
-
-- GPU 2, n=80k and 160k, d=50, v2: both runs started at **100%** foreign
-  utilization (another user's 6 GB process, intermittent). 38.9 / 153.0 ms.
-- GPU 1, 9 runs, n in {40k, 80k, 160k} x 3 reps, d=50, v2: the card was at
-  **100%** (another user's 13 GB job) and the runner of the time only logged
-  utilization, it did not wait. n=40k came out 17.6 ms vs 4.39 ms idle (4x
-  slower). The runner now waits for < 10% over 3 consecutive 1 s samples and
-  aborts after 10 minutes. Superseded by the gpu3 large-n campaign above.
 
 ### S3 v2 performance
 
@@ -1865,7 +1746,6 @@ limited by per-cluster tile padding (n/k = 40 points per cluster in
 
 GPU 2, under ~98% foreign load, which does not affect correctness.
 
-
 - `bin/test_kkm`: **5112 checks, 0 failed**. Strategies inmem, s1, s2, s3a
   (v0), s3s (v1), s3 (v2), s3p3 (v2 forced to P=3, so some pieces get no
   tiles). Cases include d % 4 == 0 (float4 loads) and != 0, n % 128 = 4,
@@ -1904,49 +1784,3 @@ GPU 2, idle.
 - `kkm --strategy s3 --s3-variant 1 --synthetic 40000 50 --k 10 --check`
   (30 iterations): label agreement 1.000000 with the CPU reference,
   objective rel diff 1.04e-8.
-
----
-
-## Pending
-
-- S3 high-d slowdown: row-tile L2 thrashing confirmed and fixed by v3 on the
-  4070 Ti (3.1–3.2x at d=1024–2048). On the A6000 the predicted d ≈ 70 cliff
-  does not exist and v3 gains only 3–13%; its d >= 1024 slowdown (~10
-  TFLOP/s) has another cause. Candidate: `cp.async` multi-stage pipeline
-  (needs approval). Re-check the 4090's d=512 / n >= 112k cliff with v3 on a
-  cplab 4090.
-- S3 default: **v3 since 2026-12-06** (padding check on the A6000, no
-  regression anywhere; uncommitted until reviewed). Padding X to a multiple
-  of 4 is implemented in v3 (d=50: −6.6 to −10.1%).
-- Profiling counters are unavailable on gpu3 **and gpu7**; counter-based
-  profiling only on the 4070 Ti PC. A6000 roofline: **done** (measured roofs,
-  byte model in `scripts/roofline.py`, `plots/roofline.pdf`).
-- ~~nsys does not run on gpu7~~: the installed 2022.1.3 fails, nsys 2025.6.3
-  from NVIDIA's redist works (2026-12-07, S2 overlap section).
-- From 2026-12-08's reviews: figure labels and refresh done (item C). The
-  OpenMP comparison is not rerun: gpu7 is shared and will not be quiet; the
-  report states the load (41–51). `analyze_*.py` are archived in
-  `experiments/archive/campaign_20261208/`.
-- Popcorn baseline: **run on gpu7 2026-12-07** (datasets, datasets_24g,
-  vs_n, vs_d, vs_k; see that section). Run it with `LD_LIBRARY_PATH` unset,
-  or it loads CUDA 12.4's cuSPARSE and crashes (`sweep.py` does this). Popcorn's
-  objective for n > 65,536 is wrong (uint32 overflow reading K's diagonal; only
-  the printed objective, see "Popcorn objective: 32-bit index overflow");
-  Popcorn needs 2x K at d >= 512.
-- ~~S2 (周廷威): check the total pinned size against `HostBudget` before
-  allocating.~~ Done 2026-12-07: over-budget S2 now fails before pinning.
-- ~~S2 copy/compute overlap fraction~~ Done 2026-12-07: 99.5% of kernel
-  time hidden on the A6000 (nsys 2025.6 works on gpu7); see that section.
-- Update `hardware.md` Section 4 and `main.tex` Section 6 with the measured
-  `F_eff` (15.9–16.6 TFLOP/s at d=50) and crossovers (≈ 68 / ≈ 600) once the
-  2026-12-06 sections are signed off.
-- `kkm --check` on Acoustic aborts with an uncaught BudgetError (the CPU
-  reference K needs 23 GiB, more than the host budget); should exit cleanly.
-- Confirm the S2/S3 crossover on the 4090 more finely (d = 640, 768, 896 at
-  n=80k); bracketed between 512 and 1024 so far.
-- Optional: BK=4 path for d <= 4; pack small clusters into shared tiles for
-  k >> 100.
-- All A6000 measurements on gpu7 for the report: **done 2026-12-06**
-  (vs_n, vs_d, vs_k, datasets, cpu_threads; S3 = default v3), pending
-  sign-off. Popcorn / FlashKKM, new Letter, CIFAR-10, CPU on datasets:
-  **done 2026-12-07** (that section).
