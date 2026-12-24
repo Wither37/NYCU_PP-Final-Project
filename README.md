@@ -83,7 +83,7 @@ The measurements behind the report are committed in
 
 ```bash
 python3 report/figures/make_data.py       # archive -> report/figures/data/*.dat
-cd report && make                         # -> main.pdf, Report_6.pdf
+cd report && make -B                      # -> main.pdf, Report_6.pdf (-B: main.pdf is committed)
 
 # cost model: limits and crossovers with the calibrated constants, checked on the n sweep
 cd .. && python3 scripts/costmodel.py limits --machine experiments/a6000_measured_popcorn.json
