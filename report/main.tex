@@ -395,7 +395,7 @@ index, so that every strategy maps equal $D$ to the same label. $D$ is formed
 in double precision. Centroid norms and cluster sizes are reduced per block in
 shared memory before one global atomic per block; these double-precision sums
 are not order-deterministic, but repeated S3 runs end with objectives equal to
-within $10^{-15}$. The OpenMP CPU version uses
+within $2 \times 10^{-15}$. The OpenMP CPU version uses
 \texttt{parallel for} over rows: each thread owns its rows of $Z$, so no
 synchronisation is needed. It uses a dynamic schedule to build the
 triangular $K$ (row $i$ has $n - i$ entries, so static chunks would be
@@ -741,7 +741,7 @@ total instead of 375).
     \toprule
     $n \times d$ & $k$ & in-mem & S1 & S2 & S3 & Pop. & Flash \\
     \midrule
-    Letter    & 10 & 1.13 & 1.35 & 11.6 & \textbf{0.31} & 1.50 & 1.73 \\
+    Letter    & 10 & 1.13 & 1.35 & 11.6 & \textbf{0.31} & 1.50 & 1.72 \\
     $10.5\text{k} \times 16$ & 50 & 0.73 & 1.04 & 11.5 & \textbf{0.40} & 1.65 & 1.73 \\
     Acoustic  & 10 & 44.5$^\dagger$ & 56.1 & 511 & \textbf{37.9} & 39.3$^\dagger$ & 62.0 \\
     $78.8\text{k} \times 50$ & 50 & \textbf{36.9}$^\dagger$ & 55.6 & 508 & 39.3 & 39.0$^\dagger$ & 80.3 \\
