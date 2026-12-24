@@ -77,5 +77,4 @@ reports), `campaign_20261222` (batch scripts and logs). `nsys_s1_breakdown`
 (2026-12-23, GPU 0): S1 row/column and in-memory kernel time per iteration
 (Section 5.2); `per_iteration.py` needs the trace CSVs, which stay on gpu7. Also
 `check_datasets_20261206`: the 2026-12-06 `kkm --check` reports (Acoustic,
-MNIST; its Letter is the older n=15000 file). `scripts/export_slide_csv.py`
-turns all of this into the presentation's CSVs.
+MNIST; its Letter is the older n=15000 file).

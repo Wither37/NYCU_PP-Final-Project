@@ -110,9 +110,9 @@ column pass reads 2.88 GB modelled vs 2.91 GB measured, so the second read gets
 practically nothing from L2 even with 48 MB (one tile is 64 MiB; L2 hit rate
 of the column kernel ≈ 8 %). On the A6000's 6 MB L2 it can only be worse.
 **S1's byte basis is 4n², not 2n².** Fixed on 2026-12-25 in
-`scripts/roofline.py` (which now also counts S2's copied tiles exactly) and
-`scripts/export_slide_csv.py`; the report's Table 3 already used 4n². Profiler kernel times are under `--clock-control
-base` and not comparable with the A6000 timings.
+`scripts/roofline.py` (which now also counts S2's copied tiles exactly); the
+report's Table 3 already used 4n². Profiler kernel times are under
+`--clock-control base` and not comparable with the A6000 timings.
 
 ---
 
@@ -122,8 +122,7 @@ For the presentation. Raw reports: `/home_nfs/yclai/kkm_20261222/results/`
 (`flash2_datasets`, `flash2_vs_d`, `vs_d_k50`, `popcorn10_vs_d_k50`,
 `s3_split_a6000`, `datasets_cpu_k50`, `nsys_s3_breakdown`, the `.nsys-rep`
 there too). Summaries: `experiments/archive/<same names>/`, batch scripts and
-logs in `experiments/archive/campaign_20261222/`. Slide CSVs:
-`scripts/export_slide_csv.py` -> `presentation/data/`.
+logs in `experiments/archive/campaign_20261222/`.
 
 **Setup.** Host `gpu7.cplab.cs.nycu.edu.tw`. Frozen copy of commit `40897e7`
 (`git archive`, no working-tree changes) plus the six new specs, in
