@@ -90,7 +90,7 @@ python3 scripts/plot.py results/smoke/runs.csv --x n --logx --logy -o plots/smok
 | `flash2_vs_d.json`, `flash2_datasets.json` | FlashKKM TF32 / FP16 at large d and on MNIST, CIFAR-10; run with `POPCORN_FLASH_STAGES=2` | 36 / 36 | gpu7 |
 | `s3_split_a6000.json` | S3 split factor P by n and d, k=10 | 180 | gpu7 |
 | `datasets_cpu.json`, `datasets_cpu_k50.json` | OpenMP version on the four datasets, 64 threads, k=10 and k=50 / 100 | 12 / 24 | gpu7 (64 cores) |
-| `smoke.json` | pipeline check; 0.25 GB budget so in-memory goes over budget at n=8000 | 24 | laptop |
+| `smoke.json` | pipeline check; 0.25 GB budget so in-memory goes over budget at n=8000 | 30 | laptop |
 | `cpu_threads_local.json` | OpenMP scaling on a laptop, n=8000 | 10 | laptop |
 
 The n list, d list and repetition counts are first choices; edit them freely.
