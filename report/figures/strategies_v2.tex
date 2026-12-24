@@ -1,0 +1,85 @@
+% The three ways to hold K (toy n = 8, k = 2, tiles of 2 x 2 points) and the
+% work of one step. Row/column marks: each point's cluster. Solid cells are
+% stored, cells in the dashed outline are not. Orange: one step's work; outlined Z bins:
+% the bins that step writes.
+\definecolor{clA}{HTML}{1B9E77}
+\definecolor{clB}{HTML}{D95F02}
+\definecolor{hl}{HTML}{F0A830}
+\begin{tikzpicture}[font=\footnotesize, x=0.3cm, y=0.3cm,
+  cell/.style={draw=black!30, fill=black!6},
+  ghost/.style={draw=black!12, fill=white},
+  hot/.style={draw=hl!70!black, fill=hl!70},
+  mirror/.style={draw=hl!70!black, fill=hl!30},
+  bin/.style={draw=black!25, fill=#1!12},
+  binon/.style={draw=#1!80!black, very thick, fill=#1!45},
+  ]
+% \figmarks{x offset}{column labels}{row labels}
+% labels: 0 = cluster A, 1 = cluster B; row r is drawn top-down.
+\newcommand{\figmarks}[3]{%
+  \foreach \l [count=\c from 0] in {#2}
+    {\ifnum\l=0 \def\cc{clA}\else\def\cc{clB}\fi
+     \fill[\cc] (#1+\c+0.15,8.25) rectangle (#1+\c+0.85,8.55);}
+  \foreach \l [count=\r from 0] in {#3}
+    {\ifnum\l=0 \def\cc{clA}\else\def\cc{clB}\fi
+     \fill[\cc] (#1-0.55,7-\r+0.15) rectangle (#1-0.25,7-\r+0.85);}
+}
+% Z: n x 2 bins to the right of the grid; #2 = list of "row/bin" written
+\newcommand{\figsbins}[2]{%
+  \foreach \r in {0,...,7} {
+    \draw[bin=clA] (#1+9,7-\r+0.08) rectangle (#1+9.84,7-\r+0.92);
+    \draw[bin=clB] (#1+10.04,7-\r+0.08) rectangle (#1+10.88,7-\r+0.92);
+  }
+  \foreach \r/\b in {#2}
+    {\ifnum\b=0 \def\cc{clA}\else\def\cc{clB}\fi
+     \draw[binon=\cc] (#1+9+\b*1.04,7-\r+0.08) rectangle (#1+9.84+\b*1.04,7-\r+0.92);}
+  \node at (#1+9.94,8.45) {$Z$};
+}
+\newcommand{\figcell}[4]{% x0, row, col, style
+  \draw[#4] (#1+#3+0.06,7-#2+0.06) rectangle (#1+#3+0.94,7-#2+0.94);}
+
+% ---------------- In-memory -------------------------------------------------
+\def\X{0}
+\node[anchor=south west, font=\small\bfseries] at (\X-0.6,9) {In-memory};
+\figmarks{\X}{0,1,0,0,1,1,0,1}{0,1,0,0,1,1,0,1}
+\foreach \r in {0,...,7} \foreach \c in {0,...,7} \figcell{\X}{\r}{\c}{cell};
+\foreach \c in {0,...,7} \figcell{\X}{3}{\c}{hot};
+\figsbins{\X}{3/0,3/1}
+\node[anchor=north west, align=left, inner sep=0pt] at (\X-0.6,-0.5)
+  {$K$ stored: $4n^2$\,B on the GPU\\
+   per iteration: reads $4n^2$\,B (DRAM-bound)\\
+   $Z$: shared-memory atomics};
+
+% ---------------- S1 / S2 ---------------------------------------------------
+\def\X{20}
+\node[anchor=south west, font=\small\bfseries] at (\X-0.6,9) {S1 / S2: upper triangle};
+\figmarks{\X}{0,1,0,0,1,1,0,1}{0,1,0,0,1,1,0,1}
+\foreach \r in {0,...,7} \foreach \c in {0,...,7} {
+  \pgfmathtruncatemacro{\I}{\r/2}\pgfmathtruncatemacro{\J}{\c/2}
+  \ifnum\I>\J \figcell{\X}{\r}{\c}{ghost}\else\figcell{\X}{\r}{\c}{cell}\fi
+}
+% tile (I=0, J=3) used by rows, and mirrored onto rows 6-7 by columns
+\foreach \r in {0,1} \foreach \c in {6,7} \figcell{\X}{\r}{\c}{hot};
+\foreach \r in {6,7} \foreach \c in {0,1} \figcell{\X}{\r}{\c}{mirror};
+\draw[black!50, dash pattern=on 2pt off 1.5pt] (\X,6)--(\X+2,6)--(\X+2,4)--(\X+4,4)--(\X+4,2)--(\X+6,2)--(\X+6,0)--(\X,0)--cycle;
+\node[black!60, font=\scriptsize] at (\X+4,1) {not stored};
+\figsbins{\X}{0/0,0/1,1/0,1/1,6/0,6/1,7/0,7/1}
+\node[anchor=north west, align=left, inner sep=0pt] at (\X-0.6,-0.5)
+  {$K$ stored: $\approx 2n^2$\,B (S1 GPU, S2 host RAM)\\
+   per iteration: S1 reads $4n^2$\,B (DRAM-bound),\\
+   \quad S2 copies $\approx 2n^2$\,B (PCIe-bound)\\
+   $Z$: global atomics};
+
+% ---------------- S3 ----------------------------------------------------------
+\def\X{40}
+\node[anchor=south west, font=\small\bfseries] at (\X-0.6,9) {S3: recompute};
+\figmarks{\X}{0,0,0,0,1,1,1,1}{0,1,0,0,1,1,0,1}
+\foreach \r in {0,...,7} \foreach \c in {0,...,7} \figcell{\X}{\r}{\c}{ghost};
+\foreach \r in {2,3} \foreach \c in {0,...,3} \figcell{\X}{\r}{\c}{hot};
+\draw[black!50, dash pattern=on 2pt off 1.5pt] (\X,0) rectangle (\X+8,8);
+\node[black!60, font=\scriptsize] at (\X+4,1) {not stored};
+\figsbins{\X}{2/0,3/0}
+\node[anchor=north west, align=left, inner sep=0pt] at (\X-0.6,-0.5)
+  {$K$ stored: none\\
+   per iteration: $2n^2d$ flops (FP32-bound)\\
+   $Z$: plain row sums, no atomics};
+\end{tikzpicture}
