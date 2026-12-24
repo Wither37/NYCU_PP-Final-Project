@@ -1,0 +1,9 @@
+dataset blobs(n=40000,d=50,c=10,seed=1)  n=40000 d=50 k=10 iters=30 strategy=s3
+gpu NVIDIA RTX A6000 | upload 3.25 ms | setup 3.92 ms | S median 9.988 ms | iter median 10.161 ms mean 10.071 ms | total 603.76 ms
+device peak 0.028 GiB of 43.200 GiB | pinned peak 0.000 GiB of 769.541 GiB
+objective first 87870843.5 last 32813308 | changed in last iter 0 | nonempty 8
+Collecting data...
+Generating '/home_nfs/yclai/tmp/nsys-report-832a.qdstrm'
+[1/1] [0%                          ] n40k_d50_k10.nsys-rep[1/1] [0%                          ] n40k_d50_k10.nsys-rep[1/1] [8%                          ] n40k_d50_k10.nsys-rep[1/1] [==========48%               ] n40k_d50_k10.nsys-rep[1/1] [=====================88%    ] n40k_d50_k10.nsys-rep[1/1] [=====================89%    ] n40k_d50_k10.nsys-rep[1/1] [======================90%   ] n40k_d50_k10.nsys-rep[1/1] [======================91%   ] n40k_d50_k10.nsys-rep[1/1] [========================100%] n40k_d50_k10.nsys-rep[1/1] [========================100%] n40k_d50_k10.nsys-rep
+Generated:
+	/home_nfs/yclai/kkm_20261222/results/nsys_s3_breakdown/n40k_d50_k10.nsys-rep

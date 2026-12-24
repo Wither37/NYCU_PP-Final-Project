@@ -1,0 +1,37 @@
+# 2026-12-25T01:35:28+08:00 host gpu7.cplab.cs.nycu.edu.tw load 19.13 19.71 20.38 GPU 4, specs: experiments/popcorn10_vs_d26.json, sweep args: 
+# 0, 100 %, 22173 MiB
+# 1, 100 %, 30970 MiB
+# 2, 100 %, 33415 MiB
+# 3, 100 %, 30968 MiB
+# 4, 0 %, 18 MiB
+# 5, 0 %, 18 MiB
+# 6, 100 %, 30966 MiB
+# 7, 100 %, 30937 MiB
+# 8, 100 %, 41285 MiB
+# 9, 0 %, 18 MiB
+=== experiments/popcorn10_vs_d26.json 01:35:28
+gpu_hold: holding 256 MiB (pid 381802, parent 381673, max 8.0 h)
+# sweep popcorn10_vs_d26: 1 configurations x 10 reps = 10 runs -> /home_nfs/yclai/kkm_20261222/results/popcorn10_vs_d26
+[1/10] d-26_rep0: ok (2.4 s)
+[2/10] d-26_rep1: ok (1.2 s)
+[3/10] d-26_rep2: ok (1.1 s)
+[4/10] d-26_rep3: ok (1.7 s)
+[5/10] d-26_rep4: ok (1.0 s)
+[6/10] d-26_rep5: ok (1.0 s)
+[7/10] d-26_rep6: ok (2.2 s)
+[8/10] d-26_rep7: ok (1.1 s)
+[9/10] d-26_rep8: ok (1.0 s)
+[10/10] d-26_rep9: ok (2.5 s)
+# done: ok 10
+=== done 01:36:19
+gpu_hold: released
+# after 0, 100 %, 22173 MiB
+# after 1, 100 %, 30970 MiB
+# after 2, 98 %, 33415 MiB
+# after 3, 100 %, 30968 MiB
+# after 4, 74 %, 18 MiB
+# after 5, 0 %, 18 MiB
+# after 6, 100 %, 30966 MiB
+# after 7, 100 %, 30937 MiB
+# after 8, 100 %, 41285 MiB
+# after 9, 0 %, 18 MiB

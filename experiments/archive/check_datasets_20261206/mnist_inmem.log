@@ -1,0 +1,5 @@
+dataset data/mnist.kkm1  n=60000 d=780 k=10 iters=30 strategy=inmem
+gpu NVIDIA RTX A6000 | upload 16.89 ms | setup 587.26 ms | S median 37.138 ms | iter median 37.339 ms mean 36.426 ms | total 1836.41 ms
+device peak 13.588 GiB of 43.200 GiB | pinned peak 0.000 GiB of 435.140 GiB
+objective first 436165533 last 352838123 | changed in last iter 15 | nonempty 10
+check vs cpu: label agreement 0.999783 | objective rel diff 1.91e-07

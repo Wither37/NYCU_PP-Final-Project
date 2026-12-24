@@ -30,7 +30,7 @@ RESULTS.md uses +08.
 | `datasets`, `datasets_24g` | gpu7, A6000 | Table 7, selector (held-out set) |
 | `datasets_cpu` | gpu7, CPU | CPU vs GPU on the datasets; `datasets_cpu_hostload_20261207` is the discarded run under host load |
 | `same_session_20261207/{vs_n,vs_d,vs_k}` | gpu7, A6000 | in-memory / S3 rerun beside the baselines (within 2.6%) |
-| `popcorn10_vs_n`, `popcorn10_vs_d`, `popcorn10_datasets` | gpu7, A6000 | Popcorn medians of 10 runs (Figs. 2, 5, Tables 2, 3, 7) |
+| `popcorn10_vs_n`, `popcorn10_vs_d`, `popcorn10_vs_d26`, `popcorn10_datasets` | gpu7, A6000 | Popcorn medians of 10 runs (Figs. 2, 5, Tables 2, 3, 7) |
 | `a6000_v3_cliff`, `a6000_v0` | gpu7, A6000 | Fig. 4b, Table 4 (S3 v0-v3) |
 | `a6000_v3_lowd`, `a6000_v3_psweep`, `a6000_v3pad` | gpu7, A6000 | S3 at low d, split factor P, padding to a multiple of 4 |
 | `skew_frozen`, `skew_free` | gpu7, A6000 | Table 6, skewed clusters |
@@ -67,3 +67,15 @@ After new runs, collect the sweep in `results/`
 (`scripts/collect.py results/<sweep>`), copy its `runs.csv` (and any batch
 scripts and logs) into `experiments/archive/<sweep>/`, then rerun
 `make_data.py` and `make`.
+
+**2026-12-22 campaign** (gpu7, A6000, GPUs 2–5 one job each; RESULTS.md
+2026-12-22): `flash2_datasets`, `flash2_vs_d` (FlashKKM with
+`POPCORN_FLASH_STAGES=2`), `vs_d_k50`, `popcorn10_vs_d_k50`, `s3_split_a6000`
+(`auto/`: the reports that record the automatically chosen P),
+`datasets_cpu_k50`, `nsys_s3_breakdown` (Nsight Systems kernel sums + JSON
+reports), `campaign_20261222` (batch scripts and logs). `nsys_s1_breakdown`
+(2026-12-23, GPU 0): S1 row/column and in-memory kernel time per iteration
+(Section 5.2); `per_iteration.py` needs the trace CSVs, which stay on gpu7. Also
+`check_datasets_20261206`: the 2026-12-06 `kkm --check` reports (Acoustic,
+MNIST; its Letter is the older n=15000 file). `scripts/export_slide_csv.py`
+turns all of this into the presentation's CSVs.

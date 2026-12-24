@@ -37,6 +37,203 @@ credit).
 
 ---
 
+## 2026-12-25 — A6000 (gpu7): Popcorn at d = 26, 10 repetitions — *final*
+
+Why: Fig. 4(b) had a bump at d = 26 (15.59 ms). Its 3 repetitions in `vs_d`
+were 15.59, 10.38 and 16.55 ms: two hit Popcorn's slow mode, so the median did.
+
+- Host `gpu7.cplab.cs.nycu.edu.tw`, GPU 4 only, 01:35:28–01:36:19 (+08).
+  GPU 4 at 0 %, 18 MiB before (541 MiB with our own placeholder), no run
+  contended; host load 19. GPUs 0–3 and 6–8 busy with other users' jobs.
+- Build: Popcorn `78dc203`, `popcorn_bench` sha1 `0979f451…`, run from the
+  frozen copy of `40897e7` in `/home_nfs/yclai/kkm_20261222`.
+- `experiments/popcorn10_vs_d26.json`: n = 40k, k = 10, 48 GB, 30 iterations.
+
+`iter_ms_mean`, 10 runs: **median 10.07 ms**, min 10.03, max 11.48 (rep 0);
+none in the slow mode, none discarded. The figure uses this median, as it does
+the other `popcorn10_*` sweeps. Archive: `experiments/archive/popcorn10_vs_d26/`.
+
+---
+
+## 2026-12-23 — A6000 (gpu7): S1 row/column kernel time per iteration vs in-memory (nsys)
+
+- Host `gpu7.cplab.cs.nycu.edu.tw`, GPU 0 only, four runs one after another,
+  16:25–16:26 (+08). GPU 0 at 0 %, 18 MiB before and after every run. Host
+  load was very high (340–355, other users' CPU jobs); it does not enter the
+  GPU kernel durations, but do not use these runs' `total_ms`/`setup_ms`.
+- Build: the frozen copy of `40897e7` in `/home_nfs/yclai/kkm_20261222` (no
+  source changes, CUDA 12.4, sm_86), `bin/kkm` sha1 `572827e6…`.
+- nsys 2025.6.3, `-t cuda`; `kkm --strategy {s1,inmem} --synthetic 40000 50
+  --k {10,50} --budget-gb 48`, 30 iterations, seed 1, tile 4096. One run each.
+- Kernel time summed per iteration; median (min–max) over iterations 2..30, ms:
+
+| k | S1 `accum_rows` (55 calls) | S1 `accum_cols` (45 calls) | S1 rows + cols | in-memory `accum_rows` (1 call) |
+|---|---|---|---|---|
+| 10 | 9.616 (9.590–10.322) | 5.941 (5.845–6.115) | 15.557 | 13.496 (13.046–15.099) |
+| 50 | 7.479 (7.329–7.513) | 6.473 (6.346–6.574) | 13.952 | 9.108 (9.083–9.124) |
+
+"rows + cols" is the sum of the two medians. It agrees with `s_ms_med` of the
+unprofiled sweeps: S1 15.54–15.60 (`vs_d`) and 13.89–14.04 (`vs_d_k50`),
+in-memory 13.39 and 9.12. No runs discarded.
+
+Raw (`.nsys-rep`, trace CSVs): `/home_nfs/yclai/kkm_20261222/results/nsys_s1_breakdown/`;
+summaries and scripts: `experiments/archive/nsys_s1_breakdown/`
+(`per_iteration.py DIR` needs the trace CSVs).
+
+---
+
+## 2026-12-22 — 4070 Ti (PC): S1 vs in-memory DRAM bytes per iteration (ncu) — *final candidate*
+
+Question: does S1 read its 2n² triangle once or twice per iteration? It runs
+two kernels per off-diagonal tile (`accum_rows`, then `accum_cols`,
+`src/s1_symtiles.cu` compute_S), so each tile goes through L2 twice.
+
+- Host `DESKTOP-RTGAENL.localdomain` (WSL2), RTX 4070 Ti (sm_89, 48 MB L2),
+  the only GPU. Foreign load before: 5 % util, 1.9 GB used (desktop); after: 2 %.
+- Build 40897e7, `git diff HEAD | sha1sum` = c0c3096b… (no diff under `src/`),
+  `make -B NVCC=.cuda/bin/nvcc ARCH="86 89"`.
+- `ncu 2026.1 --cache-control none --clock-control base -k regex:accum
+  --metrics dram__bytes_read.sum,lts__t_sector_hit_rate.pct,gpu__time_duration.sum`
+  on `kkm --strategy {s1,inmem} --synthetic 40000 50 --k 10 --iters 2 --budget-gb 10`.
+  `--cache-control none` keeps any L2 reuse between the row and column kernels.
+
+| per iteration (iter 2) | DRAM read | / 4n² (6.4 GB) |
+|---|---|---|
+| S1 `accum_rows` (55 tiles) | 3.552 GB | |
+| S1 `accum_cols` (45 off-diagonal tiles) | 2.909 GB | |
+| **S1 total** | **6.461 GB** | **1.010** |
+| in-memory `accum_rows` | 6.446 GB | 1.007 |
+
+Iteration 1 agrees (S1 6.450 GB, in-memory 6.433 GB). Model, tile 4096: stored
+3.52 GB (2n² + half the diagonal tiles), read 6.40 GB = exactly 4n²; the
+column pass reads 2.88 GB modelled vs 2.91 GB measured, so the second read gets
+practically nothing from L2 even with 48 MB (one tile is 64 MiB; L2 hit rate
+of the column kernel ≈ 8 %). On the A6000's 6 MB L2 it can only be worse.
+**S1's byte basis is 4n², not 2n².** Fixed on 2026-12-25 in
+`scripts/roofline.py` (which now also counts S2's copied tiles exactly) and
+`scripts/export_slide_csv.py`; the report's Table 3 already used 4n². Profiler kernel times are under `--clock-control
+base` and not comparable with the A6000 timings.
+
+---
+
+## 2026-12-22 — A6000 (gpu7): FlashKKM at large d fixed, k = 50 d sweep, S3 split factor, S3 iteration breakdown, CPU k = 50/100 — *final candidate*
+
+For the presentation. Raw reports: `/home_nfs/yclai/kkm_20261222/results/`
+(`flash2_datasets`, `flash2_vs_d`, `vs_d_k50`, `popcorn10_vs_d_k50`,
+`s3_split_a6000`, `datasets_cpu_k50`, `nsys_s3_breakdown`, the `.nsys-rep`
+there too). Summaries: `experiments/archive/<same names>/`, batch scripts and
+logs in `experiments/archive/campaign_20261222/`. Slide CSVs:
+`scripts/export_slide_csv.py` -> `presentation/data/`.
+
+**Setup.** Host `gpu7.cplab.cs.nycu.edu.tw`. Frozen copy of commit `40897e7`
+(`git archive`, no working-tree changes) plus the six new specs, in
+`/home_nfs/yclai/kkm_20261222` (data/ and .popcorn/ symlinked to the NFS
+clone); reports carry `KKM_GIT = "40897e7 (frozen copy ...)"`. kkm CUDA 12.4,
+sm_86; Popcorn `78dc203`, CUDA 12.9, `LD_LIBRARY_PATH` unset. 30 iterations,
+seed 1. `test_kkm` first: 5214 checks, 0 failed. **The lab administrator
+allowed up to four GPUs at once for this campaign** (the user asked them on
+2026-12-22); each job ran on its own card:
+
+| job | GPU | time (+08) | foreign load before |
+|---|---|---|---|
+| flash2_datasets, flash2_vs_d, vs_d_k50 (then popcorn10_vs_d_k50: all skipped, already done) | 2 | 03:43–04:31 | 0%, 18 MiB; GPUs 0, 1, 6 of others busy |
+| popcorn10_vs_d_k50 | 3 | 04:00–04:17 | 0%, 18 MiB |
+| s3_split_a6000 | 4 | 04:00–04:17 | 0%, 18 MiB |
+| nsys S3 breakdown (6 runs) | 5 | 04:00–04:02 | 0%, 18 MiB |
+| datasets_cpu_k50 (CPU only, after all GPU jobs) | — | 04:31–04:45 | host load 20.4 (1-min) at start |
+
+**0 of 752 sweep runs contended, 0 errors.** Host load (foreign) was 15–28
+except a spike to 72–85 between 04:09 and 04:17 (+08); the runs started in it
+deviate from the other reps of their config by -1.0..+0.9% (vs_d_k50) and
+-0.8..+2.6% (split): kept. One Popcorn rep in the spike is +81%, its known slow
+mode; the 10-rep median absorbs it. No runs discarded.
+
+### FlashKKM at large d: cause and fix
+
+Popcorn's `launch_precision` (`src/flash/flash_kernel.cu`) switches to a
+3-stage cp.async pipeline from 12 k-tiles (d_pad >= 384 TF32, >= 768 FP16),
+a threshold tuned on an A100. That variant needs ~105.5 KB of shared memory
+per block (3 x 32 KB point stages, 8.5 KB one-hot tiles, 1 KB norms); sm_86
+allows 99 KB. `cudaFuncSetAttribute` fails unchecked and the launch returns
+`invalid argument` — the "d limit" recorded on 2026-12-07 (TF32 fails at
+512, FP16 at 737) and on the 4070 Ti. Popcorn's own override
+`POPCORN_FLASH_STAGES=2` (~78 KB, any d) fixes it. Stages only set the
+prefetch depth of the k-tile ring buffer: the MMA sequence, precision and
+accumulation order are unchanged, so it is still FlashKKM; only its tuning
+differs from what the authors would pick on an A100. Set for the whole batch
+on GPU 2; below the thresholds it is Popcorn's default anyway (FP16 d=256 /
+512: 25.03 / 36.10 ms vs 25.04 / 36.18 on 2026-12-07).
+
+FlashKKM, `iter_ms_mean`, median of 3 (ms):
+
+| | k | TF32 | FP16 | S3 | in-mem | Popcorn |
+|---|---|---|---|---|---|---|
+| MNIST 60k x 780 | 10 | 128.2 | 96.7 | 502 | 37.2 | 23.0 |
+| | 50 / 100 | 129.0 / 129.5 | 96.4 / 96.8 | 500 / 515 | 21.2 / 21.2 | 23.0 / 23.4 |
+| CIFAR-10 50k x 3072 | 10 | 224.0 | 128.6 | 1917 | 20.2 | 16.4 |
+| | 50 / 100 | 227.1 / 227.6 | 129.2 / 129.5 | 1952 / 2023 | 15.3 / 16.0 | 16.2 / 16.7 |
+
+d sweep, n=40k, k=10 (`flash2_vs_d`): TF32 45.2 / 54.7 / 60.9 / 94.9 / 146.2
+ms and FP16 36.1 / 41.1 / 45.3 / 61.7 / 82.9 ms at d = 512 / 737 / 1024 /
+2048 / 3072. Above d ≈ 100 FlashKKM is the fastest method that does not store
+K (S3 / FP16 = 2.9 at d=512, 14.6 at 3072), but it stays 2.6–14x slower than
+in-memory and Popcorn there. Peak memory 0.37–1.17 GiB. Objective vs our
+in-memory: within 2.4e-4 on the d sweep, 6.9e-4 on MNIST, 2.1e-3 on
+CIFAR-10 k=100 (TF32/FP16 rounding flips labels; FP32 strategies agree to
+~1e-5).
+
+### k = 50 d sweep (n=40k, `vs_d_k50`, Popcorn `popcorn10_vs_d_k50`)
+
+All 7 methods at the 17 d of `vs_d`. In-memory is flat at 9.28–9.34 ms (10.6
+at d=2), S1 13.9–14.5, S2 136.7–137.5, Popcorn 10.1–10.5. S3 2.07 ms at d=2,
+10.89 at 50, 101.6 at 512, 1239 at 3072. Crossovers at k=50: S3 vs
+in-memory between d=40 (7.91 vs 9.29) and 44 (9.33 vs 9.28), as `xover_k50`
+(≈ 43); S3 vs S2 between 512 and 737; FlashKKM FP16 vs S3 between 64 and
+100; TF32 vs S3 between 128 and 256. Overlap with earlier sweeps (d=50):
+in-memory 9.30 vs 9.29 (vs_k), S3 10.89 vs 10.86.
+
+### S3 split factor P on the A6000 (`s3_split_a6000`, S ms, 5 reps)
+
+| n (row blocks) | d | P=1 | auto (P) | best fixed P | auto / P=1 |
+|---|---|---|---|---|---|
+| 10k (79) | 16 | 0.279 | 0.228 (2) | 0.228 (2) | 1.23x faster |
+| 10k (79) | 50 | 0.730 | 0.628 (2) | 0.629 (2) | 1.16x |
+| 40k (313) | 16 | 3.122 | 3.122 (1) | 3.023 (4) | 1.00x |
+| 40k (313) | 50 | 10.116 | 10.075 (2) | 9.753 (4, 8) | 1.00x |
+| 100k (782) | 16 | 19.372 | 18.557 (3) | 18.557 (3) | 1.04x |
+| 100k (782) | 50 | 63.715 | 60.617 (3) | 60.617 (3) | 1.05x |
+
+With 168 resident slots, splitting matters when the row blocks do not fill
+the GPU (n=10k: 16–23%); at n >= 40k it is worth <= 5%. At n=40k P=4 beats
+the auto choice by 3.2% (d=50): the heuristic is not optimal there. The
+4090 numbers (P=1 5.41 vs 4.4 ms, 1.2x at n=40k) do not carry over.
+
+### S3 iteration breakdown (Nsight Systems 2025.6, `nsys_s3_breakdown`)
+
+Kernel time per iteration (30 iterations) as share of the iteration under
+nsys. Sort = `chunk_count` + `plan` + `scatter` + `gather`; S = the s3 kernel
++ `reduce_parts`; assignment = `cluster_stats` + `argmin` + `finalize`; rest =
+launch gaps and host sync.
+
+| config | iter ms | sort | S | assignment | rest |
+|---|---|---|---|---|---|
+| n=40k d=50 k=10 | 10.07 | 0.50% | 97.5% | 1.2% | 0.8% |
+| n=40k d=50 k=100 | 12.11 | 0.53% | 95.8% | 2.6% | 1.0% |
+| n=40k d=1024 k=10 | 321.2 | 0.16% | 99.8% | 0.04% | 0.05% |
+| n=10k d=50 k=10 | 0.73 | 3.2% | 81.9% | 4.6% | 10.3% |
+| Acoustic k=10 | 37.86 | 0.22% | 98.4% | 0.64% | 0.70% |
+| Letter k=10 | 0.33 | 6.2% | 64.4% | 11.1% | 18.4% |
+
+### CPU (64 threads) on the datasets at k = 50 / 100 (`datasets_cpu_k50`)
+
+`iter_ms_mean`: Letter 2.61 / 2.54, Acoustic 170.1 / 170.3, MNIST 96.5 /
+110.8, CIFAR-10 61.7 / 63.4 ms (k=10, 2026-12-07: 3.82 / 206.8 / 123.9 /
+95.3). Setup (CPU builds K) 0.22–67 s. Host load caveat as on 2026-12-07:
+`host_load_before` (20.7–64) includes our own previous 64-thread run; foreign
+load was ~15–28 before the batch.
+
+---
+
 ## 2026-12-08 — A6000 (gpu7): Popcorn 10 reps, S3 v0–v3 on one GPU, skewed labels, OpenMP NUMA; cost-model Popcorn term, selector held-out split — *final candidate* (OpenMP: *with caveat*)
 
 Requested by the 2026-12-07/08 report reviews (runs 1–5, items A–C).
@@ -401,7 +598,9 @@ vs_d, n=40k, k=10, 48 GB (`iter_ms_mean`, ms):
 - **FlashKKM d limit on sm_86 (measured):** TF32 runs d <= 256, fails at
   512; FP16 runs d <= 512, fails at 737 (`flash_E_kernel launch failed:
   invalid argument`, immediately). So no FlashKKM on MNIST (780) or CIFAR-10
-  (3072). Not bugs; recorded as `error`.
+  (3072). Not bugs; recorded as `error`. *Superseded 2026-12-22:* the cause
+  is Popcorn's 3-stage variant exceeding 99 KB of shared memory;
+  `POPCORN_FLASH_STAGES=2` runs every d (see that section).
 - **FlashKKM's clustering differs** where TF32/FP16 rounding flips labels:
   final objective 5.27e5 vs 7.47e5 (all FP32 strategies) at vs_d d=8;
   4.17e7 vs 3.94e7 at vs_k k=50; on Acoustic 3.14e6 vs 2.49e6 (k=10).
