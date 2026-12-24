@@ -1,0 +1,10 @@
+{
+  "name": "flash2_vs_d",
+  "reps": 3,
+  "timeout_s": 1800,
+  "base": {"n": 40000, "k": 10, "budget_gb": 48},
+  "grid": {
+    "strategy": ["popcorn_flash", "popcorn_flash_fp16"],
+    "d": [256, 512, 737, 1024, 2048, 3072]
+  }
+}

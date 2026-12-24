@@ -1,0 +1,9 @@
+dataset data/acoustic.kkm1  n=78823 d=50 k=10 iters=30 strategy=s3
+gpu NVIDIA RTX A6000 | upload 2.76 ms | setup 1.55 ms | S median 37.465 ms | iter median 37.770 ms mean 37.863 ms | total 1286.64 ms
+device peak 0.058 GiB of 43.200 GiB | pinned peak 0.000 GiB of 770.604 GiB
+objective first 7204917.62 last 2491887.46 | changed in last iter 278 | nonempty 10
+Collecting data...
+Generating '/home_nfs/yclai/tmp/nsys-report-0ee7.qdstrm'
+[1/1] [0%                          ] acoustic_k10.nsys-rep[1/1] [0%                          ] acoustic_k10.nsys-rep[1/1] [8%                          ] acoustic_k10.nsys-rep[1/1] [==========48%               ] acoustic_k10.nsys-rep[1/1] [=====================88%    ] acoustic_k10.nsys-rep[1/1] [=====================89%    ] acoustic_k10.nsys-rep[1/1] [======================90%   ] acoustic_k10.nsys-rep[1/1] [======================91%   ] acoustic_k10.nsys-rep[1/1] [========================100%] acoustic_k10.nsys-rep[1/1] [========================100%] acoustic_k10.nsys-rep
+Generated:
+	/home_nfs/yclai/kkm_20261222/results/nsys_s3_breakdown/acoustic_k10.nsys-rep

@@ -1,0 +1,9 @@
+{
+  "name": "popcorn10_vs_d26",
+  "reps": 10,
+  "timeout_s": 1800,
+  "base": {"n": 40000, "k": 10, "budget_gb": 48, "strategy": "popcorn"},
+  "grid": {
+    "d": [26]
+  }
+}

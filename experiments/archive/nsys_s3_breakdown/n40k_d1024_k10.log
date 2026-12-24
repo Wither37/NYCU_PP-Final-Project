@@ -1,0 +1,9 @@
+dataset blobs(n=40000,d=1024,c=10,seed=1)  n=40000 d=1024 k=10 iters=30 strategy=s3
+gpu NVIDIA RTX A6000 | upload 27.22 ms | setup 2.33 ms | S median 320.925 ms | iter median 321.126 ms mean 321.222 ms | total 9916.43 ms
+device peak 0.327 GiB of 43.200 GiB | pinned peak 0.000 GiB of 772.261 GiB
+objective first 4.10103202e+10 last 1.71057079e+10 | changed in last iter 0 | nonempty 7
+Collecting data...
+Generating '/home_nfs/yclai/tmp/nsys-report-c330.qdstrm'
+[1/1] [0%                          ] n40k_d1024_k10.nsys-rep[1/1] [0%                          ] n40k_d1024_k10.nsys-rep[1/1] [7%                          ] n40k_d1024_k10.nsys-rep[1/1] [========42%                 ] n40k_d1024_k10.nsys-rep[1/1] [==================78%       ] n40k_d1024_k10.nsys-rep[1/1] [===================79%      ] n40k_d1024_k10.nsys-rep[1/1] [===================80%      ] n40k_d1024_k10.nsys-rep[1/1] [===================81%      ] n40k_d1024_k10.nsys-rep[1/1] [===================82%      ] n40k_d1024_k10.nsys-rep[1/1] [====================83%     ] n40k_d1024_k10.nsys-rep[1/1] [====================84%     ] n40k_d1024_k10.nsys-rep[1/1] [====================85%     ] n40k_d1024_k10.nsys-rep[1/1] [=====================86%    ] n40k_d1024_k10.nsys-rep[1/1] [=====================87%    ] n40k_d1024_k10.nsys-rep[1/1] [=====================88%    ] n40k_d1024_k10.nsys-rep[1/1] [=====================89%    ] n40k_d1024_k10.nsys-rep[1/1] [======================90%   ] n40k_d1024_k10.nsys-rep[1/1] [======================91%   ] n40k_d1024_k10.nsys-rep[1/1] [======================92%   ] n40k_d1024_k10.nsys-rep[1/1] [========================100%] n40k_d1024_k10.nsys-rep[1/1] [========================100%] n40k_d1024_k10.nsys-rep
+Generated:
+	/home_nfs/yclai/kkm_20261222/results/nsys_s3_breakdown/n40k_d1024_k10.nsys-rep
