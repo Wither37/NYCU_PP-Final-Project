@@ -593,7 +593,7 @@ the time goes (kernel time per iteration, median over iterations 2--30): from
 $k = 10$ to 50 the row pass drops from 9.6 to 7.5\,ms, while the column pass
 does not gain (5.9 and 6.5\,ms).
 In-memory's only pass is a row pass and drops from 13.5 to 9.1\,ms, so at
-$k = 50$ S1 is 51\% slower. We suspect that S1's remaining cost comes from
+$k = 50$ S1's iterations are 51\% slower. We suspect that S1's remaining cost comes from
 flushing every tile to $Z$ and from the global atomics of that flush; we did
 not measure them separately.
 
