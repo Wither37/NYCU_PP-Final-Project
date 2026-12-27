@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Markdown table of S times from a directory of kkm --json reports.
 
-    python3 scripts/results_table.py results/4090_largen [--k 10]
+    python3 scripts/results_table.py results/a6000_v3_cliff [--k 10]
 
 Groups reports by (n, d, strategy[, s3 variant]) and prints, per group, the
 median over repetitions of the per-run median S time (iterations 2..N, ms).

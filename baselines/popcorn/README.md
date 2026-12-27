@@ -12,12 +12,12 @@ Popcorn is just more strategies in `scripts/sweep.py`.
 | `build.sh` | fetches Popcorn at a pinned commit (and optionally CUDA 12.9.1), builds it and the driver into `.popcorn/`, then runs a smoke test |
 | `popcorn_bench.cpp` | the driver: our data loading and initial labels (`src/data.cpp`), Popcorn's `popcorn::fit`, a budget enforced by ballast, a kkm-style JSON report |
 
-Status: built and checked only on a laptop (RTX 4060 Laptop, sm_89, WSL,
-CUDA 12.9.1, g++ 13). **Nothing has run on gpu7 yet**; see
-[Before the first run on gpu7](#before-the-first-run-on-gpu7).
+Status: built and run on gpu7 (RTX A6000, sm_86, the system's CUDA 12.9, g++
+13) since 2026-12-07; the report's Popcorn and FlashKKM numbers come from there.
+First checked on a laptop (RTX 4060 Laptop, sm_89, WSL, CUDA 12.9.1, g++ 13).
 
-Libraries: cuSPARSE, cuBLAS and RAFT are allowed here and only here
-(`CLAUDE.md`, project invariants): this is the baseline, not our code.
+Libraries: cuSPARSE, cuBLAS and RAFT are allowed here and only here: this is
+the baseline, not our code.
 
 ## Quick start
 
@@ -176,10 +176,9 @@ result by about 2.5e-4 (TF32, n=5000, d=50, k=10), against 1e-7 for
 the repository on 2026-09-28: the kernel matrix is recomputed block by block
 in every iteration and never stored, the same idea as our S3. The report must
 cite it and state the difference: S3 is hand-written FP32 on CUDA cores;
-FlashKKM uses TF32/FP16 tensor cores through CUTLASS. First laptop numbers
-(n=20000, k=10, not for the report) suggest S3 is faster at small d and
-FlashKKM at d >= 128, another d crossover worth measuring on gpu7
-(`vs_d_popcorn.json`).
+FlashKKM uses TF32/FP16 tensor cores through CUTLASS. On the A6000 at k=10, S3
+is 1.6-1.7x faster than TF32 at d=50; FlashKKM is faster from d of about 100
+(FP16) or 256 (TF32) (report, Sections 5.5 and 6).
 
 **7. Popcorn needs a second n x n buffer when n/d <= 100.** Popcorn builds the
 Gram matrix with cuBLAS GEMM when `n/d > 100` and with SYRK otherwise
@@ -210,17 +209,3 @@ run `.popcorn/bin/popcorn_bench` instead of `bin/kkm`. The driver understands
 `input`, `libsvm`, `n`/`d`, `centers`, `k`, `iters`, `seed` and `budget_gb`;
 kkm-only parameters (`tile`, `nbuf`, `host_budget_gb`, `threads`, S3 options)
 are not passed to it. Specs with Popcorn are listed in `experiments/README.md`.
-
-## Before the first run on gpu7
-
-The gpu7 environment has not been checked. Someone with access, please run:
-
-```bash
-ssh gpu7 'cmake --version | head -1; gcc --version | head -1; git --version; python3 --version;
-          df -h ~ | tail -1; ls -d /usr/local/cuda-12.*;
-          curl -sI https://developer.download.nvidia.com | head -1; curl -sI https://github.com | head -1'
-scripts/gpu7.sh baselines/popcorn/build.sh --fetch-cuda   # then read its smoke-test lines
-```
-
-Then fill in this section (date, what worked, the A6000's FlashKKM d limit)
-and the status line at the top.

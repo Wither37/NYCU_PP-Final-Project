@@ -66,7 +66,7 @@ plots/
 *.bz2
 *.tar.gz
 # ...except the result summaries the report and RESULTS.md cite: runs.csv,
-# batch logs and Nsight CSV exports (experiments/archive/README.md).
+# profiler logs and Nsight CSV exports (experiments/archive/README.md).
 !experiments/archive/**/*.csv
 !experiments/archive/**/*.log
 
@@ -79,6 +79,9 @@ plots/
 *~
 .DS_Store
 *:Zone.Identifier
+
+# Local notes for AI coding tools
+/CLAUDE.md
 
 # Project-local CUDA compiler fetched by tools/fetch_cuda.sh
 .cuda/

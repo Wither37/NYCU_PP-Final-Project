@@ -7,17 +7,17 @@
 #   GPU=7 scripts/gpu7.sh ...          # force a device
 #
 # Prints the load of every GPU and of the host right before the run, so the
-# contention present during a measurement is on record (CLAUDE.md etiquette).
+# contention present during a measurement is on record.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 HOST=${GPU7_HOST:-gpu7}
 REMOTE=${GPU7_DIR:-NYCU_PP-Final-Project}
 
-# data/ is not synced: datasets live on the NFS (DATA_DIR, 1.7 TB) and the run
-# directory's data/ is a symlink to it, because gpu7's /home is nearly full.
+# data/ is not synced. gpu7's /home is nearly full, so keep the datasets on the
+# NFS and set GPU7_DATA to that directory: data/ then becomes a symlink to it.
 # .popcorn holds the Popcorn baseline built on gpu7 (baselines/popcorn/build.sh).
-DATA_DIR=${GPU7_DATA:-/home_nfs/yclai/NYCU_PP-Final-Project/data}
+DATA_DIR=${GPU7_DATA:-}
 rsync -a --delete --exclude .git --exclude .cuda --exclude .popcorn --exclude build --exclude bin \
   --exclude results --exclude data --exclude '.env*' ./ "$HOST:$REMOTE/"
 
@@ -28,7 +28,7 @@ KKM_GIT=$(git describe --always --dirty 2>/dev/null || echo unknown)
 ssh "$HOST" "GPU='${GPU:-}' KKM_GIT='$KKM_GIT' bash -s" <<EOF
 set -euo pipefail
 cd "$REMOTE"
-[ -e data ] || ln -s "$DATA_DIR" data
+[ -e data ] || [ -z "$DATA_DIR" ] || ln -s "$DATA_DIR" data
 export PATH=/usr/local/cuda-12.4/bin:\$PATH
 make -s -j16 >&2
 mkdir -p results

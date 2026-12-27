@@ -365,7 +365,7 @@ python3 scripts/plot.py results/vs_d/runs.csv --x d --y s_ms_med --logx --logy \
 Run both the a-priori profile (`a6000`, what the proposal predicted) and the
 calibrated one: the first tests the proposal, the second tests the model's
 form (time `~ n^2`, flat in d for inmem/s2). Once `F_eff` is measured on
-gpu7, update `proposal/hardware.md` Section 4 as `CLAUDE.md` requires. A
+gpu7, update `proposal/hardware.md` Section 4. A
 profile calibrated on another GPU (a laptop, gpu3's 4090) describes that GPU
 only.
 
@@ -400,6 +400,6 @@ matter for any figure:
 
 - `sweep.py`, `collect.py`, `costmodel.py`: Python 3.8+, standard library only (runs on gpu7 as-is).
 - `plot.py`: matplotlib.
-- `bin/kkm` built for the GPU you run on (`make` on gpu7; see `CLAUDE.md`).
+- `bin/kkm` built for the GPU you run on (`make` on gpu7; see the top-level `README.md`).
 - Popcorn strategies: `.popcorn/bin/popcorn_bench` from `baselines/popcorn/build.sh`
   (its own requirements are in `baselines/popcorn/README.md`).

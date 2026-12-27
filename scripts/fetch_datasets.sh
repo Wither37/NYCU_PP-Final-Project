@@ -40,7 +40,7 @@ cifar10  cifar10.bz2                255 50000 3072
 "
 
 die() { echo "fetch_datasets: $*" >&2; exit 1; }
-[ -x "$KKM" ] || die "$KKM not found; build it first (make, see CLAUDE.md)"
+[ -x "$KKM" ] || die "$KKM not found; build it first (make, see README.md)"
 
 want=("$@")
 [ ${#want[@]} -gt 0 ] || want=(acoustic letter mnist cifar10)
