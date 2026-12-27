@@ -17,8 +17,9 @@ results/<name>/runs.csv      one row per run
 plots/<figure>.pdf           figure for the report
 ```
 
-`results/`, `plots/` and `*.csv` are git-ignored: never commit measurements,
-copy the figures the report uses into the report directory instead.
+`results/`, `plots/` and `*.csv` are git-ignored. The summaries the report uses
+(`runs.csv`, batch logs, profiler exports) are committed in
+`experiments/archive/`, see its README.
 
 ## Quick start
 
@@ -80,11 +81,16 @@ python3 scripts/plot.py results/smoke/runs.csv --x n --logx --logy -o plots/smok
 | `large_n.json` | beyond in-memory and S1: S3 at n = 300k, 500k, 1M and S2 at 300k (S2 at 500k/1M exceeds the host budget: over_budget), d=50, k=10 | 18 | gpu7 |
 | `s2_overlap.json` | S2 copy/compute overlap: full pipeline vs H2D copies only vs kernels only (`s2_mode` 0/1/2), nbuf = 1 and 3, n = 40k and 100k, d=50, k=10, 24 GB. Timing only; the overlap itself comes from an nsys timeline (`scripts/s2_timeline.py`), because concurrent kernels also slow the copies | 36 | gpu7 |
 | `popcorn10_vs_d.json`, `popcorn10_vs_n.json`, `popcorn10_datasets.json`, `popcorn10_datasets_s3.json` | Popcorn vs in-memory / S3 with 10 reps (Popcorn has a ~10% slow mode; quote medians): vs_d at n=40k, d=32..100; vs_n at d=50, n=40k..107k; the datasets | 300 / 180 / 240 / 60 | gpu7 |
-| `a6000_v0.json`, `a6000_v0_k1000.json` | S3 v0..v3 at n=40k, d = 4/16/50/256 (k=10) and d=50, k=1000 (report Table 4) | 48 / 12 | gpu7 |
+| `a6000_v0.json`, `a6000_v0_k1000.json` | S3 v0..v3 at n=40k, d = 4/16/50/256 (k=10) and d=50, k=1000 (report Table 1) | 48 / 12 | gpu7 |
 | `cpu_threads_default.json`, `cpu_threads_close.json`, `cpu_threads_interleave.json` | OpenMP scaling n=20k, 1..64 threads, 3 reps; the same spec run three ways: plain; with `OMP_PROC_BIND=close OMP_PLACES=cores` in the environment; with `--kkm scripts/kkm_interleave.sh` (`numactl --interleave=all`) | 33 each | gpu7 |
 | `skew_frozen.json`, `skew_frozen_s3v0.json` | S time vs Zipf-skewed cluster sizes (`init_skew` 0..3), labels frozen (`freeze_labels`), sizes recorded; n=40k, d=50, k = 10, 100 | 144 / 36 | gpu7 |
 | `skew_free.json` | the same starts, labels updated normally: how fast the skew dissolves (`cluster_sizes` per iteration) | 72 | gpu7 |
-| `smoke.json` | pipeline check; 0.25 GB budget so in-memory goes over budget at n=8000 | 24 | laptop |
+| `popcorn10_vs_d26.json`, `popcorn10_vs_d_k50.json` | Popcorn with 10 reps at d=26 (k=10), and over the d grid at k=50; n=40k | 10 / 170 | gpu7 |
+| `vs_d_k50.json` | the d sweep at k=50, n=40k, 48 GB | 306 | gpu7 |
+| `flash2_vs_d.json`, `flash2_datasets.json` | FlashKKM TF32 / FP16 at large d and on MNIST, CIFAR-10; run with `POPCORN_FLASH_STAGES=2` | 36 / 36 | gpu7 |
+| `s3_split_a6000.json` | S3 split factor P by n and d, k=10 | 180 | gpu7 |
+| `datasets_cpu.json`, `datasets_cpu_k50.json` | OpenMP version on the four datasets, 64 threads, k=10 and k=50 / 100 | 12 / 24 | gpu7 (64 cores) |
+| `smoke.json` | pipeline check; 0.25 GB budget so in-memory goes over budget at n=8000 | 30 | laptop |
 | `cpu_threads_local.json` | OpenMP scaling on a laptop, n=8000 | 10 | laptop |
 
 The n list, d list and repetition counts are first choices; edit them freely.
@@ -185,7 +191,7 @@ Behaviour worth knowing:
 
 For the Popcorn strategies, `over_budget` means an allocation failed under
 the budget during the run (Popcorn has no budget of its own), and `error`
-is expected for FlashKKM at large d. See `baselines/popcorn/README.md`.
+is expected for FlashKKM at large d unless `POPCORN_FLASH_STAGES=2` is set. See `baselines/popcorn/README.md`.
 
 ## `scripts/collect.py` output: `runs.csv`
 
@@ -280,17 +286,13 @@ Choices, and why:
   on the values, only on n, d and k.
 - k = 10, 50, 100 for every dataset, as in Popcorn; 30 iterations.
 
-Checksums: Acoustic, Letter and MNIST are recorded (taken from the
-web.archive.org copies, whose bytes are the originals). The libSVM site was
-unreachable when this was written and CIFAR-10 is not archived, so
-`cifar10.bz2` has no recorded checksum yet: the script prints its hash on
-first download; add it to `scripts/datasets.sha256` and commit. If the site
+Checksums of all four files are recorded in `scripts/datasets.sha256`. If the site
 is down, the script falls back to web.archive.org; `LIBSVM_BASE` points it at
 any other mirror.
 
 `datasets.json` runs in-memory, S1, S2, S3, Popcorn and FlashKKM at 48 GB
-(everything fits there; FlashKKM fails on MNIST and CIFAR-10, whose d is above
-its limit); `datasets_24g.json` runs only in-memory, S1 and Popcorn at 24 GB,
+(everything fits there; FlashKKM runs MNIST and CIFAR-10 only with
+`POPCORN_FLASH_STAGES=2`, which `flash2_datasets.json` needs); `datasets_24g.json` runs only in-memory, S1 and Popcorn at 24 GB,
 the strategies whose fit depends on the GPU budget, to show which datasets
 Popcorn cannot run on a 24 GB card (predicted: Acoustic). The
 `input` paths are relative, so run the sweep from the repository root, as
@@ -390,9 +392,9 @@ matter for any figure:
 - Popcorn reports no per-iteration times: compare it on `iter_ms_mean`.
 - Its budget is imposed by a ballast allocation: it runs until an allocation
   fails, and its limit includes the cuBLAS / cuSPARSE workspaces.
-- FlashKKM runs only for d <= 352 (TF32) or d <= 704 (FP16), measured on sm_89.
+- FlashKKM needs `POPCORN_FLASH_STAGES=2` in the environment for d >= 384 (TF32)
+  or 768 (FP16) on sm_86 / sm_89; without it the launch fails.
 - Requirements: CUDA 12.9, network access, cmake >= 3.24, GCC <= 14, about 6 GB.
-  None of it has been checked on gpu7 yet.
 
 ## Requirements
 

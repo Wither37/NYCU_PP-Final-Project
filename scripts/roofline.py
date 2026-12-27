@@ -18,8 +18,12 @@ available on gpu7; the S3 byte model was checked against counters on the
     no fit: DRAM bytes = ceil(n/128)^2 * 128 * d * 4, each row tile re-read
         once per column tile.
   In-memory: flops = n^2 (one add per K entry), bytes 4 n^2 from DRAM.
-  S1:        flops = n^2, bytes 2 n^2 (upper triangle) from DRAM.
-  S2:        flops = n^2, bytes 2 n^2 over PCIe (plotted against the PCIe roof).
+  S1:        flops = n^2, bytes 4 n^2 from DRAM: the stored triangle is read
+        twice per iteration, by rows and by mirrored columns (ncu on the
+        4070 Ti measured the same, experiments/RESULTS.md 2026-12-22).
+  S2:        flops = n^2, bytes = the upper-triangular tiles actually copied
+        over PCIe, diagonal tiles whole: 2 (n^2 + sum of squared tile sizes),
+        1.10 x 2 n^2 at n = 40k (plotted against the PCIe roof).
 
 Roofs default to the measured gpu7 A6000 values (experiments/RESULTS.md,
 "A6000 roofs"): FMA 33.77 TFLOP/s, DRAM read 713 GB/s, L2 2.2 TB/s, PCIe
@@ -67,9 +71,11 @@ def model(j):
     if s == "inmem":
         return s, float(n) * n, 4.0 * n * n, "dram"
     if s == "s1":
-        return s, float(n) * n, 2.0 * n * n, "dram"
+        return s, float(n) * n, 4.0 * n * n, "dram"
     if s == "s2":
-        return s, float(n) * n, 2.0 * n * n, "pcie"
+        t = j["tile"]
+        diag = sum(min(t, n - i) ** 2 for i in range(0, n, t))
+        return s, float(n) * n, 2.0 * (n * n + diag), "pcie"
     return None
 
 

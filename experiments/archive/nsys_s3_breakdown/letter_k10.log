@@ -1,0 +1,9 @@
+dataset data/letter.kkm1  n=10500 d=16 k=10 iters=30 strategy=s3
+gpu NVIDIA RTX A6000 | upload 0.65 ms | setup 1.18 ms | S median 0.243 ms | iter median 0.323 ms mean 0.328 ms | total 155.23 ms
+device peak 0.003 GiB of 43.200 GiB | pinned peak 0.000 GiB of 769.615 GiB
+objective first 118489.915 last 63337.6725 | changed in last iter 51 | nonempty 10
+Collecting data...
+Generating '/home_nfs/yclai/tmp/nsys-report-ee90.qdstrm'
+[1/1] [0%                          ] letter_k10.nsys-rep[1/1] [0%                          ] letter_k10.nsys-rep[1/1] [8%                          ] letter_k10.nsys-rep[1/1] [==========49%               ] letter_k10.nsys-rep[1/1] [======================90%   ] letter_k10.nsys-rep[1/1] [======================91%   ] letter_k10.nsys-rep[1/1] [========================100%] letter_k10.nsys-rep[1/1] [========================100%] letter_k10.nsys-rep
+Generated:
+	/home_nfs/yclai/kkm_20261222/results/nsys_s3_breakdown/letter_k10.nsys-rep

@@ -1,0 +1,10 @@
+{
+  "name": "datasets_cpu_k50",
+  "reps": 3,
+  "timeout_s": 5400,
+  "base": {"budget_gb": 48, "strategy": "cpu", "threads": 64},
+  "grid": {
+    "input": ["data/letter.kkm1", "data/acoustic.kkm1", "data/mnist.kkm1", "data/cifar10.kkm1"],
+    "k": [50, 100]
+  }
+}

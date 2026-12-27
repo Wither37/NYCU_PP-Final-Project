@@ -1,0 +1,11 @@
+{
+  "name": "flash2_datasets",
+  "reps": 3,
+  "timeout_s": 1800,
+  "base": {"budget_gb": 48},
+  "grid": {
+    "strategy": ["popcorn_flash", "popcorn_flash_fp16"],
+    "input": ["data/mnist.kkm1", "data/cifar10.kkm1"],
+    "k": [10, 50, 100]
+  }
+}

@@ -264,8 +264,10 @@ job on one card. Before any GPU work:
 - Popcorn's repository gained **FlashKKM** on 2026-09-28: kernel blocks recomputed
   every iteration on tensor cores (TF32/FP16, CUTLASS), K never stored, the same
   idea as S3. Cite it as related work. S3 differs: hand-written FP32, exact. It runs
-  as the baseline strategies `popcorn_flash` / `popcorn_flash_fp16` (only d <= 352 /
-  704 on sm_89).
+  as the baseline strategies `popcorn_flash` / `popcorn_flash_fp16`. On sm_86/sm_89
+  it needs `POPCORN_FLASH_STAGES=2` for d >= 384 (TF32) / 768 (FP16): Popcorn's
+  3-stage variant exceeds the 99 KB shared memory per block there
+  (`baselines/popcorn/README.md` caveat 4).
 
 ## The four strategies (all compute the same `S`, `n x k`)
 

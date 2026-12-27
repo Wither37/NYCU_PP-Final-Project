@@ -1,0 +1,7 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+93.8,406770804,30,13559026.8,13496006.0,10452869,15099175,746137.9,"void kkm::<unnamed>::accum_rows_kernel<(bool)0>(const float *, unsigned long, int, int, const int *, float *, int)"
+5.3,23167786,1,23167786.0,23167786.0,23167786,23167786,0.0,"kkm::<unnamed>::build_tile_kernel(const float *, int, long, long, int, int, float *, unsigned long)"
+0.7,3087328,30,102910.9,101696.0,98240,112352,3482.9,"kkm::<unnamed>::argmin_kernel(const float *, const float *, const int *, int *, const double *, const double *, long, int, double *, unsigned long long *)"
+0.1,336096,30,11203.2,11168.0,8544,13376,736.1,"kkm::<unnamed>::cluster_stats_kernel(const float *, const int *, long, int, int *, double *)"
+0.0,59616,30,1987.2,1952.0,1888,2208,72.0,"kkm::<unnamed>::finalize_kernel(const int *, const double *, int, double *, double *, int *)"
+0.0,16704,1,16704.0,16704.0,16704,16704,0.0,"kkm::<unnamed>::diag_kernel(const float *, long, int, float *)"

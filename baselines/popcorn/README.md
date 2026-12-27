@@ -148,13 +148,23 @@ Short-lived peaks between two samples can be missed, and another process's
 allocations during the run would be counted. Check `gpu_mem_used_before_mib`
 and `contended` in `runs.csv`.
 
-**4. FlashKKM supports only small d.** On sm_89 the kernel launch fails
-(`flash_E_kernel launch failed: invalid argument`, status `error`, exit 2)
-above **d = 352 with TF32** and **d = 704 with FP16** (both are 1408 bytes per
-point). So MNIST (d=780) and CIFAR-10 (d=3072) cannot run FlashKKM, and those
-runs in `datasets.json` / `vs_d_popcorn.json` are expected errors. The A6000
-(sm_86) limit is not measured yet. Runs with status `error` are retried on
-every sweep invocation; they fail immediately, so this costs little. Popcorn
+**4. FlashKKM needs `POPCORN_FLASH_STAGES=2` for large d on sm_86 / sm_89.**
+Without it the kernel launch fails (`flash_E_kernel launch failed: invalid
+argument`, status `error`, exit 2) from **d = 384 with TF32** and **d = 768
+with FP16**: measured TF32 d <= 256 ok / 512 fails and FP16 d <= 512 ok / 737
+fails on the A6000, TF32 352 / FP16 704 the last ok values on the 4070 Ti.
+Cause (found 2026-12-22 in `src/flash/flash_kernel.cu`): `launch_precision`
+switches to the 3-stage cp.async pipeline from 12 k-tiles (d_pad >= 384 TF32,
+>= 768 FP16), a threshold tuned on the A100. That variant needs ~105.5 KB of
+shared memory per block (3 x 32 KB point stages + 8.5 KB one-hot tiles + 1 KB
+norms); sm_86 and sm_89 allow at most 99 KB, so `cudaFuncSetAttribute` fails
+(its return value is not checked) and the launch is rejected. The 2-stage
+variant needs ~78 KB at any d. Popcorn's own override `POPCORN_FLASH_STAGES=2`
+forces it: same MMA sequence and precision (stages only set the prefetch
+depth), so the result is FlashKKM's; only its tuning differs from what the
+authors would pick on an A100. With it MNIST and CIFAR-10 run (campaign
+`flash2_*`, experiments/RESULTS.md 2026-12-22). Set it in the environment of
+`scripts/sweep.py`; the runs before 2026-12-22 have these points as `error`. Popcorn
 is also built without `POPCORN_FLASH_INDEX64`, so FlashKKM needs `n*d` and
 `n*k` below 2^31.
 

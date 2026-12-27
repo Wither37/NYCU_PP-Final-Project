@@ -104,6 +104,11 @@ write("mem_vs_n.dat", ["n"] + STRATS + ["s2host"],
 # ---- 3. S3 / other vs d (n=40k, k=10, 48 GB) --------------------------------
 t_d, st_d = table("vs_d", "p_d", "iter_ms_mean")
 with_popcorn10(t_d, "popcorn10_vs_d", "p_d", "iter_ms_mean")
+with_popcorn10(t_d, "popcorn10_vs_d26", "p_d", "iter_ms_mean")
+# FlashKKM where its default 3-stage pipeline fails to launch on sm_86: rerun
+# with POPCORN_FLASH_STAGES=2 (flash2_vs_d). Points that ran before are kept.
+t_f, _ = table("flash2_vs_d", "p_d", "iter_ms_mean")
+t_d.update({k: v for k, v in t_f.items() if k not in t_d})
 ds = sorted({d for _, d in t_d})
 out = []
 for d in ds:
@@ -114,6 +119,9 @@ for d in ds:
     out.append([d, s3 / min(stored) if stored and s3 else None, r("inmem"), r("popcorn"),
                 r("s2"), r("popcorn_flash"), r("popcorn_flash_fp16")])
 write("ratio_vs_d.dat", ["d", "beststored", "inmem", "popcorn", "s2", "flash", "flash16"], out)
+# the same runs as absolute iteration times (ms): crossovers are where lines cross
+TD = ["s3", "inmem", "popcorn", "s2", "popcorn_flash"]
+write("time_vs_d.dat", ["d"] + TD, [[d] + [t_d.get((s, d)) for s in TD] for d in ds])
 
 # calibrated model: T_S3 / T_inmem = (2 d / F(d)) / (4 / B_gpu); T_S3 / T_S2 = (2 d / F) / (2 / B_pcie);
 # T_S3 / T_popcorn = (2 d / F) / (4 / B_popcorn)

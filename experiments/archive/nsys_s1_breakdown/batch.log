@@ -1,0 +1,49 @@
+# 2026-12-23T16:25:12+08:00 gpu7.cplab.cs.nycu.edu.tw GPU 0; bin 572827e60b580402f4fdf624f4119cc434fa803e  bin/kkm
+# 0, 0, 18
+# 1, 0, 18
+# 2, 100, 37873
+# 3, 100, 37873
+# 4, 0, 48503
+# 5, 76, 32563
+# 6, 0, 48445
+# 7, 0, 18
+# 8, 0, 18
+# 9, 0, 18
+=== s1_n40k_d50_k10 before: 0, 0, 18 load 352.13 346.97 335.20
+    after: 0, 0, 18
+=== s1_n40k_d50_k50 before: 0, 0, 18 load 355.25 347.97 335.83
+    after: 0, 0, 18
+=== inmem_n40k_d50_k10 before: 0, 0, 18 load 345.14 346.14 335.43
+    after: 0, 0, 18
+=== inmem_n40k_d50_k50 before: 0, 0, 18 load 340.06 345.05 335.25
+    after: 0, 0, 18
+=== done 16:26:23
+total 8976
+drwxrwxrwx 1 yclai users    1358 Dec 23 16:26 .
+drwxrwxrwx 1 yclai users     418 Dec 23 16:25 ..
+-rwxrwxrwx 1 yclai users     601 Dec 23  2026 batch.log
+-rwxrwxrwx 1 yclai users    1031 Dec 23 16:26 inmem_n40k_d50_k10_cuda_gpu_kern_sum.csv
+-rwxrwxrwx 1 yclai users   48528 Dec 23 16:26 inmem_n40k_d50_k10_cuda_gpu_trace.csv
+-rwxrwxrwx 1 yclai users    2171 Dec 23 16:26 inmem_n40k_d50_k10.json
+-rwxrwxrwx 1 yclai users    1194 Dec 23 16:26 inmem_n40k_d50_k10.log
+-rwxrwxrwx 1 yclai users  793087 Dec 23 16:26 inmem_n40k_d50_k10.nsys-rep
+-rwxrwxrwx 1 yclai users  868352 Dec 23 16:26 inmem_n40k_d50_k10.sqlite
+-rwxrwxrwx 1 yclai users    1023 Dec 23 16:26 inmem_n40k_d50_k50_cuda_gpu_kern_sum.csv
+-rwxrwxrwx 1 yclai users   48505 Dec 23 16:26 inmem_n40k_d50_k50_cuda_gpu_trace.csv
+-rwxrwxrwx 1 yclai users    2310 Dec 23 16:26 inmem_n40k_d50_k50.json
+-rwxrwxrwx 1 yclai users    1323 Dec 23 16:26 inmem_n40k_d50_k50.log
+-rwxrwxrwx 1 yclai users  806190 Dec 23 16:26 inmem_n40k_d50_k50.nsys-rep
+-rwxrwxrwx 1 yclai users  876544 Dec 23 16:26 inmem_n40k_d50_k50.sqlite
+-rwxrwxrwx 1 yclai users    1292 Dec 23 16:25 nsys_s1.sh
+-rwxrwxrwx 1 yclai users    1179 Dec 23 16:26 s1_n40k_d50_k10_cuda_gpu_kern_sum.csv
+-rwxrwxrwx 1 yclai users  640403 Dec 23 16:26 s1_n40k_d50_k10_cuda_gpu_trace.csv
+-rwxrwxrwx 1 yclai users    2242 Dec 23 16:25 s1_n40k_d50_k10.json
+-rwxrwxrwx 1 yclai users    1218 Dec 23 16:25 s1_n40k_d50_k10.log
+-rwxrwxrwx 1 yclai users  941300 Dec 23 16:25 s1_n40k_d50_k10.nsys-rep
+-rwxrwxrwx 1 yclai users 1253376 Dec 23 16:26 s1_n40k_d50_k10.sqlite
+-rwxrwxrwx 1 yclai users    1180 Dec 23 16:26 s1_n40k_d50_k50_cuda_gpu_kern_sum.csv
+-rwxrwxrwx 1 yclai users  640707 Dec 23 16:26 s1_n40k_d50_k50_cuda_gpu_trace.csv
+-rwxrwxrwx 1 yclai users    2189 Dec 23 16:25 s1_n40k_d50_k50.json
+-rwxrwxrwx 1 yclai users    1222 Dec 23 16:25 s1_n40k_d50_k50.log
+-rwxrwxrwx 1 yclai users  943729 Dec 23 16:25 s1_n40k_d50_k50.nsys-rep
+-rwxrwxrwx 1 yclai users 1261568 Dec 23 16:26 s1_n40k_d50_k50.sqlite

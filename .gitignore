@@ -78,6 +78,7 @@ plots/
 *.swp
 *~
 .DS_Store
+*:Zone.Identifier
 
 # Project-local CUDA compiler fetched by tools/fetch_cuda.sh
 .cuda/

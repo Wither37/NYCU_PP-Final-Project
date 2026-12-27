@@ -1,0 +1,50 @@
+# 2026-12-22T04:00:53+08:00 gpu7.cplab.cs.nycu.edu.tw GPU 5 load 19.56 18.44 19.52
+# 0, 46 %, 21005 MiB
+# 1, 98 %, 21005 MiB
+# 2, 0 %, 556 MiB
+# 3, 0 %, 18 MiB
+# 4, 0 %, 18 MiB
+# 5, 0 %, 18 MiB
+# 6, 0 %, 18 MiB
+# 7, 0 %, 18 MiB
+# 8, 0 %, 18 MiB
+# 9, 0 %, 18 MiB
+=== n40k_d50_k10: --synthetic 40000 50 --k 10
+   results/nsys_s3_breakdown/n40k_d50_k10_cuda_gpu_kern_sum.csv
+   results/nsys_s3_breakdown/n40k_d50_k10_cuda_gpu_trace.csv
+   results/nsys_s3_breakdown/n40k_d50_k10.json
+   results/nsys_s3_breakdown/n40k_d50_k10.log
+   results/nsys_s3_breakdown/n40k_d50_k10.nsys-rep
+   results/nsys_s3_breakdown/n40k_d50_k10.sqlite
+=== n40k_d50_k100: --synthetic 40000 50 --k 100
+   results/nsys_s3_breakdown/n40k_d50_k100_cuda_gpu_kern_sum.csv
+   results/nsys_s3_breakdown/n40k_d50_k100.json
+   results/nsys_s3_breakdown/n40k_d50_k100.log
+   results/nsys_s3_breakdown/n40k_d50_k100.nsys-rep
+   results/nsys_s3_breakdown/n40k_d50_k100.sqlite
+=== n40k_d1024_k10: --synthetic 40000 1024 --k 10
+   results/nsys_s3_breakdown/n40k_d1024_k10_cuda_gpu_kern_sum.csv
+   results/nsys_s3_breakdown/n40k_d1024_k10_cuda_gpu_trace.csv
+   results/nsys_s3_breakdown/n40k_d1024_k10.json
+   results/nsys_s3_breakdown/n40k_d1024_k10.log
+   results/nsys_s3_breakdown/n40k_d1024_k10.nsys-rep
+   results/nsys_s3_breakdown/n40k_d1024_k10.sqlite
+=== n10k_d50_k10: --synthetic 10000 50 --k 10
+   results/nsys_s3_breakdown/n10k_d50_k10_cuda_gpu_kern_sum.csv
+   results/nsys_s3_breakdown/n10k_d50_k10.json
+   results/nsys_s3_breakdown/n10k_d50_k10.log
+   results/nsys_s3_breakdown/n10k_d50_k10.nsys-rep
+   results/nsys_s3_breakdown/n10k_d50_k10.sqlite
+=== acoustic_k10: --input data/acoustic.kkm1 --k 10
+   results/nsys_s3_breakdown/acoustic_k10_cuda_gpu_kern_sum.csv
+   results/nsys_s3_breakdown/acoustic_k10.json
+   results/nsys_s3_breakdown/acoustic_k10.log
+   results/nsys_s3_breakdown/acoustic_k10.nsys-rep
+   results/nsys_s3_breakdown/acoustic_k10.sqlite
+=== letter_k10: --input data/letter.kkm1 --k 10
+   results/nsys_s3_breakdown/letter_k10_cuda_gpu_kern_sum.csv
+   results/nsys_s3_breakdown/letter_k10.json
+   results/nsys_s3_breakdown/letter_k10.log
+   results/nsys_s3_breakdown/letter_k10.nsys-rep
+   results/nsys_s3_breakdown/letter_k10.sqlite
+=== done 04:02:26

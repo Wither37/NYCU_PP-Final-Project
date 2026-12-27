@@ -1,0 +1,9 @@
+dataset blobs(n=40000,d=50,c=50,seed=1)  n=40000 d=50 k=50 iters=30 strategy=inmem
+gpu NVIDIA RTX A6000 | upload 21.41 ms | setup 29.19 ms | S median 9.130 ms | iter median 9.348 ms mean 9.574 ms | total 1807.41 ms
+device peak 5.976 GiB of 43.200 GiB | pinned peak 0.000 GiB of 445.199 GiB
+objective first 114160191 last 39433765.9 | changed in last iter 0 | nonempty 43
+Collecting data...
+Generating '/home_nfs/yclai/tmp/nsys-report-57e1.qdstrm'
+[1/1] [0%                          ] inmem_n40k_d50_k50.nsys-rep[1/1] [0%                          ] inmem_n40k_d50_k50.nsys-rep[1/1] [====25%                     ] inmem_n40k_d50_k50.nsys-rep[1/1] [==========48%               ] inmem_n40k_d50_k50.nsys-rep[1/1] [================70%         ] inmem_n40k_d50_k50.nsys-rep[1/1] [=======================93%  ] inmem_n40k_d50_k50.nsys-rep[1/1] [=======================94%  ] inmem_n40k_d50_k50.nsys-rep[1/1] [=======================95%  ] inmem_n40k_d50_k50.nsys-rep[1/1] [=======================96%  ] inmem_n40k_d50_k50.nsys-rep[1/1] [========================97% ] inmem_n40k_d50_k50.nsys-rep[1/1] [========================100%] inmem_n40k_d50_k50.nsys-rep[1/1] [========================100%] inmem_n40k_d50_k50.nsys-rep
+Generated:
+	/home_nfs/yclai/kkm_20261222/results/nsys_s1_breakdown/inmem_n40k_d50_k50.nsys-rep

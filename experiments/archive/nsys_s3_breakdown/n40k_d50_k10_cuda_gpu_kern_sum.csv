@@ -1,0 +1,11 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+98.2,294458101,30,9815270.0,9912137.5,9008087,10049338,297340.0,"void kkm::<unnamed>::s3_big_l2_kernel<(bool)1>(const float *, const float *, long, int, const int *, const int *, const int *, const int *, const int *, float *, int, int)"
+1.1,3268906,30,108963.5,110145.0,98177,111232,3677.3,"kkm::<unnamed>::argmin_kernel(const float *, const float *, const int *, int *, const double *, const double *, long, int, double *, unsigned long long *)"
+0.3,894594,30,29819.8,29984.0,28672,30272,449.3,"kkm::<unnamed>::gather_kernel(const float *, const int *, long, int, float *)"
+0.1,365377,30,12179.2,12320.5,10944,12480,426.1,"kkm::<unnamed>::scatter_kernel(const int *, long, int, const int *, const int *, int *)"
+0.1,348417,30,11613.9,11696.0,7392,12608,905.6,"kkm::<unnamed>::cluster_stats_kernel(const float *, const int *, long, int, int *, double *)"
+0.1,225152,30,7505.1,7552.0,7072,7776,127.9,"kkm::<unnamed>::reduce_parts_kernel(const float *, int, long, float *)"
+0.1,156512,30,5217.1,5280.0,4640,5376,171.5,"kkm::<unnamed>::plan_kernel(int *, int, int, int, int *, int *, int *, int *, int *, int *)"
+0.0,84256,30,2808.5,2784.0,2496,4512,330.4,"kkm::<unnamed>::chunk_count_kernel(const int *, long, int, int *)"
+0.0,54720,30,1824.0,1856.0,1664,1856,59.4,"kkm::<unnamed>::finalize_kernel(const int *, const double *, int, double *, double *, int *)"
+0.0,16928,1,16928.0,16928.0,16928,16928,0.0,"kkm::<unnamed>::diag_kernel(const float *, long, int, float *)"

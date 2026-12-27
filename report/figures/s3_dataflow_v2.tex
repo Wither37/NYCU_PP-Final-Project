@@ -1,0 +1,78 @@
+% S3 (v3), one iteration. Left, grid level: sort, the virtual K with columns
+% sorted by cluster and cut into 128-column tiles, a row tile split into P
+% pieces, partial Z, fixed-order reduction. Right, block level: one 128 x 128
+% tile, from slabs of X to one store per (row, cluster). Matches big_block()
+% in src/s3_fused.cu.
+\definecolor{clA}{HTML}{1B9E77}
+\definecolor{clB}{HTML}{D95F02}
+\definecolor{clC}{HTML}{7570B3}
+\definecolor{hl}{HTML}{F0A830}
+\begin{tikzpicture}[font=\footnotesize, hyphenation/.style={},  >=stealth,
+  box/.style={draw=black!45, rounded corners=1.5pt, align=center,
+              inner sep=2.5pt, fill=white, text width=#1},
+  box/.default=6.2cm,
+  arr/.style={->, black!60},
+  ]
+\hyphenpenalty=10000
+% ============================ grid level ==================================
+\node[font=\small\bfseries, anchor=west] at (0,5.55) {Grid level (one iteration)};
+\node[box, anchor=north west] (sort) at (0,5.25)
+  {counting sort of the points by cluster $\rightarrow$ $X_p$, $X$ in sorted order};
+% virtual K: columns in sorted order, tiles of 128 columns cut at cluster
+% boundaries; the last tile of each cluster is partly empty (padding)
+\def\Ky{1.1}\def\Kh{1.9}
+\node[anchor=south west, inner sep=0pt] at (0,\Ky+\Kh+0.3)
+  {$K$, never stored; columns of $X_p$ grouped by cluster};
+\foreach \x/\w/\c in {0/2.6/clA, 2.6/1.85/clB, 4.45/1.75/clC}
+  \fill[\c] (\x+0.03,\Ky+\Kh+0.06) rectangle (\x+\w-0.03,\Ky+\Kh+0.2);
+\draw[black!30, fill=black!3] (0,\Ky) rectangle (6.2,\Ky+\Kh);
+% tile boundaries (full tiles of width 0.8; last tile of each cluster ragged)
+\foreach \x in {0.8,1.6,2.4,2.6,3.4,4.2,4.45,5.25,6.05}
+  \draw[black!25, dashed] (\x,\Ky) -- (\x,\Ky+\Kh);
+% padding: the unused part of each cluster's last 128-column tile
+\foreach \x/\w in {2.4/0.2, 4.2/0.25, 6.05/0.15}
+  \fill[pattern=north east lines, pattern color=black!35] (\x,\Ky) rectangle (\x+\w,\Ky+\Kh);
+% the row tile owned by one block, split into P pieces
+\fill[hl!35] (0,\Ky+0.75) rectangle (6.2,\Ky+1.2);
+\draw[hl!70!black, thick] (0,\Ky+0.75) rectangle (6.2,\Ky+1.2);
+\draw[hl!70!black, thick, densely dashed] (3.1,\Ky+0.75) -- (3.1,\Ky+1.2);
+\node at (1.55,\Ky+0.975) {piece 1};
+\node at (4.65,\Ky+0.975) {piece 2 ($P$ in all)};
+\node[anchor=north west, inner sep=0pt, align=left, text width=5.7cm] at (0,\Ky-0.08)
+  {row tile = 128 points. Hatched: padding in the last tile of each cluster. The $P$ pieces run as adjacent blocks and share the row tile's $128 \times d$ slab of $X$ in L2.};
+\node[box, anchor=north west] (part) at (0,-0.6)
+  {each piece writes its own partial $Z$ (row tile $\times$ clusters);\\
+   no atomics. With $P{=}1$ it writes $Z$ itself};
+\node[box, below=0.25cm of part] (red)
+  {a second kernel adds the $P$ partials in a fixed order $\rightarrow$ $Z$,
+   deterministic};
+\draw[arr] (sort.south) -- (3.1,\Ky+\Kh+0.75);
+\draw[arr] (6.14,\Ky) -- (6.14,-0.6);
+\draw[arr] (part) -- (red);
+
+% ============================ block level =================================
+\def\B{8.0}
+\node[font=\small\bfseries, anchor=west] at (\B,5.55) {Block level (one $128 \times 128$ tile)};
+\node[box=3.6cm, anchor=north west, fill=cSone!8] (ra) at (\B,5.25)
+  {row slab: $128 \times 8$ of $X$\\(points in original order)};
+\node[box=3.6cm, anchor=north west, fill=cSone!8] (cb) at (\B+5.0,5.25)
+  {column slab: $128 \times 8$ of $X_p$\\(points of one cluster)};
+\node[anchor=north, align=center, text=black!70] (sm) at (\B+4.3,4.35)
+  {shared memory, double-buffered};
+\node[box=8.4cm, anchor=north west] (mm) at (\B,3.85)
+  {256 threads, each with $8{\times}8$ outputs in registers; $x_i{\cdot}x_l$ is summed over the $\lceil d/8 \rceil$ slabs};
+\node[box=8.4cm, below=0.25cm of mm] (kf)
+  {kernel function $(x_i{\cdot}x_l{+}1)^2$; padded columns are computed but masked out};
+\node[box=8.4cm, below=0.25cm of kf, fill=hl!25] (rs)
+  {one label per tile $\Rightarrow$ plain adds into a register sum per row,
+   kept across the tiles of the same cluster};
+\node[box=8.4cm, below=0.25cm of rs, fill=cSthree!12] (st)
+  {when the label changes: 16-lane shuffle, one store per (row, cluster);
+   $K$ is never written};
+\draw[arr] (ra.south) -- (ra.south |- mm.north);
+\draw[arr] (cb.south) -- (cb.south |- mm.north);
+\draw[arr] (mm) -- (kf); \draw[arr] (kf) -- (rs); \draw[arr] (rs) -- (st);
+\node[box=8.4cm, below=0.3cm of st, draw=black!40, dashed, fill=none,
+      text=black!75] {in-memory and S1: a tile mixes clusters, so each value
+   of $K$ goes into the bin of its column's cluster $\rightarrow$ atomics};
+\end{tikzpicture}

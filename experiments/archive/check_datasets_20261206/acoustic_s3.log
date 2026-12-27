@@ -1,0 +1,5 @@
+dataset data/acoustic.kkm1  n=78823 d=50 k=10 iters=30 strategy=s3
+gpu NVIDIA RTX A6000 | upload 2.75 ms | setup 8.42 ms | S median 37.431 ms | iter median 37.713 ms mean 37.563 ms | total 1278.15 ms
+device peak 0.058 GiB of 43.200 GiB | pinned peak 0.000 GiB of 430.110 GiB
+objective first 7204917.62 last 2491887.46 | changed in last iter 278 | nonempty 10
+check vs cpu: label agreement 0.999543 | objective rel diff 6.69e-06

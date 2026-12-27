@@ -1,9 +1,9 @@
 % One fixed colour and marker per strategy, used by every figure.
 \definecolor{cInmem}{HTML}{222222}
 \definecolor{cSone}{HTML}{3B6FB6}
-\definecolor{cStwo}{HTML}{C0392B}
-\definecolor{cSthree}{HTML}{1E8449}
-\definecolor{cPop}{HTML}{E08A00}
+\definecolor{cStwo}{HTML}{E07B00}
+\definecolor{cSthree}{HTML}{C0392B}
+\definecolor{cPop}{HTML}{1E8449}
 \definecolor{cFlash}{HTML}{8E44AD}
 \pgfplotsset{
   sInmem/.style={cInmem, mark=square*, mark size=1.1pt},
@@ -23,4 +23,5 @@
 \tikzset{endlabel/.style={font=\scriptsize, inner sep=1pt, fill=white,
                           fill opacity=0.8, text opacity=1, text=#1},
          endlabel/.default=black,
-         leader/.style={#1, very thin}, leader/.default=black!60}
+         leader/.style={#1, very thin}, leader/.default=black!60,
+         ref/.style={black!35, thin}}
