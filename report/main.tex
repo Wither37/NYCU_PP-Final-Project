@@ -809,7 +809,9 @@ threads, while interleaving $K$'s pages over both sockets changed the time by
 at most 6\%, so we suspect thread migration, not memory placement, of
 flattening the curve. On the datasets at $k = 10$, the best of our GPU
 strategies is 3.3--12.2$\times$ faster per iteration than 64 CPU threads.
-End to end it is 18--56$\times$ faster: S3 on Letter ($37\times$) and Acoustic
+Taking the median over iterations 2--30 instead gives 3.0--9.5$\times$ per
+iteration; the gap is largest on Letter, whose short CPU runs vary most.
+End to end, the best GPU strategy is 18--56$\times$ faster: S3 on Letter ($37\times$) and Acoustic
 ($18\times$), S1 on MNIST ($24\times$) and CIFAR-10 ($56\times$). Much of that
 gap is building $K$, which takes the CPU from 0.23\,s (Letter) to 87.2\,s
 (CIFAR-10). These CPU runs did not pin their threads; since pinning made 64
